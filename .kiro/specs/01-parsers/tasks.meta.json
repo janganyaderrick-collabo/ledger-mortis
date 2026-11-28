@@ -1,0 +1,131 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Lint enforcement of purity (eslint.config.js and tests/eslint-purity.test.ts)": [
+      {
+        "executionId": "ff45b7d9-2455-435e-9921-659256b6741a",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795656143115
+      },
+      {
+        "executionId": "ff45b7d9-2455-435e-9921-659256b6741a",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795656489616
+      }
+    ],
+    "2. Model foundation: types.ts, issues.ts and chars.ts with their example tests (src/core/model)": [
+      {
+        "executionId": "0bd2d778-22cc-4fbd-878d-eaece4076683",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795789963109
+      },
+      {
+        "executionId": "0bd2d778-22cc-4fbd-878d-eaece4076683",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795790576200
+      }
+    ],
+    "3. money.ts with money.testkit.ts, money.test.ts and the P1 money properties": [
+      {
+        "executionId": "71323891-e4b1-424b-9a2a-0fcc6b1466f0",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795809964810
+      }
+    ],
+    "4. calendar.ts with calendar.testkit.ts, calendar.test.ts and the P1 date and time properties": [
+      {
+        "executionId": "6ad65e41-3695-41a6-8ca6-906b8ecd0e14",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795817837116
+      }
+    ],
+    "5. masking.ts and ids.ts with their testkits, example tests and P1 properties": [
+      {
+        "executionId": "f4676dbf-3e7b-410d-825a-a171847698be",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795821491482
+      }
+    ],
+    "6. csv-reader.ts with csv-reader.testkit.ts and example tests": [
+      {
+        "executionId": "55fbf4c4-d8f4-4b1c-8054-506ef4b20466",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795830062450
+      }
+    ],
+    "7. csv-parser.ts with example tests and the P1 CSV properties": [
+      {
+        "executionId": "31b9105c-cf32-49a6-af65-8e9131e33086",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795833078257
+      }
+    ],
+    "8. sms-parser.ts with sms-parser.testkit.ts, the six example messages and the P1 SMS properties": [
+      {
+        "executionId": "d2ce8353-7e58-44c1-abef-4b8be6c5019a",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795835452267
+      },
+      {
+        "executionId": "9ef45f83-862e-466f-8b1f-a3df77fa5373",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795865660391
+      },
+      {
+        "executionId": "7a6a543f-61df-4191-9958-4415d420206b",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795891035668
+      },
+      {
+        "executionId": "7a6a543f-61df-4191-9958-4415d420206b",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795891970973
+      }
+    ],
+    "9. detect.ts, import-text.ts, the barrel src/core/index.ts and index.test.ts, with the P1 Importer properties": [
+      {
+        "executionId": "9ef45f83-862e-466f-8b1f-a3df77fa5373",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795865771445
+      }
+    ],
+    "10. src/samples: csv-sample.ts, sms-sample.ts and samples.test.ts": [
+      {
+        "executionId": "2685ca5c-dca6-49db-b927-58d8ff9a1f4d",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795869726838
+      }
+    ],
+    "11. All remaining P2 properties, one bullet per test file": [
+      {
+        "executionId": "9854a06e-72cf-464b-8f81-aed746bc9b3d",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795874367943
+      },
+      {
+        "executionId": "9854a06e-72cf-464b-8f81-aed746bc9b3d",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795877342404
+      }
+    ],
+    "12. README updates (Requirement 21) and the .kiro/hooks mention in \"Built with Kiro\"": [
+      {
+        "executionId": "9bca898b-46df-4d89-b86d-0b510ae69adb",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795886539934
+      }
+    ],
+    "13. Final verification (gates, scope checks and requirement coverage)": [
+      {
+        "executionId": "da83593e-e920-46de-b47c-a37369163938",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795888554129
+      },
+      {
+        "executionId": "da83593e-e920-46de-b47c-a37369163938",
+        "chatSessionId": "sess_49cb06d7-1b13-456c-9831-bbb4ce5f9f43",
+        "timestamp": 1795890440116
+      }
+    ]
+  }
+}
