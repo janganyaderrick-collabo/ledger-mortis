@@ -76,7 +76,7 @@ Living document. After each commit, tick the box by hand and update the Snapshot
 
 \- \[x] 12. README updates (Requirement 21) and the hooks mention
 
-\- \[ ] 13. Final verification (docs/PROJECT\_STATUS.md is an allowed extra file in the scope check)
+\- \[x] 13. Final verification (docs/PROJECT\_STATUS.md is an allowed extra file in the scope check)
 
 \- \[ ] Open the PR module/1-parsers into main, wait for green CI, merge
 
@@ -162,7 +162,11 @@ After Kiro finishes: click Accept, run powershell -ExecutionPolicy Bypass -File 
 
 \- Mutation check on the Amount\_Grammar (task 3): 5 mutants, 3 caught, 2 survived as equivalent mutants. One accepted a point for a zero-exponent currency (that guard is redundant with the decimal-count check). One kept adding digits after the too-large flag was set (the flag is never reset, so the result is the same). No test gap.
 
+\- Mutation checks caught every meaningful mutant: Amount\_Grammar (3 of 5 caught; 2 equivalent mutants survived, both redundant guards), CSV tokenizer (3 of 3 caught, including the delimiter match), SMS parser (4 of 4 caught).
+
 \- Hash test (task 5): the known hash f586f212 was computed once with node and pinned in a test. The independent TextEncoder reference implementation in ids.testkit.ts is what really guards the hash.
+
+\- Honest limits of tag-based coverage (task 13): a "Req N.M" tag shows a test names a criterion, not that it proves it. The chars.test.ts tests carry "Req 19.1", an inspection-only rule. The Req 4.15 and Req 17.9 tests only stand in for checks done by lint and by the conformance test. The final script found one real gap, Req 13.7, closed with one extra SMS test.
 
 \## Resume in a new chat
 

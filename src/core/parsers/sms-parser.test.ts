@@ -569,6 +569,27 @@ describe('name cleanup', () => {
   it('Req 13.10: an empty name after cleanup gives "Unrecognised message"', () => {
     issueOnly(writePaidSms(named('.', { amount: 'Ksh1.00' })), 1, ISSUES.unrecognisedMessage);
   });
+
+  it('Req 13.7: extra text before the kind phrase is unrecognised, and the same text parses with the phrase first', () => {
+    const tail = 'Ksh1,250.00 paid to Moonlight Grocers on 5/11/26 at 6:42 PM.';
+    const early = `${CODE} Confirmed. Hello ${tail}`;
+    expect(parsed(early)).toStrictEqual({
+      transactions: [],
+      issues: [{ line: 1, message: ISSUES.unrecognisedMessage, excerpt: cut(early) }],
+    });
+
+    expect(parsed(`${CODE} Confirmed. ${tail}`)).toStrictEqual({
+      transactions: [
+        tx({
+          ...NOV5,
+          minor: -125000,
+          description: 'Moonlight Grocers',
+          counterparty: 'Moonlight Grocers',
+        }),
+      ],
+      issues: [],
+    });
+  });
 });
 
 describe('dates and times', () => {
