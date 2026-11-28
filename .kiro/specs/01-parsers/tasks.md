@@ -111,7 +111,7 @@ This plan builds Module 1 in dependency order. It starts with the lint rules tha
   - Tag each test with Req N.M.
   - _Requirements: 5.5, 5.6, 6.7, 6.8, 7.5, 7.6, 8, 10.8, 10.9, 15, 16, 20.1, 20.7, 20.8, 20.9, 20.10, 20.12, 20.13, 21.1, 21.2_
 
-- [ ] 10. src/samples: csv-sample.ts, sms-sample.ts and samples.test.ts
+- [x] 10. src/samples: csv-sample.ts, sms-sample.ts and samples.test.ts
   - Create `src/samples/csv-sample.ts` exporting the string constant `CSV_SAMPLE`, and `src/samples/sms-sample.ts` exporting `SMS_SAMPLE`. Plain constants: no file loading, no network, no brand name, no real name, no real phone number (a message code is 10 uppercase letters or digits and a fictional person name carries no digit group of 7 or more digits).
   - The CSV sample has a recognised header (for example Date, Description, Amount), uses USD amounts, 30 to 40 rows, ISO dates over 80 to 100 days. The SMS sample uses the Message_Code layout of Req 13.15 with fictional codes, KES amounts, day-first `D/M/YY` dates, 30 to 40 Transactions including cost Transactions.
   - Each sample has three recurring monthly charges (identical description and amount in three consecutive months, for example Spectral Streaming, Gloom Gym, Moonlight Cloud Storage), irregular spending (for example Hollow Hill Grocers, Crypt Cafe, Raven Rides), one inflow that looks like a salary, and one refund or reversal.
