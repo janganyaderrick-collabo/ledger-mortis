@@ -177,7 +177,7 @@ This plan builds Module 1 in dependency order. It starts with the lint rules tha
   - Verify with `npx vitest run tests/repo-conformance.test.ts` that the conformance test still passes. The existing checks cover Req 21.5, 21.10, 21.11 and 21.12.
   - _Requirements: 21.3, 21.4, 21.5, 21.6, 21.7, 21.8, 21.9, 21.10, 21.11, 21.12, 21.13, 22.4_
 
-- [ ] 13. Final verification (gates, scope checks and requirement coverage)
+- [x] 13. Final verification (gates, scope checks and requirement coverage)
   - Run `npm run lint`, `npm test`, `npx tsc -b`, `npm run build` and `npx prettier --check .`. All must pass with zero warnings. Report the results.
   - Folder checks: `src/core/model`, `src/core/parsers` and `src/samples` still contain `.gitkeep` (Req 19.6, 17.9); no file in `src/core` imports React or a browser, network or storage API (Req 19.2, 19.8); `package.json` and the lock file are unchanged (Req 19.3).
   - Scope check: run `git diff --stat main` (read-only) and confirm that no file outside the Req 19.7 list changed. The list is `src/core/model`, `src/core/parsers`, `src/core/index.ts`, `src/core/index.test.ts`, `src/samples`, `eslint.config.js`, `tests/eslint-purity.test.ts`, `README.md`, `.kiro/specs/01-parsers`, `.kiro/hooks` and `.kiro/steering/parsing.md`.
