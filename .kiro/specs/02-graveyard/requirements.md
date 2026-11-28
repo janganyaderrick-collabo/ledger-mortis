@@ -380,7 +380,7 @@ Scope boundary: files outside `src/core/analysis`, `src/ui`, `src/core/index.ts`
 6. THE App SHALL show the Issue excerpts exactly as the Importer produces them (masked and at most 60 characters) and SHALL NOT re-read the pasted text to build other excerpts.
 7. THE App SHALL contain no real name, no real number and no brand name in any text, label, sample or comment of Module_2.
 8. WHEN the user activates "Start over", THE App SHALL remove the pasted text, the ImportResult and the Banished_Set from memory by returning to the initial state.
-9. THE Test_Suite SHALL scan the files of `src/ui` and `src/core/analysis` for the forbidden network names and for the storage names of criterion 3, and SHALL fail when one is found.
+9. THE Test_Suite SHALL scan the files of `src/ui` and `src/core/analysis` for the forbidden network names and for the storage names of criterion 3, and SHALL fail when one is found, using a network-scan test in `tests/network-scan.test.ts` whose first line is `// @vitest-environment node`, because the test needs file access.
 
 ### Requirement 17: Lint Boundaries and Module Rules
 
