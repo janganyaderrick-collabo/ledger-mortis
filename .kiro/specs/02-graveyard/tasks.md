@@ -6,7 +6,7 @@ This plan builds Module 2 in dependency order: pure analysis first (tasks 1 and 
 
 ## Tasks
 
-- [ ] 1. Analysis part 1: normalise, group and recurring detection (src/core/analysis)
+- [x] 1. Analysis part 1: normalise, group and recurring detection (src/core/analysis)
   - Create `normalise.ts` (`normaliseDescription`), `group.ts` (`Tombstone`, `groupOutflows`, `currenciesWithOutflow`) and `recurring.ts` (`Ghost`, `detectGhosts`, Ghost_Id as `currency|normalised|minor`, Month_Index runs of at least 3 consecutive months, December to January counts as consecutive). Integer arithmetic only, no `Date`, no `any`, imports only from `src/core/model` and from the analysis folder.
   - Create `recurring.testkit.ts` with an independent reference model of Ghost detection (group by currency, description and amount, sort Month_Index, scan for a run of 3). Testkits are never exported by the barrel.
   - Write example tests `normalise.test.ts`, `group.test.ts`, `recurring.test.ts`. Include a December to January example, a gap-month example, a same-month duplicate example, a same-description different-amount example, an empty-input example, and the CSV sample giving exactly the three Ghosts "Spectral Streaming" (1599), "Gloom Gym" (2900), "Moonlight Cloud Storage" (299) in USD (Req 3.11).
