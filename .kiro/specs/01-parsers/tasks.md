@@ -165,7 +165,7 @@ This plan builds Module 1 in dependency order. It starts with the lint rules tha
     - P58 Barrel exports contain the public API and no Test_Only_Helper (Req 21.1, 21.2)
   - _Requirements: 1.2, 1.3, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 2.17, 4.9, 5.7, 7.9, 8.5, 8.6, 8.7, 8.8, 8.9, 8.10, 8.11, 8.12, 9.3, 9.10, 9.11, 9.12, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 10.11, 11.6, 11.7, 11.8, 11.9, 11.11, 11.12, 11.14, 11.15, 12.3, 12.4, 12.5, 12.6, 12.7, 12.8, 13.8, 13.9, 13.10, 13.11, 13.12, 13.13, 14.1, 14.2, 14.6, 14.7, 15.6, 20.1, 21.1, 21.2, 22.3_
 
-- [ ] 12. README updates (Requirement 21) and the .kiro/hooks mention in "Built with Kiro"
+- [x] 12. README updates (Requirement 21) and the .kiro/hooks mention in "Built with Kiro"
   - Edit only `README.md`.
   - "Project structure" block: replace the three "empty, reserved for a later module" lines of `src/core/model/`, `src/core/parsers/` and `src/samples/` with nested entries for every file Module 1 adds (source files, testkits, test files), plus `src/core/index.ts` and `src/core/index.test.ts`, each with a short description. Leave the `analysis/` line unchanged. Never list `.gitkeep` files that the block does not already list. Optionally add a `hooks/` line under `.kiro/`.
   - `tests/repo-conformance.test.ts` parses this block: two spaces per level, folder names end in "/", the first word of each line is the name, and every listed path must exist. Check every path against the real tree before finishing. Do not edit that test.

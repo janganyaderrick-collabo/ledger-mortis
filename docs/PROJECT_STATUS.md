@@ -74,7 +74,7 @@ Living document. After each commit, tick the box by hand and update the Snapshot
 
 \- \[x] 11. Remaining P2 properties (first to drop if time runs short)
 
-\- \[ ] 12. README updates (Requirement 21) and the hooks mention
+\- \[x] 12. README updates (Requirement 21) and the hooks mention
 
 \- \[ ] 13. Final verification (docs/PROJECT\_STATUS.md is an allowed extra file in the scope check)
 
