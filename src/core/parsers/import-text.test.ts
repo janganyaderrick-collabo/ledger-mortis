@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { parseIsoDate, parseTime24 } from '../model/calendar';
 import { ISSUES } from '../model/issues';
+import { buildExcerpt } from '../model/masking';
 import { anyUnitsTextArb, groupArb, groupText, longestDigitGroup } from '../model/masking.testkit';
 import { AMOUNT_LIMIT } from '../model/money';
 import type { ImportOptions, ImportResult } from '../model/types';
 import { delimiterArb, writeCsv } from './csv-reader.testkit';
+import { parseCsv } from './csv-parser';
+import { detectFormat } from './detect';
 import { importText } from './import-text';
+import { parseSms } from './sms-parser';
 import {
   costSentence,
   formatKsh,
@@ -264,6 +268,282 @@ describe('importText properties', () => {
         const second = importText(text.slice(0), { ...options });
         expect(second).toEqual(first);
       }),
+      RUNS,
+    );
+  });
+});
+
+// ---- P2 properties (task 11) ----
+
+const BOM = '\uFEFF';
+
+function withoutBom(text: string): string {
+  return text.startsWith(BOM) ? text.slice(1) : text;
+}
+
+const LITERAL_MESSAGES: readonly string[] = Object.values(ISSUES).filter(
+  (value): value is string => typeof value === 'string',
+);
+
+function isFixedMessage(message: string): boolean {
+  if (LITERAL_MESSAGES.includes(message)) {
+    return true;
+  }
+  const match = /^Wrong number of fields: expected (\d+), found (\d+)$/.exec(message);
+  if (match === null) {
+    return false;
+  }
+  return message === ISSUES.wrongNumberOfFields(Number(match[1]), Number(match[2]));
+}
+
+const HEADER_DATES: readonly string[] = ['Date', 'Posted', 'timestamp'];
+const HEADER_DESCRIPTIONS: readonly string[] = ['Description', 'MEMO', 'payee'];
+const HEADER_AMOUNTS: readonly string[] = ['Amount', 'AMOUNT'];
+const HEADER_DEBITS: readonly string[] = ['Debit', 'withdrawal'];
+const HEADER_CREDITS: readonly string[] = ['Credit', 'Deposit'];
+const HEADER_DECOYS: readonly string[] = ['Balance', 'ref', 'time', 'notes'];
+
+function pickArb(list: readonly string[]): fc.Arbitrary<string> {
+  return fc.constantFrom(...list);
+}
+
+function shuffled(cells: readonly string[]): fc.Arbitrary<string[]> {
+  return fc.shuffledSubarray([...cells], { minLength: cells.length, maxLength: cells.length });
+}
+
+const decoysArb = fc.array(pickArb(HEADER_DECOYS), { maxLength: 2 });
+
+const badHeaderArb: fc.Arbitrary<string[]> = fc
+  .oneof(
+    fc
+      .tuple(pickArb(HEADER_DESCRIPTIONS), pickArb(HEADER_AMOUNTS), decoysArb)
+      .map(([a, b, c]) => [a, b, ...c]),
+    fc
+      .tuple(pickArb(HEADER_DATES), pickArb(HEADER_AMOUNTS), decoysArb)
+      .map(([a, b, c]) => [a, b, ...c]),
+    fc
+      .tuple(pickArb(HEADER_DATES), pickArb(HEADER_DESCRIPTIONS), decoysArb)
+      .map(([a, b, c]) => [a, b, ...c]),
+    fc
+      .tuple(pickArb(HEADER_DATES), pickArb(HEADER_DESCRIPTIONS), pickArb(HEADER_DEBITS), decoysArb)
+      .map(([a, b, c, d]) => [a, b, c, ...d]),
+    fc
+      .tuple(
+        pickArb(HEADER_DATES),
+        pickArb(HEADER_DESCRIPTIONS),
+        pickArb(HEADER_CREDITS),
+        decoysArb,
+      )
+      .map(([a, b, c, d]) => [a, b, c, ...d]),
+  )
+  .chain(shuffled);
+
+const goodHeaderArb: fc.Arbitrary<string[]> = fc
+  .oneof(
+    fc
+      .tuple(
+        pickArb(HEADER_DATES),
+        pickArb(HEADER_DESCRIPTIONS),
+        pickArb(HEADER_AMOUNTS),
+        decoysArb,
+      )
+      .map(([a, b, c, d]) => [a, b, c, ...d]),
+    fc
+      .tuple(
+        pickArb(HEADER_DATES),
+        pickArb(HEADER_DESCRIPTIONS),
+        pickArb(HEADER_DEBITS),
+        pickArb(HEADER_CREDITS),
+        decoysArb,
+      )
+      .map(([a, b, c, d, e]) => [a, b, c, d, ...e]),
+  )
+  .chain(shuffled);
+
+const invalidCurrencyArb: fc.Arbitrary<string> = fc.oneof(
+  fc.constantFrom('', 'US', 'USDX', 'usd', 'Usd', 'U1D', ' USD'),
+  fc.string({ maxLength: 5 }).filter((value) => !/^[A-Z]{3}$/.test(value)),
+);
+
+const WHITESPACE_UNITS: readonly string[] = [
+  ' ',
+  '\t',
+  '\n',
+  '\r',
+  '\u00a0',
+  BOM,
+  '\u2028',
+  '\u3000',
+  '\v',
+  '\f',
+];
+
+describe('importText properties (P2)', () => {
+  // Feature: 01-parsers, Property 22: Issue messages are always drawn from the fixed list
+  it('Req 7.9: P22 every issue message is one of the fifteen fixed messages', () => {
+    fc.assert(
+      fc.property(textArb, optionsArb, (text, options) => {
+        for (const issue of importText(text, options).issues) {
+          expect(isFixedMessage(issue.message), issue.message).toBe(true);
+        }
+      }),
+      RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 23: Forced format skips detection; auto format matches the detector
+  it('Req 8.5, 8.6: P23 a forced format uses that parser directly and auto matches the detector', () => {
+    fc.assert(
+      fc.property(textArb, optionsArb, (text, options) => {
+        const body = withoutBom(text);
+        const currency = options.defaultCurrency ?? 'USD';
+        const order = options.dateOrder ?? 'dmy';
+        if (body.trim() !== '') {
+          const csv = importText(text, { ...options, format: 'csv' });
+          expect(csv).toEqual({ format: 'csv', ...parseCsv(body, currency, order) });
+          const sms = importText(text, { ...options, format: 'mobile-money-sms' });
+          expect(sms).toEqual({ format: 'mobile-money-sms', ...parseSms(body) });
+        }
+        expect(importText(text, { ...options, format: 'auto' }).format).toBe(detectFormat(body));
+      }),
+      RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 24: Invalid Import_Options throw
+  it('Req 8.7, 8.8, 8.9: P24 a bad defaultCurrency, format or dateOrder throws, even for blank text', () => {
+    const textOrBlankArb = fc.oneof(textArb, fc.constantFrom('', ' ', '\n'));
+    const invalidWord = (valid: readonly string[]): fc.Arbitrary<string> =>
+      fc
+        .oneof(fc.string({ maxLength: 8 }), fc.constantFrom('AUTO', 'Csv', 'DMY', 'ymd', 'sms'))
+        .filter((value) => !valid.includes(value));
+    fc.assert(
+      fc.property(textOrBlankArb, invalidCurrencyArb, (text, defaultCurrency) => {
+        expect(() => importText(text, { defaultCurrency })).toThrow();
+      }),
+      RUNS,
+    );
+    fc.assert(
+      fc.property(
+        textOrBlankArb,
+        invalidWord(['auto', 'csv', 'mobile-money-sms']),
+        (text, format) => {
+          expect(() => importText(text, { format } as unknown as ImportOptions)).toThrow();
+        },
+      ),
+      RUNS,
+    );
+    fc.assert(
+      fc.property(textOrBlankArb, invalidWord(['dmy', 'mdy']), (text, dateOrder) => {
+        expect(() => importText(text, { dateOrder } as unknown as ImportOptions)).toThrow();
+      }),
+      RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 25: SMS parsing ignores defaultCurrency and dateOrder
+  it('Req 8.10: P25 defaultCurrency and dateOrder never change an SMS import', () => {
+    fc.assert(
+      fc.property(
+        smsTextArb,
+        fc.constantFrom('auto' as const, 'mobile-money-sms' as const),
+        fc.constantFrom('USD', 'KES', 'JPY', 'EUR', 'ZZZ'),
+        fc.constantFrom('dmy' as const, 'mdy' as const),
+        (text, format, defaultCurrency, dateOrder) => {
+          const reference = importText(text, { format, defaultCurrency: 'USD', dateOrder: 'dmy' });
+          const varied = importText(text, { format, defaultCurrency, dateOrder });
+          if (reference.format === 'mobile-money-sms') {
+            expect(varied).toEqual(reference);
+          }
+          expect(
+            importText(text, { format: 'mobile-money-sms', defaultCurrency, dateOrder }),
+          ).toEqual(importText(text, { format: 'mobile-money-sms' }));
+        },
+      ),
+      RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 26: A leading byte-order mark never changes line numbers or content
+  it('Req 8.11: P26 one leading U+FEFF does not change the result', () => {
+    fc.assert(
+      fc.property(textArb, optionsArb, (text, options) => {
+        // Only one U+FEFF is removed, so a text that already starts with one is outside the claim.
+        fc.pre(!text.startsWith(BOM));
+        expect(importText(BOM + text, options)).toEqual(importText(text, options));
+      }),
+      RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 27: Whitespace-only input yields the single Empty-input issue
+  it('Req 8.12: P27 whitespace-only text gives the Empty input result for every format', () => {
+    const blankArb = fc
+      .array(fc.constantFrom(...WHITESPACE_UNITS), { maxLength: 12 })
+      .map((units) => units.join(''));
+    fc.assert(
+      fc.property(blankArb, optionsArb, (text, options) => {
+        expect(importText(text, options)).toEqual({
+          format: 'unknown',
+          transactions: [],
+          issues: [{ line: 1, message: ISSUES.emptyInput, excerpt: '' }],
+        });
+      }),
+      RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 37: An unrecognised or header-only CSV header behaves per the forced/auto rules
+  it('Req 10.7, 10.8, 10.9, 10.10, 11.15, 15.6: P37 bad headers follow the forced and auto rules; a valid header alone is csv', () => {
+    const blankLinesArb = fc.integer({ min: 0, max: 2 });
+    const rowsArb = fc.integer({ min: 0, max: 3 });
+    fc.assert(
+      fc.property(badHeaderArb, blankLinesArb, rowsArb, (header, blanks, rows) => {
+        const headerText = header.join(',');
+        const lines = [
+          ...Array.from({ length: blanks }, () => ''),
+          headerText,
+          ...Array.from({ length: rows }, () => header.map(() => 'x').join(',')),
+        ];
+        const text = lines.join('\n');
+        expect(importText(text, { format: 'csv' })).toEqual({
+          format: 'csv',
+          transactions: [],
+          issues: [
+            {
+              line: blanks + 1,
+              message: ISSUES.unrecognisedHeader,
+              excerpt: buildExcerpt(headerText),
+            },
+          ],
+        });
+        expect(importText(text, { format: 'auto' })).toEqual({
+          format: 'unknown',
+          transactions: [],
+          issues: [
+            {
+              line: blanks + 1,
+              message: ISSUES.unrecognisedText,
+              excerpt: buildExcerpt(headerText),
+            },
+          ],
+        });
+      }),
+      RUNS,
+    );
+    fc.assert(
+      fc.property(
+        goodHeaderArb,
+        fc.constantFrom('', '\n', '\r\n', '\n\n  \n'),
+        fc.constantFrom('auto' as const, 'csv' as const),
+        (header, tail, format) => {
+          expect(importText(header.join(',') + tail, { format })).toEqual({
+            format: 'csv',
+            transactions: [],
+            issues: [],
+          });
+        },
+      ),
       RUNS,
     );
   });

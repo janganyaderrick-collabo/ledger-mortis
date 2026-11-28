@@ -776,3 +776,368 @@ describe('parseCsv properties', () => {
     );
   });
 });
+
+// ---- P2 properties (task 11) ----
+
+const P2_RUNS = { numRuns: 200 };
+const GOOD_DATE = '2026-01-05';
+
+function singleSpaced(text: string): string {
+  return text.split('\r\n').join(' ').split('\n').join(' ');
+}
+
+function goodRow(index: number): string[] {
+  return [GOOD_DATE, 'Row ' + String(index), '1.00'];
+}
+
+const multilineDescriptionArb: fc.Arbitrary<string> = fc
+  .array(
+    fc.constantFrom('x', 'yy', ' ', '\n', '\r\n', '12345678', '1 2 3 4 5 6 7', '-', 'x'.repeat(20)),
+    {
+      minLength: 1,
+      maxLength: 12,
+    },
+  )
+  .map((pieces) => 'x' + pieces.join(''));
+
+const NAMES_DATE: readonly string[] = [
+  'date',
+  'posted',
+  'post date',
+  'posting date',
+  'transaction date',
+  'timestamp',
+];
+const NAMES_DESCRIPTION: readonly string[] = [
+  'description',
+  'details',
+  'narration',
+  'memo',
+  'payee',
+  'particulars',
+  'transaction details',
+  'narrative',
+];
+const NAMES_DEBIT: readonly string[] = [
+  'debit',
+  'debit amount',
+  'withdrawal',
+  'withdrawals',
+  'paid out',
+  'money out',
+];
+const NAMES_CREDIT: readonly string[] = [
+  'credit',
+  'credit amount',
+  'deposit',
+  'deposits',
+  'paid in',
+  'money in',
+];
+
+function restyle(name: string, style: 'lower' | 'upper' | 'title' | 'alternate'): string {
+  if (style === 'lower') {
+    return name.toLowerCase();
+  }
+  if (style === 'upper') {
+    return name.toUpperCase();
+  }
+  const letters = name.split('');
+  return letters
+    .map((letter, index) =>
+      style === 'title'
+        ? index === 0 || letters[index - 1] === ' '
+          ? letter.toUpperCase()
+          : letter
+        : index % 2 === 0
+          ? letter.toUpperCase()
+          : letter.toLowerCase(),
+    )
+    .join('');
+}
+
+type ColumnRole = 'date' | 'description' | 'amount' | 'debit' | 'credit' | 'decoy';
+
+interface HeaderColumn {
+  readonly role: ColumnRole;
+  readonly header: string;
+  readonly value: string;
+}
+
+const styleArb = fc.constantFrom(
+  'lower' as const,
+  'upper' as const,
+  'title' as const,
+  'alternate' as const,
+);
+const paddingArb = fc.constantFrom('', ' ', '  ');
+
+function column(
+  role: ColumnRole,
+  names: readonly string[],
+  value: string,
+): fc.Arbitrary<HeaderColumn> {
+  return fc
+    .tuple(fc.constantFrom(...names), styleArb, paddingArb, paddingArb)
+    .map(([name, style, left, right]) => ({
+      role,
+      header: left + restyle(name, style) + right,
+      value,
+    }));
+}
+
+const headerCaseArb: fc.Arbitrary<readonly HeaderColumn[]> = fc
+  .record({
+    mode: fc.constantFrom('amount' as const, 'debit-credit' as const, 'both' as const),
+    duplicateDate: fc.boolean(),
+    duplicateDescription: fc.boolean(),
+    duplicateAmount: fc.boolean(),
+    decoyTime: fc.boolean(),
+  })
+  .chain((choice) => {
+    const parts: fc.Arbitrary<HeaderColumn>[] = [
+      column('date', NAMES_DATE, '2026-03-04'),
+      column('description', NAMES_DESCRIPTION, 'Coffee'),
+      fc.constant({ role: 'decoy' as const, header: 'Balance', value: '9.00' }),
+    ];
+    if (choice.duplicateDate) {
+      parts.push(column('date', NAMES_DATE, '2026-05-06'));
+    }
+    if (choice.duplicateDescription) {
+      parts.push(column('description', NAMES_DESCRIPTION, 'Tea'));
+    }
+    if (choice.decoyTime) {
+      parts.push(fc.constant({ role: 'decoy' as const, header: 'time', value: '10:00' }));
+    }
+    if (choice.mode !== 'debit-credit') {
+      parts.push(column('amount', ['amount'], '-5.00'));
+      if (choice.duplicateAmount) {
+        parts.push(column('amount', ['amount'], '-8.00'));
+      }
+    }
+    if (choice.mode !== 'amount') {
+      parts.push(column('debit', NAMES_DEBIT, '7.00'));
+      parts.push(column('credit', NAMES_CREDIT, ''));
+    }
+    return fc
+      .tuple(...parts)
+      .chain((columns) =>
+        fc.shuffledSubarray(columns, { minLength: columns.length, maxLength: columns.length }),
+      );
+  });
+
+function firstValue(columns: readonly HeaderColumn[], role: ColumnRole): string | undefined {
+  return columns.find((c) => c.role === role)?.value;
+}
+
+describe('parseCsv properties (P2)', () => {
+  // Feature: 01-parsers, Property 34: Issue line number and excerpt follow the documented construction
+  it('Req 9.10, 9.11, 9.12, 5.7: P34 issue line is the start line and the excerpt is the masked, cut raw text', () => {
+    fc.assert(
+      fc.property(
+        delimiterArb,
+        lineBreakArb,
+        fc.integer({ min: 0, max: 4 }),
+        fc.integer({ min: 0, max: 3 }),
+        multilineDescriptionArb,
+        (delimiter, lineBreak, before, after, description) => {
+          const rows: string[][] = [['Date', 'Description', 'Amount']];
+          for (let k = 0; k < before; k += 1) {
+            rows.push(goodRow(k));
+          }
+          const badRow = [GOOD_DATE, description, 'abc'];
+          rows.push(badRow);
+          for (let k = 0; k < after; k += 1) {
+            rows.push(goodRow(100 + k));
+          }
+          const written = writeCsv(rows, delimiter, [lineBreak], false);
+          const result = parseCsv(written.text, 'USD', 'dmy');
+          const startLine = written.startLines[before + 1];
+          expect(result.issues).toEqual([
+            {
+              line: startLine,
+              message: ISSUES.invalidAmount,
+              excerpt: buildExcerpt(singleSpaced(writeCsvRow(badRow, delimiter))),
+            },
+          ]);
+          expect(result.transactions.length).toBe(before + after);
+        },
+      ),
+      P2_RUNS,
+    );
+    // The malformed-quote record follows the same construction.
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 0, max: 4 }),
+        fc.constantFrom('"a"zz', '"a" b', '"12345678 9012"x', '"' + 'y'.repeat(70) + '"q'),
+        (before, tail) => {
+          const lines = ['Date,Description,Amount'];
+          for (let k = 0; k < before; k += 1) {
+            lines.push(goodRow(k).join(','));
+          }
+          const bad = tail + ',1,2';
+          lines.push(bad, goodRow(99).join(','));
+          const result = parseCsv(lines.join('\n'), 'USD', 'dmy');
+          expect(result.issues).toEqual([
+            { line: before + 2, message: ISSUES.malformedQuotedField, excerpt: buildExcerpt(bad) },
+          ]);
+          expect(result.transactions.length).toBe(before + 1);
+        },
+      ),
+      P2_RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 35: Field-count mismatches are reported with the exact counts
+  it('Req 9.12, 11.14: P35 a wrong field count is reported with N and M and parsing continues', () => {
+    const wrongCountArb = fc.integer({ min: 1, max: 7 }).filter((count) => count !== 3);
+    fc.assert(
+      fc.property(
+        delimiterArb,
+        wrongCountArb,
+        fc.integer({ min: 0, max: 3 }),
+        fc.integer({ min: 0, max: 3 }),
+        (delimiter, count, before, after) => {
+          const rows: string[][] = [['Date', 'Description', 'Amount']];
+          for (let k = 0; k < before; k += 1) {
+            rows.push(goodRow(k));
+          }
+          const badRow = Array.from({ length: count }, (_, k) => 'f' + String(k));
+          rows.push(badRow);
+          for (let k = 0; k < after; k += 1) {
+            rows.push(goodRow(50 + k));
+          }
+          const written = writeCsv(rows, delimiter, ['\n'], false);
+          const result = parseCsv(written.text, 'USD', 'dmy');
+          expect(result.issues).toEqual([
+            {
+              line: before + 2,
+              message: ISSUES.wrongNumberOfFields(3, count),
+              excerpt: buildExcerpt(writeCsvRow(badRow, delimiter)),
+            },
+          ]);
+          expect(result.transactions.length).toBe(before + after);
+        },
+      ),
+      P2_RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 36: Header column selection follows name matching and precedence rules
+  it('Req 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.11: P36 first matching column wins, amount beats debit and credit, others ignored', () => {
+    fc.assert(
+      fc.property(headerCaseArb, (columns) => {
+        const text =
+          writeCsvRow(
+            columns.map((c) => c.header),
+            ',',
+          ) +
+          '\n' +
+          writeCsvRow(
+            columns.map((c) => c.value),
+            ',',
+          );
+        const result = parseCsv(text, 'USD', 'dmy');
+        const amount = firstValue(columns, 'amount');
+        expect(result.issues).toEqual([]);
+        expect(result.transactions.length).toBe(1);
+        const tx = result.transactions[0];
+        expect(tx?.occurredOn).toBe(firstValue(columns, 'date'));
+        expect(tx?.description).toBe(firstValue(columns, 'description'));
+        expect(tx?.amount.minor).toBe(
+          amount === undefined ? -700 : amount === '-5.00' ? -500 : -800,
+        );
+        expect(tx !== undefined && 'time' in tx).toBe(false);
+      }),
+      P2_RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 39: Debit/credit cells follow the exactly-one-filled rule
+  it('Req 11.6, 11.7, 11.8, 11.9: P39 exactly one filled and unsigned cell gives the signed amount', () => {
+    const minorTextArb = fc
+      .tuple(fc.integer({ min: 1, max: 1_000_000 }), paddingArb, paddingArb)
+      .map(([minor, left, right]) => ({
+        minor,
+        text: left + formatMoney(createMoney(minor, 'USD')) + right,
+      }));
+    const emptyArb = fc.constantFrom('', ' ', '  ');
+    const signedArb = fc.constantFrom('-5.00', '+5.00', '(5.00)', ' -1.00', '-0.00');
+    const caseArb = fc.oneof(
+      fc
+        .tuple(minorTextArb, emptyArb)
+        .map(([m, e]) => ({ debit: m.text, credit: e, expected: -m.minor })),
+      fc
+        .tuple(emptyArb, minorTextArb)
+        .map(([e, m]) => ({ debit: e, credit: m.text, expected: m.minor })),
+      fc
+        .tuple(minorTextArb, minorTextArb)
+        .map(([a, b]) => ({ debit: a.text, credit: b.text, expected: null })),
+      fc.tuple(emptyArb, emptyArb).map(([a, b]) => ({ debit: a, credit: b, expected: null })),
+      fc.tuple(signedArb, emptyArb).map(([s, e]) => ({ debit: s, credit: e, expected: null })),
+      fc.tuple(emptyArb, signedArb).map(([e, s]) => ({ debit: e, credit: s, expected: null })),
+    );
+    fc.assert(
+      fc.property(caseArb, ({ debit, credit, expected }) => {
+        const text = [
+          'Date,Description,Debit,Credit',
+          GOOD_DATE + ',Shop,' + debit + ',' + credit,
+        ].join('\n');
+        const result = parseCsv(text, 'USD', 'dmy');
+        if (expected === null) {
+          expect(result.transactions).toEqual([]);
+          expect(result.issues.map((i) => [i.line, i.message])).toEqual([
+            [2, ISSUES.invalidDebitOrCredit],
+          ]);
+        } else {
+          expect(result.issues).toEqual([]);
+          expect(result.transactions.map((t) => t.amount)).toEqual([
+            { minor: expected, currency: 'USD' },
+          ]);
+        }
+      }),
+      P2_RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 40: Missing descriptions are reported and the row is skipped
+  it('Req 11.11, 11.12: P40 a blank description is reported and skipped, others are trimmed and masked', () => {
+    const blankArb = fc
+      .array(fc.constantFrom(' ', '\t', '\u00a0', '\ufeff', '\n'), { maxLength: 5 })
+      .map((chars) => chars.join(''));
+    fc.assert(
+      fc.property(blankArb, (blank) => {
+        const rows = [['Date', 'Description', 'Amount'], [GOOD_DATE, blank, '1.00'], goodRow(1)];
+        const result = parseCsv(writeCsv(rows, ',', ['\n'], false).text, 'USD', 'dmy');
+        expect(result.issues.map((i) => [i.line, i.message])).toEqual([
+          [2, ISSUES.missingDescription],
+        ]);
+        expect(result.transactions.map((t) => t.description)).toEqual(['Row 1']);
+      }),
+      P2_RUNS,
+    );
+    const paddedArb = fc.tuple(
+      blankArb,
+      blankArb,
+      fc.integer({ min: 7, max: 12 }),
+      fc.constantFrom(' ', '-'),
+    );
+    fc.assert(
+      fc.property(paddedArb, ([left, right, digits, joiner]) => {
+        const group = '1234567890123'
+          .slice(0, digits)
+          .split('')
+          .join(joiner === ' ' ? ' ' : '-');
+        const cell = left + 'Shop ' + group + right;
+        const rows = [
+          ['Date', 'Description', 'Amount'],
+          [GOOD_DATE, cell, '1.00'],
+        ];
+        const result = parseCsv(writeCsv(rows, ',', ['\n'], false).text, 'USD', 'dmy');
+        expect(result.issues).toEqual([]);
+        expect(result.transactions.map((t) => t.description)).toEqual(['Shop [number]']);
+      }),
+      P2_RUNS,
+    );
+  });
+});

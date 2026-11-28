@@ -1006,3 +1006,537 @@ describe('P55 transaction cost sentences', () => {
     );
   });
 });
+
+// ---- P2 properties (task 11) ----
+
+function kindAt(index: number): KindCase {
+  const kind = KINDS[index];
+  if (kind === undefined) {
+    throw new Error('kind index out of range');
+  }
+  return kind;
+}
+
+function collapseSpaces(text: string): string {
+  return text
+    .split('\r')
+    .join(' ')
+    .split('\n')
+    .join(' ')
+    .split('\t')
+    .join(' ')
+    .split(' ')
+    .filter((part) => part !== '')
+    .join(' ');
+}
+
+const kindIndexArb = fc.integer({ min: 0, max: KINDS.length - 1 });
+const MESSAGE_RUNS = { numRuns: 200 };
+
+// Index 0 to 3 are the named kinds (paid, sent, received, withdrawn), 4 airtime, 5 reversal.
+const NAMED_WRITERS: readonly ((fields: NamedSmsFields) => string)[] = [
+  writePaidSms,
+  writeSentSms,
+  writeReceivedSms,
+  writeWithdrawnSms,
+];
+const NAMED_SIGNS: readonly number[] = [-1, -1, 1, -1];
+
+function writeAny(index: number, name: string, over: Partial<NamedSmsFields> = {}): string {
+  const writer = NAMED_WRITERS[index];
+  if (writer !== undefined) {
+    return writer(named(name, over));
+  }
+  if (index === 4) {
+    return writeAirtimeSms({ ...BASE, ...over });
+  }
+  return writeReversalSms({ ...BASE, reversedCode: 'QA12BC34DF', ...over });
+}
+
+function expectedAny(index: number, name: string): Transaction {
+  const sign = NAMED_SIGNS[index];
+  if (sign !== undefined) {
+    return tx({ ...NOV5, minor: sign * 125000, description: name, counterparty: name });
+  }
+  if (index === 4) {
+    return tx({ ...NOV5, minor: -125000, description: 'Airtime' });
+  }
+  return tx({ ...NOV5, minor: 125000, description: 'Reversal of QA12BC34DF' });
+}
+
+const anyKindArb = fc.integer({ min: 0, max: 5 });
+
+describe('parseSms properties (P2)', () => {
+  // Feature: 01-parsers, Property 42: Text before the first Message_Start is reported precisely
+  it('Req 12.3: P42 leading text gives one issue at its first non-blank line with its masked excerpt', () => {
+    const wordArb = fc.constantFrom(
+      'Hello',
+      'dear',
+      'user',
+      'notice:',
+      '12',
+      'abc',
+      '0711000222',
+      '5',
+      'x'.repeat(15),
+    );
+    fc.assert(
+      fc.property(
+        fc.constantFrom('', '\n', '  \n ', '\n\n\r\n', '\t'),
+        fc.array(fc.tuple(wordArb, fc.constantFrom(' ', '\n', '  ')), {
+          minLength: 1,
+          maxLength: 12,
+        }),
+        fc.constantFrom(' ', '\n', '\n\n'),
+        kindIndexArb,
+        (lead, pieces, sep, kindIndex) => {
+          const prefix = pieces.map(([word, gap]) => word + gap).join('');
+          const words = pieces.map(([word]) => word).join(' ');
+          const result = parsed(lead + prefix + sep + kindAt(kindIndex).write({}));
+          expect(result.issues).toStrictEqual([
+            {
+              line: countLineFeeds(lead) + 1,
+              message: ISSUES.unexpectedTextBeforeFirstMessage,
+              excerpt: buildExcerpt(words),
+            },
+          ]);
+          expect(result.transactions).toStrictEqual([kindAt(kindIndex).parent]);
+        },
+      ),
+      MESSAGE_RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 43: Internal whitespace runs do not affect parsed fields
+  it('Req 12.4: P43 padding the whitespace between tokens leaves the parsed fields unchanged', () => {
+    const padArb = fc.array(fc.constantFrom(' ', '  ', '\n', '\t', ' \r\n ', '\u00a0', '\n\n'), {
+      minLength: 40,
+      maxLength: 40,
+    });
+    fc.assert(
+      fc.property(
+        kindIndexArb,
+        fc.constantFrom(...BALANCE_VARIANTS),
+        fc.option(fc.integer({ min: 0, max: 99999 }), { nil: undefined }),
+        padArb,
+        (kindIndex, balance, cost, pads) => {
+          const extras = {
+            balance,
+            cost: cost === undefined ? undefined : costSentence(formatKsh(cost)),
+          };
+          const canonical = kindAt(kindIndex).write(extras);
+          const padded = canonical
+            .split(' ')
+            .map((token, index) =>
+              index === 0 ? token : (pads[index % pads.length] ?? ' ') + token,
+            )
+            .join('');
+          expect(parseSms(padded)).toStrictEqual(parseSms(canonical));
+        },
+      ),
+      MESSAGE_RUNS,
+    );
+  });
+
+  describe('one malformed message among well-formed ones', () => {
+    const wordArb = fc.constantFrom(
+      'Something',
+      'else',
+      'entirely',
+      '12345678',
+      '99',
+      'x'.repeat(30),
+      'a1',
+    );
+    const planArb = fc.record({
+      before: fc.array(kindIndexArb, { maxLength: 4 }),
+      after: fc.array(kindIndexArb, { maxLength: 4 }),
+      words: fc.array(fc.tuple(wordArb, fc.constantFrom(' ', '\n', '  ')), { maxLength: 10 }),
+      seps: fc.array(separatorArb, { minLength: 12, maxLength: 12 }),
+    });
+
+    function build(plan: {
+      before: number[];
+      after: number[];
+      words: [string, string][];
+      seps: string[];
+    }): { text: string; line: number; malformed: string; goods: Transaction[] } {
+      const malformed =
+        'ZZ99ZZ99ZZ Confirmed. Hello ' + plan.words.map(([w, gap]) => w + gap).join('') + 'end.';
+      const parts = [
+        ...plan.before.map((k) => kindAt(k).write({})),
+        malformed,
+        ...plan.after.map((k) => kindAt(k).write({})),
+      ];
+      let text = plan.seps[0] ?? '';
+      let line = 0;
+      parts.forEach((part, index) => {
+        if (index === plan.before.length) {
+          line = countLineFeeds(text) + 1;
+        }
+        text += part + (plan.seps[index + 1] ?? '');
+      });
+      const goods = [...plan.before, ...plan.after].map((k) => kindAt(k).parent);
+      return { text, line, malformed, goods };
+    }
+
+    // Feature: 01-parsers, Property 44: Issue line and excerpt for a message follow the documented rule
+    it('Req 12.5: P44 the issue sits on the line of the Message_Code with the masked first 60 characters', () => {
+      fc.assert(
+        fc.property(planArb, (plan) => {
+          const { text, line, malformed } = build(plan);
+          expect(parsed(text).issues).toStrictEqual([
+            {
+              line,
+              message: ISSUES.unrecognisedMessage,
+              excerpt: buildExcerpt(collapseSpaces(malformed)),
+            },
+          ]);
+        }),
+        MESSAGE_RUNS,
+      );
+    });
+
+    // Feature: 01-parsers, Property 45: One unrecognised message does not stop the others
+    it('Req 12.6, 14.7: P45 exactly one Unrecognised message issue and every other message parses', () => {
+      fc.assert(
+        fc.property(planArb, (plan) => {
+          const { text, goods } = build(plan);
+          const result = parsed(text);
+          expect(result.issues.map((issue) => issue.message)).toStrictEqual([
+            ISSUES.unrecognisedMessage,
+          ]);
+          expect(result.transactions).toStrictEqual(goods);
+        }),
+        MESSAGE_RUNS,
+      );
+    });
+  });
+
+  // Feature: 01-parsers, Property 46: Keyword matching is case-insensitive; names keep their written case
+  it('Req 12.7, 12.8: P46 random keyword case parses like the canonical text and names keep their case', () => {
+    const nameArb = fc.constantFrom('Ada Wanjiru', 'aDA kofI', 'MOONLIGHT grocers', 'Hill On Cafe');
+    fc.assert(
+      fc.property(
+        anyKindArb,
+        nameArb,
+        fc.array(fc.boolean(), { minLength: 1, maxLength: 16 }),
+        (index, name, mask) => {
+          const canonical = writeAny(index, name);
+          const keep: [number, number][] = [[0, 10]];
+          const nameAt = canonical.indexOf(name, 22);
+          if (nameAt >= 0) {
+            keep.push([nameAt, nameAt + name.length]);
+          }
+          const reversedAt = canonical.indexOf('QA12BC34DF');
+          if (reversedAt >= 0) {
+            keep.push([reversedAt, reversedAt + 10]);
+          }
+          const mutated = canonical
+            .split('')
+            .map((char, at) =>
+              keep.some(([from, to]) => at >= from && at < to)
+                ? char
+                : (mask[at % mask.length] ?? false)
+                  ? char.toUpperCase()
+                  : char.toLowerCase(),
+            )
+            .join('');
+          const result = parsed(mutated);
+          expect(result).toStrictEqual(parsed(canonical));
+          expect(result.transactions).toStrictEqual([expectedAny(index, name)]);
+        },
+      ),
+      MESSAGE_RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 47: A Sms_Name containing " on " without a full Date_Marker is kept whole
+  it('Req 13.8: P47 a name with " on " and no complete Date_Marker after it is kept whole', () => {
+    const nameArb = fc
+      .tuple(
+        fc.constantFrom('Cafe', 'Shop', 'Hub', 'Kiosk Bar'),
+        fc.constantFrom(
+          'Main',
+          'the hill',
+          '5/11/26',
+          '5/11/26 at 6:42',
+          '5/11/2026 at 6:42 PM',
+          '5/11/26 at 6:42 PMx',
+          '5/11 at 6:42 PM',
+          '5/11/26 at 6:4 PM',
+          '5/11/26 at 6:42PM',
+        ),
+      )
+      .map(([base, rest]) => base + ' on ' + rest);
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 3 }), nameArb, (index, name) => {
+        expect(parsed(writeAny(index, name)).transactions).toStrictEqual([
+          expectedAny(index, name),
+        ]);
+        expect(parsed(writeAny(index, name)).issues).toStrictEqual([]);
+      }),
+      MESSAGE_RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 48: Name cleanup strips the trailing period, drops the Phone_Token, then trims
+  it('Req 13.9: P48 one trailing period then a spaced Phone_Token are removed; a glued digit group stays and is masked', () => {
+    const baseArb = fc.constantFrom('Ada', 'Ada Wanjiru', 'Kofi Cafe', 'Agent Lakeside Shop');
+    const tokenArb = fc.constantFrom(
+      '0711000222',
+      '+0711000222',
+      '0700-123-456',
+      '0700 123 456',
+      '254711000222',
+    );
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 0, max: 3 }),
+        baseArb,
+        fc.option(tokenArb, { nil: undefined }),
+        fc.boolean(),
+        (index, base, token, period) => {
+          const raw = base + (token === undefined ? '' : ' ' + token) + (period ? '.' : '');
+          expect(parsed(writeAny(index, raw))).toStrictEqual({
+            transactions: [expectedAny(index, base)],
+            issues: [],
+          });
+        },
+      ),
+      MESSAGE_RUNS,
+    );
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 0, max: 3 }),
+        baseArb,
+        fc.constantFrom('0711000222', '254711000222', '0700-123-456'),
+        fc.boolean(),
+        (index, base, digits, period) => {
+          const raw = base + digits + (period ? '.' : '');
+          expect(parsed(writeAny(index, raw))).toStrictEqual({
+            transactions: [expectedAny(index, base + '[number]')],
+            issues: [],
+          });
+        },
+      ),
+      MESSAGE_RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 49: An empty name after cleanup is unrecognised
+  it('Req 13.10: P49 a name that is empty after cleanup gives an Unrecognised message issue', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 0, max: 3 }),
+        fc.constantFrom('.', '', ' ', ' .', '. '),
+        (index, name) => {
+          const text = writeAny(index, name);
+          expect(parsed(text)).toStrictEqual({
+            transactions: [],
+            issues: [
+              {
+                line: 1,
+                message: ISSUES.unrecognisedMessage,
+                excerpt: buildExcerpt(collapseSpaces(text)),
+              },
+            ],
+          });
+        },
+      ),
+      MESSAGE_RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 50: Fixed SMS fields are set correctly on every kind
+  it('Req 13.11: P50 source, currency and reference are fixed on every kind and on cost rows', () => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('');
+    const codeArb = fc
+      .array(fc.constantFrom(...chars), { minLength: 10, maxLength: 10 })
+      .map((list) => list.join(''));
+    fc.assert(
+      fc.property(
+        anyKindArb,
+        codeArb,
+        codeArb,
+        fc.option(fc.integer({ min: 1, max: 99999 }), { nil: undefined }),
+        (index, code, reversedCode, cost) => {
+          fc.pre(code !== reversedCode);
+          const fields = {
+            ...BASE,
+            code,
+            cost: cost === undefined ? undefined : costSentence(formatKsh(cost)),
+          };
+          const writer = NAMED_WRITERS[index];
+          const text =
+            writer !== undefined
+              ? writer({ ...fields, name: 'Ada' })
+              : index === 4
+                ? writeAirtimeSms(fields)
+                : writeReversalSms({ ...fields, reversedCode });
+          const result = parseSms(text);
+          expect(result.issues).toStrictEqual([]);
+          expect(result.transactions.length).toBe(cost === undefined ? 1 : 2);
+          for (const transaction of result.transactions) {
+            expect(transaction.source).toBe('mobile-money-sms');
+            expect(transaction.amount.currency).toBe('KES');
+            expect(transaction.reference).toBe(code);
+          }
+        },
+      ),
+      MESSAGE_RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 51: Sms_Date/Sms_Time conversion is dateOrder-independent and day-first
+  it('Req 13.12: P51 valid Sms_Date and Sms_Time pairs convert day first, with no date-order option involved', () => {
+    const two = (n: number): string => String(n).padStart(2, '0');
+    const monthLength = (month: number, yy: number): number =>
+      month === 2 ? (yy % 4 === 0 ? 29 : 28) : [4, 6, 9, 11].includes(month) ? 30 : 31;
+    const dateArb = fc
+      .record({
+        month: fc.integer({ min: 1, max: 12 }),
+        yy: fc.integer({ min: 0, max: 99 }),
+        pick: fc.nat(),
+        padDay: fc.boolean(),
+        padMonth: fc.boolean(),
+      })
+      .map((r) => ({ ...r, day: (r.pick % monthLength(r.month, r.yy)) + 1 }));
+    const timeArb = fc.record({
+      hour: fc.integer({ min: 1, max: 12 }),
+      minute: fc.integer({ min: 0, max: 59 }),
+      pm: fc.boolean(),
+      padHour: fc.boolean(),
+      markerCase: fc.constantFrom('upper', 'lower', 'mixed'),
+    });
+    fc.assert(
+      fc.property(dateArb, timeArb, anyKindArb, (d, t, index) => {
+        const base = t.pm ? 'PM' : 'AM';
+        const marker =
+          t.markerCase === 'upper'
+            ? base
+            : t.markerCase === 'lower'
+              ? base.toLowerCase()
+              : base.charAt(0) + base.charAt(1).toLowerCase();
+        const date = `${d.padDay ? two(d.day) : String(d.day)}/${d.padMonth ? two(d.month) : String(d.month)}/${two(d.yy)}`;
+        const time = `${t.padHour ? two(t.hour) : String(t.hour)}:${two(t.minute)} ${marker}`;
+        const result = parseSms(writeAny(index, 'Ada', { date, time }));
+        expect(result.issues).toStrictEqual([]);
+        expect(result.transactions[0]?.occurredOn).toBe(
+          `20${two(d.yy)}-${two(d.month)}-${two(d.day)}`,
+        );
+        expect(result.transactions[0]?.time).toBe(
+          `${two((t.hour % 12) + (t.pm ? 12 : 0))}:${two(t.minute)}`,
+        );
+      }),
+      MESSAGE_RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 52: Impossible Sms_Date or Sms_Time values are Invalid date, wrong layouts are unrecognised
+  it('Req 13.13, 12.6: P52 impossible values give Invalid date and wrong layouts give Unrecognised message', () => {
+    const impossibleArb = fc.oneof(
+      fc
+        .constantFrom(
+          '31/2/26',
+          '30/2/26',
+          '29/2/25',
+          '31/4/26',
+          '0/5/26',
+          '5/0/26',
+          '5/13/26',
+          '32/1/26',
+          '31/6/26',
+          '29/2/01',
+        )
+        .map((date) => ({ date, time: '6:42 PM' })),
+      fc
+        .constantFrom('0:30 AM', '13:00 PM', '24:00 AM', '99:00 PM', '6:60 PM', '6:99 AM')
+        .map((time) => ({ date: '5/11/26', time })),
+    );
+    const wrongLayoutArb = fc.oneof(
+      fc
+        .constantFrom(
+          '5/11/2026',
+          '5/11/202',
+          '5/11/2',
+          '123/11/26',
+          '5-11-26',
+          '5/11',
+          '2026/11/05',
+        )
+        .map((date) => ({ date, time: '6:42 PM' })),
+      fc
+        .constantFrom('6:4 PM', '6:42PM', '642 PM', '6:42', '6:42 XM', '100:42 PM', '6:42 PMX')
+        .map((time) => ({ date: '5/11/26', time })),
+    );
+    fc.assert(
+      fc.property(anyKindArb, impossibleArb, (index, when) => {
+        const text = writeAny(index, 'Ada', when);
+        expect(parsed(text)).toStrictEqual({
+          transactions: [],
+          issues: [{ line: 1, message: ISSUES.invalidDate, excerpt: buildExcerpt(text) }],
+        });
+      }),
+      MESSAGE_RUNS,
+    );
+    fc.assert(
+      fc.property(anyKindArb, wrongLayoutArb, (index, when) => {
+        const text = writeAny(index, 'Ada', when);
+        expect(parsed(text)).toStrictEqual({
+          transactions: [],
+          issues: [{ line: 1, message: ISSUES.unrecognisedMessage, excerpt: buildExcerpt(text) }],
+        });
+      }),
+      MESSAGE_RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 54: Optional balance and cost sentences do not change the parent transaction
+  it('Req 14.1, 14.2: P54 adding or varying the balance sentence leaves the parent unchanged', () => {
+    fc.assert(
+      fc.property(kindIndexArb, fc.constantFrom(...BALANCE_VARIANTS), (kindIndex, balance) => {
+        const kind = kindAt(kindIndex);
+        const withBalance = parsed(kind.write({ balance }));
+        expect(withBalance).toStrictEqual({ transactions: [kind.parent], issues: [] });
+        expect(withBalance).toStrictEqual(parsed(kind.write({})));
+      }),
+      MESSAGE_RUNS,
+    );
+  });
+
+  // Feature: 01-parsers, Property 56: A malformed transaction-cost sentence is reported without losing the parent
+  it('Req 14.6: P56 a bad or too-large cost keeps the parent, adds no cost row and reports Invalid transaction cost', () => {
+    const tooLargeArb = fc
+      .tuple(
+        fc.integer({ min: 1, max: 9 }),
+        fc.array(fc.integer({ min: 0, max: 9 }), { minLength: 10, maxLength: 20 }),
+      )
+      .map(([first, rest]) => ' Ksh' + String(first) + rest.join('') + '.00.');
+    const badTailArb = fc.oneof(
+      fc.constantFrom('', ' abc.', ' Ksh.', ' Kshx.', ' 12.00.', ' Rs5.00.', ' kes x.', ' Ksh ,5.'),
+      tooLargeArb,
+    );
+    fc.assert(
+      fc.property(
+        kindIndexArb,
+        badTailArb,
+        fc.integer({ min: 0, max: 3 }),
+        (kindIndex, tail, lead) => {
+          const kind = kindAt(kindIndex);
+          const message = kind.write({ cost: 'Transaction cost,' + tail });
+          const result = parsed('\n'.repeat(lead) + message);
+          expect(result.transactions).toStrictEqual([kind.parent]);
+          expect(result.issues).toStrictEqual([
+            {
+              line: lead + 1,
+              message: ISSUES.invalidTransactionCost,
+              excerpt: buildExcerpt(collapseSpaces(message)),
+            },
+          ]);
+        },
+      ),
+      MESSAGE_RUNS,
+    );
+  });
+});

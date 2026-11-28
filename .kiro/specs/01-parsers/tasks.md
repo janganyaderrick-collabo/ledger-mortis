@@ -119,7 +119,7 @@ This plan builds Module 1 in dependency order. It starts with the lint rules tha
   - Keep `src/samples/.gitkeep` in place. Tag each test with Req N.M.
   - _Requirements: 17_
 
-- [ ] 11. All remaining P2 properties, one bullet per test file
+- [x] 11. All remaining P2 properties, one bullet per test file
   - This is the FIRST task to drop if time runs short. Dropping it leaves some criteria covered only by the example tests of tasks 3 to 9 (tasks 3 to 9 already contain an example for every criterion of their requirements). Each property below is added to the test file named in its bullet, with at least 100 runs and a comment `// Feature: 01-parsers, Property n: ...`. Tag each test with Req N.M.
   - `src/core/model/money.property.test.ts` (7 properties):
     - P1 Money construction rejects unsafe integers (Req 1.2)

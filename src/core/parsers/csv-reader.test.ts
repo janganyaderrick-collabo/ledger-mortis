@@ -361,3 +361,59 @@ describe('readCsv round trip', () => {
     );
   });
 });
+
+interface DelimiterCase {
+  readonly commas: number;
+  readonly semicolons: number;
+  readonly tabs: number;
+  readonly line: string;
+}
+
+const delimiterCaseArb: fc.Arbitrary<DelimiterCase> = fc
+  .record({
+    commas: fc.integer({ min: 0, max: 5 }),
+    semicolons: fc.integer({ min: 0, max: 5 }),
+    tabs: fc.integer({ min: 0, max: 5 }),
+    quotedNoise: fc.array(fc.constantFrom(',', ';', '\t', 'q'), { maxLength: 12 }),
+    quoteFirst: fc.boolean(),
+  })
+  .chain((r) => {
+    const tokens = [
+      ...Array.from({ length: r.commas }, () => ','),
+      ...Array.from({ length: r.semicolons }, () => ';'),
+      ...Array.from({ length: r.tabs }, () => '\t'),
+    ];
+    return fc
+      .shuffledSubarray(tokens, { minLength: tokens.length, maxLength: tokens.length })
+      .map((order): DelimiterCase => {
+        const block = '"' + r.quotedNoise.join('') + '"';
+        const body = order.join('a');
+        return {
+          commas: r.commas,
+          semicolons: r.semicolons,
+          tabs: r.tabs,
+          line: r.quoteFirst ? block + 'a' + body : body + 'a' + block,
+        };
+      });
+  });
+
+describe('chooseDelimiter properties (P2)', () => {
+  // Feature: 01-parsers, Property 32: Delimiter selection follows frequency and the comma/semicolon/tab tie order
+  it('Req 9.3: P32 the most frequent delimiter outside quotes wins, ties go comma, semicolon, tab', () => {
+    fc.assert(
+      fc.property(delimiterCaseArb, ({ commas, semicolons, tabs, line }) => {
+        let expected: string = ',';
+        let best = commas;
+        if (semicolons > best) {
+          expected = ';';
+          best = semicolons;
+        }
+        if (tabs > best) {
+          expected = '\t';
+        }
+        expect(chooseDelimiter(line)).toBe(expected);
+      }),
+      { numRuns: 300 },
+    );
+  });
+});

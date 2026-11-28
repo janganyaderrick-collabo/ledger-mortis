@@ -245,3 +245,96 @@ describe('calendar properties', () => {
     );
   });
 });
+
+function digitRun(length: number): fc.Arbitrary<string> {
+  return fc
+    .array(fc.integer({ min: 0, max: 9 }), { minLength: length, maxLength: length })
+    .map((digits) => digits.join(''));
+}
+
+const MONTH_NAMES: readonly string[] = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+  'January',
+  'november',
+  'DEC',
+];
+
+const FOREIGN_SEPARATORS: readonly string[] = [
+  '.',
+  ' ',
+  '_',
+  '\\',
+  ':',
+  '|',
+  ',',
+  '\u2013',
+  '\u2212',
+];
+
+const malformedDateArb: fc.Arbitrary<string> = fc.oneof(
+  // A separator other than "-" or "/".
+  fc
+    .tuple(digitRun(4), digitRun(2), digitRun(2), fc.constantFrom(...FOREIGN_SEPARATORS))
+    .map(([a, b, c, sep]) => a + sep + b + sep + c),
+  fc
+    .tuple(digitRun(2), digitRun(2), digitRun(4), fc.constantFrom(...FOREIGN_SEPARATORS))
+    .map(([a, b, c, sep]) => a + sep + b + sep + c),
+  // A month name.
+  fc
+    .tuple(digitRun(2), fc.constantFrom(...MONTH_NAMES), digitRun(4))
+    .map(([d, name, y]) => d + ' ' + name + ' ' + y),
+  fc
+    .tuple(fc.constantFrom(...MONTH_NAMES), digitRun(2), digitRun(4))
+    .map(([name, d, y]) => name + ' ' + d + ', ' + y),
+  fc
+    .tuple(digitRun(4), fc.constantFrom(...MONTH_NAMES), digitRun(2))
+    .map(([y, name, d]) => y + '-' + name + '-' + d),
+  fc
+    .tuple(digitRun(2), fc.constantFrom(...MONTH_NAMES), digitRun(2))
+    .map(([d, name, y]) => d + '/' + name + '/' + y),
+  // A digit layout that Requirement 4 does not define.
+  digitRun(8),
+  fc.tuple(digitRun(4), digitRun(1), digitRun(1)).map(([y, m, d]) => y + '-' + m + '-' + d),
+  fc.tuple(digitRun(2), digitRun(2), digitRun(2)).map(([y, m, d]) => y + '-' + m + '-' + d),
+  fc.tuple(digitRun(2), digitRun(2), digitRun(4)).map(([d, m, y]) => d + '-' + m + '-' + y),
+  fc.tuple(digitRun(4), digitRun(2), digitRun(2)).map(([y, m, d]) => y + '/' + m + '/' + d),
+  fc.tuple(digitRun(1), digitRun(1), digitRun(1)).map(([d, m, y]) => d + '/' + m + '/' + y),
+  fc.tuple(digitRun(1), digitRun(2), digitRun(3)).map(([d, m, y]) => d + '/' + m + '/' + y),
+  fc.tuple(digitRun(1), digitRun(2), digitRun(5)).map(([d, m, y]) => d + '/' + m + '/' + y),
+  fc.tuple(digitRun(3), digitRun(2), digitRun(2)).map(([d, m, y]) => d + '/' + m + '/' + y),
+  fc.tuple(digitRun(2), digitRun(2)).map(([d, m]) => d + '/' + m),
+  fc
+    .tuple(digitRun(2), digitRun(2), digitRun(2), digitRun(2))
+    .map(([a, b, c, d]) => a + '/' + b + '/' + c + '/' + d),
+  fc
+    .tuple(digitRun(4), digitRun(2), digitRun(2))
+    .map(([y, m, d]) => y + '-' + m + '-' + d + 'T10:00'),
+  fc.constantFrom('', ' ', '/', '//', '--', 'abc', '5/11/2x', '2026-11-0x'),
+);
+
+describe('calendar properties (P2)', () => {
+  // Feature: 01-parsers, Property 15: Malformed date texts are rejected
+  it('Req 4.9: P15 foreign separators, month names and other layouts are rejected', () => {
+    fc.assert(
+      fc.property(
+        malformedDateArb,
+        fc.constantFrom('dmy' as const, 'mdy' as const),
+        (text, order) => {
+          expect(parseDate(text, order)).toEqual({ ok: false, reason: 'invalid' });
+        },
+      ),
+      RUNS,
+    );
+  });
+});
