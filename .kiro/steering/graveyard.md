@@ -1,0 +1,70 @@
+\# Graveyard UI rules (Module 2 onward)
+
+
+
+\## Flow
+
+\- One page, three states: Summon (import), Seance (graveyard), Exorcism (banish). The first screen has a big "Try with haunted sample data" button, so a stranger sees the graveyard in two clicks. No login, no setup.
+
+\- Everything runs in the browser. Never send data anywhere.
+
+
+
+\## Meaning of visuals (every element carries data)
+
+\- Tombstone size = amount spent in that group (log-scaled, never below a readable minimum). Epitaph = name plus months seen.
+
+\- Ghost = a recurring charge (same description and amount in at least 3 consecutive months). Ghosts float near their tombstone.
+
+\- Fog density = share of the budget used (clamped 0 to 100%). Budget is an input with a sensible default.
+
+\- No decoration that carries no meaning.
+
+
+
+\## Ghost guide (the mischief)
+
+\- One friendly ghost guides each step with one short line of text. Playful, never mean about the person. Examples: "Paste your money. I won't tell anyone." / "Three ghosts found. They have been haunting you for months." / "Banished! Your wallet just felt a chill of relief."
+
+\- Empty and error states are funny but always say the next action. Example: "Nothing here but dust. Try the sample data."
+
+\- Every message names what to tap next.
+
+
+
+\## Banish
+
+\- Each ghost has a "Banish" button showing yearly savings (monthly amount times 12). Banishing updates a savings total and a Soul Score (0 to 100) live. A "Bring back" undo exists.
+
+
+
+\## Lights-On mode
+
+\- Same data as a plain accessible table, with the same Banish buttons. Uses the existing --surface-bg and --surface-text only.
+
+
+
+\## Accessibility and design
+
+\- Every visual has a text equivalent. Full keyboard use. Visible focus ring. Respect prefers-reduced-motion (no animation then).
+
+\- Use only design tokens from tokens.css. Red text uses blood-text. Pairs used for text must pass 4.5:1 (tested).
+
+\- SVG for the graveyard. No external fonts, images or scripts. Self-contained.
+
+
+
+\## Privacy
+
+\- The Death Certificate export (PNG) never shows exact amounts or descriptions: only buckets, counts and the Soul Score.
+
+\- Sample data is fictional. No brand names anywhere.
+
+
+
+\## Code boundaries
+
+\- Analysis lives in src/core/analysis (pure, no React, no Date, no randomness; same lint rules as the rest of src/core). UI lives in src/ui. Money stays integer minor units.
+
+\- Currency: group and total per currency; never add different currencies.
+
