@@ -4,7 +4,7 @@ Living document. After each commit, tick the box by hand and update the Snapshot
 
 \## Snapshot
 
-\- Updated: 27 Nov 2026. Branch: module/1-parsers. Last commit: 7935c97. Tests passing: 708.
+\- Updated: 29 Nov 2026, Last commit: cbb3247, Tests passing: 709.
 
 \- Goal: Kiroween 2026 hackathon, Costume Contest category.
 
@@ -14,7 +14,7 @@ Living document. After each commit, tick the box by hand and update the Snapshot
 
 \- Kiro credits: 313 of 4000 used on 26 Nov. The chat allowance is the limited resource, so keep replies and pastes short.
 
-\- Next action: run task 4 of Module 1 with the standard prompt below (after the owner approves).
+\- Next action: Module 2 vertical slice (graveyard).
 
 \## Product idea
 
@@ -78,7 +78,7 @@ Living document. After each commit, tick the box by hand and update the Snapshot
 
 \- \[x] 13. Final verification (docs/PROJECT\_STATUS.md is an allowed extra file in the scope check)
 
-\- \[ ] Open the PR module/1-parsers into main, wait for green CI, merge
+\- \[x] Open the PR module/1-parsers into main, wait for green CI, merge
 
 \## After Module 1
 
@@ -170,8 +170,6 @@ After Kiro finishes: click Accept, run powershell -ExecutionPolicy Bypass -File 
 
 \## Resume in a new chat
 
-Send the raw link to this file and the word continue. Link while on the module branch:
+Send the raw link to this file and the word continue. Link:
 
-https://raw.githubusercontent.com/janganyaderrick-collabo/ledger-mortis/refs/heads/module/1-parsers/docs/PROJECT\_STATUS.md
-
-After the Module 1 merge, replace module/1-parsers with main in that link.
+https://raw.githubusercontent.com/janganyaderrick-collabo/ledger-mortis/refs/heads/main/docs/PROJECT\_STATUS.md
