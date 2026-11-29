@@ -41,7 +41,7 @@ This plan builds Module 2 in dependency order: pure analysis first (tasks 1 and 
   - Write `GhostGuide.test.tsx` with React Testing Library: one `role="status"` element, one line, icon hidden from assistive technology, Lights-On colours.
   - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.9, 11.10, 11.11, 11.12, 11.13, 13.9, 15.10, 18.6, 18.7_
 
-- [-] 5. ImportScreen and BudgetInput with React Testing Library tests (src/ui/import, src/ui/graveyard)
+- [x] 5. ImportScreen and BudgetInput with React Testing Library tests (src/ui/import, src/ui/graveyard)
   - Create `src/ui/import/ImportScreen.tsx`: labelled paste box, "Summon" button, "Try with haunted sample data (CSV)" as the first and largest button, "Try with haunted sample data (Mobile-money SMS)", format feedback line ("Detected format: CSV", "Detected format: Mobile-money SMS", "Format not recognised", none for empty or whitespace text) using `detectFormat`, issues list with line, exact message and excerpt under the heading "Lines I could not read", and a "Start over" button in the Seance and Exorcism stages. No file input, no drop zone, no clipboard permission request.
   - Create `src/ui/import/CurrencySelect.tsx`: labelled select, shown only when several currencies have Outflows.
   - Create `src/ui/graveyard/BudgetInput.tsx`: label "Monthly budget (CODE)", `role="alert"` message "That budget is not a positive amount. Type a number like 500 or 500.00." in `--blood-text`.

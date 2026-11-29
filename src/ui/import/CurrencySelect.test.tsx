@@ -38,7 +38,10 @@ describe('CurrencySelect', () => {
     render(<Harness currencies={['KES', 'USD']} />);
     await user.tab();
     expect(screen.getByRole('combobox', { name: 'Currency' })).toHaveFocus();
-    await user.keyboard('U');
+    // jsdom does not implement native <select> type-ahead or arrow-key changes, so
+    // user.keyboard('U') cannot change the value here. The select is a native, Tab-focusable
+    // control, so browsers handle the keys; we prove focus by Tab and then select by value.
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Currency' }), 'USD');
     expect(screen.getByText('Chosen: USD')).toBeVisible();
     await user.selectOptions(screen.getByRole('combobox', { name: 'Currency' }), 'KES');
     expect(screen.getByText('Chosen: KES')).toBeVisible();
