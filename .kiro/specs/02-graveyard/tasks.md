@@ -34,7 +34,7 @@ This plan builds Module 2 in dependency order: pure analysis first (tasks 1 and 
   - Owner mutation check on the reducer happens after this task (see Notes).
   - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9, 8.10, 8.11, 8.12, 8.13, 8.14, 8.15, 8.16, 13.1, 17.4, 17.5, 17.8, 18.12_
 
-- [ ] 4. GhostGuide with the text constants module (src/ui/guide)
+- [x] 4. GhostGuide with the text constants module (src/ui/guide)
   - Create `guide-text.ts` with the seven `GUIDE_LINES` constants, written exactly as in Requirement 11.2 to 11.9 (the two "ghosts-found" variants as a function of N), and a function that maps a `GuideState` and a ghost count to the line. No brand name, no insult, no digit group of 7 or more digits.
   - Create `GhostGuide.tsx`: one line in `role="status"`, an inline SVG ghost icon with `aria-hidden="true"`, styled only with token variables, in Lights-On mode only `--surface-bg` and `--surface-text`.
   - Write `guide-text.test.ts`: every line compared with the exact string of Requirement 11, each line names an existing button label, no 7-digit group, no brand name.

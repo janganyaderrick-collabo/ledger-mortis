@@ -21,6 +21,13 @@
         "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
         "timestamp": 1795912051971
       }
+    ],
+    "4. GhostGuide with the text constants module (src/ui/guide)": [
+      {
+        "executionId": "9471afa4-808f-4df0-8595-174e977fadc1",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1795960688451
+      }
     ]
   }
 }
