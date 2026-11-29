@@ -28,6 +28,13 @@
         "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
         "timestamp": 1795960688451
       }
+    ],
+    "5. ImportScreen and BudgetInput with React Testing Library tests (src/ui/import, src/ui/graveyard)": [
+      {
+        "executionId": "f7d707c5-8936-42fd-a63b-00f00e51ddd0",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1795964423353
+      }
     ]
   }
 }
