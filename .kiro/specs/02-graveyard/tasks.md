@@ -15,7 +15,7 @@ This plan builds Module 2 in dependency order: pure analysis first (tasks 1 and 
   - Owner mutation check on recurring detection happens after this task (see Notes).
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 17.1, 17.2, 17.3, 17.8, 17.10, 18.1, 18.2, 18.12_
 
-- [ ] 2. Analysis part 2: totals, average month, fog, savings, Soul Score, tombstone size, buckets, orchestration and barrel exports
+- [x] 2. Analysis part 2: totals, average month, fog, savings, Soul Score, tombstone size, buckets, orchestration and barrel exports
   - Create `totals.ts` (`monthlyTotals`, `latestMonth`, `averageMonthlyOutflow` counting every calendar month from first to last Outflow month, rounded down), `fog.ts` (`fogLevel`, budget below 1 treated as 1, clamped 0 to 100), `savings.ts` (`yearlySavings`, `savingsTotal`), `soul-score.ts` (`ghostShare`, `soulScore`, average 0 gives 100), `tombstone-size.ts` (`MIN_TOMBSTONE_SIZE` 48, `MAX_TOMBSTONE_SIZE` 160, integer base-2 logarithm, largest total gives MAX).
   - Create `certificate-text.ts` with only the Bucket functions `ghostShareBucket` and `fogLevelBucket` (the SVG text builder comes in task 8). Create `analyse.ts` (`CurrencyView`, `buildCurrencyViews`, `defaultBudgetMinor` as max(average, 1)) and `index.ts`.
   - Edit `src/core/index.ts` to add only the new analysis exports; keep every existing export unchanged.

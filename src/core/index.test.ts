@@ -8,7 +8,22 @@ import * as moneyKit from './model/money.testkit';
 import * as csvReaderKit from './parsers/csv-reader.testkit';
 import * as smsParserKit from './parsers/sms-parser.testkit';
 
-const EXPECTED_NAMES = [
+const ANALYSIS_NAMES = [
+  'MAX_TOMBSTONE_SIZE',
+  'MIN_TOMBSTONE_SIZE',
+  'buildCurrencyViews',
+  'defaultBudgetMinor',
+  'fogLevel',
+  'fogLevelBucket',
+  'ghostShare',
+  'ghostShareBucket',
+  'savingsTotal',
+  'soulScore',
+  'tombstoneSize',
+  'yearlySavings',
+];
+
+const MODULE_1_NAMES = [
   'AMOUNT_LIMIT',
   'ISSUES',
   'MASK_TOKEN',
@@ -28,7 +43,16 @@ const EXPECTED_NAMES = [
   'parseTime',
 ];
 
+const EXPECTED_NAMES = [...MODULE_1_NAMES, ...ANALYSIS_NAMES];
+
 describe('core barrel', () => {
+  it('Req 17.9: every Module 1 export is unchanged and the analysis exports exist', () => {
+    const names = Object.keys(barrel);
+    for (const name of [...MODULE_1_NAMES, ...ANALYSIS_NAMES]) {
+      expect(names).toContain(name);
+    }
+  });
+
   it('Req 21.1: exports exactly the documented runtime names', () => {
     expect(Object.keys(barrel).sort()).toEqual([...EXPECTED_NAMES].sort());
   });

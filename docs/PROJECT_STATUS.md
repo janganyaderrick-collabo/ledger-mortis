@@ -186,6 +186,8 @@ Report in at most 15 lines: files created or modified; deviations from the task 
 
 \- Honest limits of tag-based coverage (task 13): a "Req N.M" tag shows a test names a criterion, not that it proves it. The chars.test.ts tests carry "Req 19.1", an inspection-only rule. The Req 4.15 and Req 17.9 tests only stand in for checks done by lint and by the conformance test. The final script found one real gap, Req 13.7, closed with one extra SMS test.
 
+\- Module 2 recurring detection: 3 of 3 mutants caught, including a test that pins the CSV sample to exactly three ghosts.
+
 \## Resume in a new chat
 
 Send the raw link to this file and the word continue. Link:
