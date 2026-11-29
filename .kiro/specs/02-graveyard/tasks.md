@@ -25,7 +25,7 @@ This plan builds Module 2 in dependency order: pure analysis first (tasks 1 and 
   - Owner mutation check on Soul Score and fog happens after this task (see Notes).
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 10.3, 10.4, 10.5, 10.6, 14.5, 14.6, 17.1, 17.2, 17.9, 18.2, 18.9_
 
-- [ ] 3. State: reducer, actions and context (src/ui/state)
+- [x] 3. State: reducer, actions and context (src/ui/state)
   - Create `app-state.ts` with `Stage`, `GuideState`, `AppState`, `Action`, `initialState(lightsOn?)`, `appStateReducer`, `guideStateFor`. No React or DOM import. The Reducer calls `importText` with format "auto" (sample buttons use the matching format) and `buildCurrencyViews`, picks the currency with the largest total outflow, resets Banished_Set and budget text on import and on select-currency, parses the budget as a positive amount with `parseAmountText` (invalid text keeps the previous Budget and sets `budgetError`), and keeps `lightsOn` on start-over.
   - Create `AppStateProvider.tsx`: a thin context around `useReducer(appStateReducer, initialState())` that sets `data-theme` on the document element using `Theme` and `nextTheme` from `src/ui/theme.ts`.
   - Create `app-state.testkit.ts` with arbitraries for actions and action sequences (used by task 10).

@@ -14,6 +14,13 @@
         "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
         "timestamp": 1795909424018
       }
+    ],
+    "3. State: reducer, actions and context (src/ui/state)": [
+      {
+        "executionId": "a8665183-0df7-4559-a0a9-2b04103bd6f9",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1795912051971
+      }
     ]
   }
 }
