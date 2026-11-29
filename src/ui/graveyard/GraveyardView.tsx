@@ -6,12 +6,13 @@ import {
   savingsTotal,
   soulScore,
   tombstoneSize,
-  yearlySavings,
 } from '../../core/index';
 import type { CurrencyView, Ghost, Tombstone } from '../../core/index';
 import { CurrencySelect } from '../import/CurrencySelect';
 import type { Action, AppState } from '../state/app-state';
+import { BanishButton } from './BanishButton';
 import { BudgetInput } from './BudgetInput';
+import { LightsOnTable } from './LightsOnTable';
 import {
   MAX_DRAWN_TOMBSTONES,
   STONE_CORNER,
@@ -79,24 +80,13 @@ interface BanishItemProps {
 // Req 12.1, 12.3, 12.6, 12.7: one button element per Ghost. Banish turns into Bring back in the
 // same place, so keyboard focus stays on the button of that Ghost.
 function BanishItem({ ghost, banished, dispatch }: BanishItemProps): ReactElement {
-  const savings = `saves ${moneyText(yearlySavings(ghost), ghost.monthlyAmount.currency)} a year`;
-  const action = banished ? 'Bring back' : 'Banish';
   return (
     <li className="graveyard__ghost-item">
       <span>
         {`${ghost.name}, ${monthsText(ghost.monthsSeen)}: `}
         <strong>{banished ? 'Banished' : 'Haunting'}</strong>
       </span>
-      <button
-        type="button"
-        className="graveyard__banish"
-        aria-label={`${action} ${ghost.name}, ${savings}`}
-        onClick={() => {
-          dispatch({ type: banished ? 'bring-back' : 'banish', ghostId: ghost.id });
-        }}
-      >
-        <span className="graveyard__banish-label">{action}</span> <span>{savings}</span>
-      </button>
+      <BanishButton ghost={ghost} banished={banished} dispatch={dispatch} />
     </li>
   );
 }
@@ -112,6 +102,8 @@ function ghostsOf(view: CurrencyView, stone: Tombstone, banished: ReadonlySet<st
 export function GraveyardView({ state, dispatch }: GraveyardViewProps): ReactElement | null {
   const view = state.views.find((candidate) => candidate.currency === state.selectedCurrency);
   if (view === undefined) return null;
+  // Req 13.2: Lights-On mode shows the table instead of the SVG.
+  if (state.lightsOn) return <LightsOnTable state={state} dispatch={dispatch} />;
   const currency = view.currency;
   const banished = state.banishedSet;
 

@@ -2,9 +2,12 @@
 // The style sheet is read as text from disk: jsdom does not apply CSS, and it cannot simulate
 // the prefers-reduced-motion media query, so these tests check the rules in the file itself.
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const graveyardCss = readFileSync(new URL('./GraveyardView.css', import.meta.url), 'utf8');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const graveyardCss = readFileSync(resolve(repoRoot, 'src/ui/graveyard/GraveyardView.css'), 'utf8');
 
 describe('GraveyardView style sheet', () => {
   it('Req 10.16, 15.5: animates ghosts and disables the animation under prefers-reduced-motion', () => {
