@@ -1,0 +1,124 @@
+.graveyard {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  color: var(--surface-text);
+  background: var(--surface-bg);
+}
+
+.graveyard__layout {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  align-items: start;
+}
+
+@media (max-width: 52rem) {
+  .graveyard__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.graveyard__svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 2px solid var(--bone);
+  border-radius: 0.5rem;
+}
+
+.graveyard__sky {
+  fill: var(--ink);
+}
+
+.graveyard__fog {
+  fill: var(--bone);
+}
+
+.graveyard__stone {
+  fill: var(--fog);
+  stroke: var(--bone);
+  stroke-width: 2;
+}
+
+.graveyard__tombstone:focus-visible .graveyard__stone {
+  stroke-width: 6;
+}
+
+.graveyard__epitaph {
+  fill: var(--bone);
+  font-size: 12px;
+  font-family: inherit;
+  text-anchor: middle;
+}
+
+.graveyard__ghost-shape {
+  fill: var(--ghost);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.graveyard__ghost-eye {
+  fill: var(--ink);
+}
+
+.graveyard__ghost {
+  animation: graveyard-ghost-float 4s ease-in-out infinite;
+}
+
+@keyframes graveyard-ghost-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .graveyard__ghost {
+    animation: none;
+  }
+}
+
+.graveyard__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.graveyard__summary,
+.graveyard__ghost-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.graveyard__live {
+  margin: 0;
+  font-weight: 700;
+}
+
+.graveyard__ghost-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.graveyard__banish {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: var(--surface-bg);
+  color: var(--surface-text);
+  border: 2px solid var(--surface-text);
+  border-radius: 0.5rem;
+}
+
+.graveyard__banish-label {
+  font-weight: 700;
+}
