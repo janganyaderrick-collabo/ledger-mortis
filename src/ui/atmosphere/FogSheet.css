@@ -1,0 +1,73 @@
+/*
+ * Fog sheets of the Scene: one rectangle per mist layer, coloured with --scene-mist and cut into
+ * patches by its own turbulence filter. Opacity comes from the fill-opacity of the parent group.
+ * Adjacent layers drift in opposite directions and breathe between scale 1 and 1.06, so the
+ * layers billow against each other instead of sliding as one shape. All of it is decoration.
+ */
+
+.fog-sheet {
+  fill: var(--scene-mist);
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* The mask fades the top edge. mask-type: alpha reads the stop opacity; the stop colour is the
+   fallback for browsers that read luminance instead. */
+.fog-mask {
+  mask-type: alpha;
+}
+
+.fog-stop {
+  stop-color: var(--bone);
+}
+
+/* Req 4.10: periods of 46, 38, 31, 25 and 19 seconds for the layers 0 to 4. */
+.fog-sheet--layer-0 {
+  animation: fog-drift-right 46s ease-in-out infinite alternate;
+}
+
+.fog-sheet--layer-1 {
+  animation: fog-drift-left 38s ease-in-out infinite alternate;
+}
+
+.fog-sheet--layer-2 {
+  animation: fog-drift-right 31s ease-in-out infinite alternate;
+}
+
+.fog-sheet--layer-3 {
+  animation: fog-drift-left 25s ease-in-out infinite alternate;
+}
+
+.fog-sheet--layer-4 {
+  animation: fog-drift-right 19s ease-in-out infinite alternate;
+}
+
+/* Each drift moves 120 units sideways and 40 units up while the sheet grows by 6 percent. */
+@keyframes fog-drift-right {
+  from {
+    transform: translate(-60px, 0) scale(1);
+  }
+  to {
+    transform: translate(60px, -40px) scale(1.06);
+  }
+}
+
+@keyframes fog-drift-left {
+  from {
+    transform: translate(60px, 0) scale(1);
+  }
+  to {
+    transform: translate(-60px, -40px) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fog-sheet--layer-0,
+  .fog-sheet--layer-1,
+  .fog-sheet--layer-2,
+  .fog-sheet--layer-3,
+  .fog-sheet--layer-4 {
+    animation: none;
+  }
+}

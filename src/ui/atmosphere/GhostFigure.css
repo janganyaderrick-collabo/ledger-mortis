@@ -1,0 +1,121 @@
+/*
+ * The film-style ghost: a translucent shroud, a hollow face with a cold glow in the sockets, and
+ * a soft outer glow. Colours come from Scene_Tokens and Base_Tokens only. The shapes are drawn in
+ * GhostFigure.tsx and filled with gradients from GhostDefs.tsx. Everything here is decoration;
+ * the caller labels the group around the figure.
+ */
+
+.ghost-stop--shroud-top {
+  stop-color: var(--scene-shroud-top);
+}
+
+.ghost-stop--shroud-mid {
+  stop-color: color-mix(in srgb, var(--scene-shroud-top) 50%, var(--scene-shroud-bottom));
+}
+
+.ghost-stop--shroud-bottom {
+  stop-color: var(--scene-shroud-bottom);
+}
+
+.ghost-stop--socket {
+  stop-color: var(--scene-socket);
+}
+
+.ghost-stop--ink {
+  stop-color: var(--ink);
+}
+
+.ghost-stop--fold {
+  stop-color: var(--scene-silhouette);
+}
+
+.ghost-stop--mist {
+  stop-color: var(--scene-mist);
+}
+
+/* The outer glow of the shared tatter filter. */
+.ghost-flood {
+  flood-color: var(--ghost);
+}
+
+.ghost-figure,
+.ghost-pocket {
+  pointer-events: none;
+}
+
+/* The cloth: lines of fold and a cold rim light, drawn over the gradient fill. */
+.ghost-fold {
+  fill: none;
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+.ghost-rim {
+  fill: none;
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* The face: dark sockets and mouth, the hollow around them, and weary lines under the eyes. */
+.ghost-socket,
+.ghost-mouth {
+  fill: var(--ink);
+  fill-opacity: 0.85;
+}
+
+.ghost-cheek {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.35;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+/* Req 5.3: the Socket_Glow pulses between half and full strength, once per 5 to 8 seconds. */
+.ghost-socket-glows--pulse {
+  animation: ghost-socket-pulse var(--pulse-period, 6s) ease-in-out infinite;
+}
+
+@keyframes ghost-socket-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Req 5.19: the body sways 3 degrees to each side around the head, once per 7 to 10 seconds. */
+.ghost-sway {
+  transform-origin: 30px 18px;
+  animation: ghost-sway var(--sway-period, 8s) ease-in-out infinite alternate;
+}
+
+@keyframes ghost-sway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+/* Req 5.20: distant ghosts are fainter and blurrier; their size comes from the markup. */
+.ghost-depth--far {
+  opacity: 0.65;
+  filter: blur(1.5px);
+}
+
+.ghost-depth--mid {
+  opacity: 0.85;
+  filter: blur(0.7px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost-socket-glows--pulse,
+  .ghost-sway {
+    animation: none;
+  }
+}

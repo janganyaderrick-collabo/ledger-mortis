@@ -68,3 +68,9 @@
 
 \- Currency: group and total per currency; never add different currencies.
 
+
+## Atmosphere (Module 3)
+- The scene must feel haunted: moonlit sky, drifting layered mist that rises from the ground, ghosts that roam across the whole scene, glowing eyes, tombstones with texture, vignette. Scare first, then make the next action obvious.
+- Sound is opt-in only: a visible "Sound" toggle (aria-pressed), off by default, synthesised with the Web Audio API (no audio files, no network, no storage). Audio starts only after the user turns it on.
+- Never flash faster than 3 times a second. Under prefers-reduced-motion everything is static. Lights-On mode stays plain and silent.
+- Decoration is aria-hidden; the text equivalents carry all meaning.

@@ -19,6 +19,35 @@
 
   --surface-bg: var(--ink);
   --surface-text: var(--bone);
+
+  /*
+   * Scene tokens (Module 3). Each one is a colour mix of the base tokens above, so this file keeps
+   * exactly seven hex literals. The stone colours keep bone text at 4.5:1 or more; the test
+   * tests/scene-token-contrast.test.ts computes the mixes and checks it.
+   */
+  --scene-sky-top: color-mix(in srgb, var(--ghost) 8%, var(--fog));
+  --scene-sky-bottom: color-mix(in srgb, var(--ghost) 24%, var(--fog));
+  --scene-moon: color-mix(in srgb, var(--bone) 88%, var(--ghost));
+  --scene-moon-glow: color-mix(in srgb, var(--ghost) 55%, var(--bone));
+  --scene-ground: color-mix(in srgb, var(--fog) 80%, var(--ink));
+  --scene-silhouette: color-mix(in srgb, var(--ink) 90%, var(--fog));
+  --scene-stone-top: color-mix(in srgb, var(--bone) 22%, var(--fog));
+  --scene-stone-bottom: color-mix(in srgb, var(--bone) 8%, var(--fog));
+  --scene-moss: color-mix(in srgb, var(--ghost) 45%, var(--ink));
+  --scene-mist: color-mix(in srgb, var(--ghost) 30%, var(--bone));
+  --scene-cloud: color-mix(in srgb, var(--fog) 70%, var(--ink));
+  --scene-window: color-mix(in srgb, var(--ember) 65%, var(--bone));
+  --scene-shroud-top: color-mix(in srgb, var(--ghost) 55%, var(--bone));
+  --scene-shroud-bottom: color-mix(in srgb, var(--ghost) 80%, var(--fog));
+  --scene-socket: color-mix(in srgb, var(--ghost) 60%, var(--bone));
+  --scene-firefly: color-mix(in srgb, var(--ember) 55%, var(--bone));
+  --scene-parchment: color-mix(in srgb, var(--bone) 8%, var(--fog));
+  --scene-slab: color-mix(in srgb, var(--bone) 18%, var(--fog));
+  --scene-note: color-mix(in srgb, var(--bone) 6%, var(--fog));
+  --scene-candle: color-mix(in srgb, var(--ember) 14%, transparent);
+  --scene-scrim: color-mix(in srgb, var(--ink) 78%, transparent);
+  --scene-paper-edge: color-mix(in srgb, var(--bone) 40%, var(--fog));
+  --scene-paper-stain: color-mix(in srgb, var(--ember) 10%, transparent);
   color-scheme: dark;
 }
 

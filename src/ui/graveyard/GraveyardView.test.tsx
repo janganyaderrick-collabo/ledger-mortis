@@ -267,3 +267,654 @@ describe('GraveyardView Banish and Bring back', () => {
     expect(screen.getByText(/No ghosts haunt this graveyard\. Tap Start over/)).toBeInTheDocument();
   });
 });
+
+import { layoutTombstones } from './tombstone-layout';
+import { RIP_MIN_SIZE, crackCount, tombstoneShape } from './tombstone-shape';
+
+describe('03-atmosphere backdrop and tombstone art', () => {
+  const LAYER_NAMES = ['sky', 'stars', 'moon', 'trees', 'fence', 'ground'];
+
+  function must<T>(value: T | null | undefined): T {
+    if (value === null || value === undefined) throw new Error('expected a value');
+    return value;
+  }
+
+  function follows(first: Element, second: Element): boolean {
+    return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  }
+
+  function layers(container: HTMLElement): Element[] {
+    return Array.from(svgOf(container).querySelectorAll('.graveyard__layer'));
+  }
+
+  function referenced(container: HTMLElement, value: string | null): Element {
+    const id = /^url\(#([^)]+)\)$/.exec(value ?? '')?.[1];
+    return must(container.querySelector(`[id="${String(id)}"]`));
+  }
+
+  function stones(container: HTMLElement): Element[] {
+    return Array.from(container.querySelectorAll('.graveyard__tombstone'));
+  }
+
+  function numbers(element: Element, name: string): number {
+    return Number(element.getAttribute(name));
+  }
+
+  it('Req 2.1: draws sky, stars, moon, trees, fence and ground in that order, then the fog, then the tombstones', () => {
+    const { container } = render(<Harness />);
+    const found = layers(container);
+    const names = found.map((layer) =>
+      LAYER_NAMES.find((name) => layer.classList.contains(`graveyard__layer--${name}`)),
+    );
+    expect(names).toEqual(LAYER_NAMES);
+    for (let index = 1; index < found.length; index += 1) {
+      expect(follows(must(found[index - 1]), must(found[index]))).toBe(true);
+    }
+    const fog = must(container.querySelector('.graveyard__fog'));
+    expect(follows(must(found[found.length - 1]), fog)).toBe(true);
+    expect(follows(fog, must(stones(container)[0]))).toBe(true);
+  });
+
+  it('Req 2.2: the sky is a 2-stop vertical gradient and its rectangle reaches 2000 units past the edges', () => {
+    const { container } = render(<Harness />);
+    const sky = must(container.querySelector('.graveyard__layer--sky rect'));
+    expect(numbers(sky, 'x')).toBeLessThanOrEqual(-2000);
+    expect(numbers(sky, 'y')).toBeLessThanOrEqual(-2000);
+    expect(numbers(sky, 'x') + numbers(sky, 'width')).toBeGreaterThanOrEqual(720 + 2000);
+    const gradient = referenced(container, sky.getAttribute('fill'));
+    expect(gradient.tagName.toLowerCase()).toBe('lineargradient');
+    expect(gradient.getAttribute('x1')).toBe(gradient.getAttribute('x2'));
+    const stops = Array.from(gradient.querySelectorAll('stop'));
+    expect(stops).toHaveLength(2);
+    expect(stops[0]).toHaveClass('graveyard__stop--sky-top');
+    expect(stops[1]).toHaveClass('graveyard__stop--sky-bottom');
+    for (const stop of stops) expect(stop).not.toHaveAttribute('stop-color');
+  });
+
+  it('Req 2.3, 2.4: draws exactly 40 stars and exactly 12 of them twinkle, each marked with data-motion', () => {
+    const { container } = render(<Harness />);
+    const stars = Array.from(container.querySelectorAll('.graveyard__layer--stars circle'));
+    expect(stars).toHaveLength(40);
+    for (const star of stars) {
+      expect([1, 2]).toContain(numbers(star, 'r'));
+      expect(numbers(star, 'cy')).toBeLessThan(196);
+    }
+    const twinkling = stars.filter((star) => star.classList.contains('graveyard__star--twinkle'));
+    expect(twinkling).toHaveLength(12);
+    for (const star of twinkling) expect(star).toHaveAttribute('data-motion');
+    expect(stars.filter((star) => star.hasAttribute('data-motion'))).toHaveLength(12);
+  });
+
+  it('Req 2.5, 2.6: draws one moon with a core of 44 or more, a glow of 120 or more in the upper right and an animated halo', () => {
+    const { container } = render(<Harness />);
+    const moon = must(container.querySelector('.graveyard__moon'));
+    const core = must(
+      Array.from(moon.children).find(
+        (child) => child.tagName === 'circle' && !child.classList.contains('graveyard__crater'),
+      ),
+    );
+    expect(numbers(core, 'r')).toBeGreaterThanOrEqual(44);
+    expect(numbers(core, 'cx')).toBeGreaterThanOrEqual(360);
+    expect(numbers(core, 'cy')).toBeLessThanOrEqual(110);
+    const halo = must(moon.querySelector('.graveyard__moon-halo'));
+    expect(halo).toHaveAttribute('data-motion');
+    const glow = must(halo.querySelector('circle'));
+    expect(numbers(glow, 'r')).toBeGreaterThanOrEqual(120);
+    expect(referenced(container, glow.getAttribute('fill')).tagName.toLowerCase()).toBe(
+      'radialgradient',
+    );
+    expect(moon.querySelectorAll('.graveyard__moon-halo')).toHaveLength(1);
+  });
+
+  it('Req 2.7: draws at least 2 bare trees of 6 or more branches and a fence of 12 or more pointed pickets on 2 rails', () => {
+    const { container } = render(<Harness />);
+    const trees = Array.from(container.querySelectorAll('.graveyard__tree'));
+    expect(trees.length).toBeGreaterThanOrEqual(2);
+    for (const tree of trees) {
+      expect(tree.querySelectorAll('.graveyard__branch').length).toBeGreaterThanOrEqual(6);
+    }
+    const pickets = Array.from(container.querySelectorAll('path.graveyard__picket'));
+    expect(pickets.length).toBeGreaterThanOrEqual(12);
+    for (const picket of pickets) {
+      // Pointed top: the path rises to one apex between two shoulders.
+      expect(picket.getAttribute('d')).toMatch(
+        /^M[-\d]+ [-\d]+ V[-\d]+ L[-\d]+ [-\d]+ L[-\d]+ [-\d]+ V/,
+      );
+    }
+    expect(container.querySelectorAll('.graveyard__rail')).toHaveLength(2);
+  });
+
+  it('Req 2.8: draws one ground strip per row, 24 units above the row bottom and 2000 units past the edges', () => {
+    const { container } = render(<Harness start={MANY_STATE} />);
+    const strips = Array.from(container.querySelectorAll('.graveyard__ground'));
+    expect(strips).toHaveLength(3);
+    [196, 416, 636].forEach((top, row) => {
+      const d = must(strips[row]).getAttribute('d') ?? '';
+      expect(d.startsWith(`M-2000 ${String(top)} H-40`)).toBe(true);
+      expect(d).toContain(`V${String(top + 2000)}`);
+      expect(d).toContain('H2720');
+    });
+    const ground = must(container.querySelector('.graveyard__layer--ground'));
+    expect(follows(ground, must(stones(container)[0]))).toBe(true);
+  });
+
+  it('Req 2.9: draws no hard-coded colour in the markup, only fragment references to gradients and filters', () => {
+    const { container } = render(<Harness />);
+    const markup = svgOf(container).outerHTML.replace(/url\(#[^)]*\)/g, '');
+    expect(markup).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(markup).not.toMatch(/\b(rgb|rgba|hsl|hsla)\(/);
+    expect(markup).not.toMatch(/stop-color|flood-color/);
+  });
+
+  it('Req 2.12, 11.1, 11.3: every Backdrop group is aria-hidden and the Scene has one title and one desc', () => {
+    const { container } = render(<Harness />);
+    const found = layers(container);
+    expect(found).toHaveLength(6);
+    for (const layer of found) {
+      expect(layer).toHaveAttribute('aria-hidden', 'true');
+      expect(layer.querySelector('title, desc')).toBeNull();
+    }
+    expect(svgOf(container).querySelectorAll('title')).toHaveLength(1);
+    expect(svgOf(container).querySelectorAll('desc')).toHaveLength(1);
+  });
+
+  it('Req 12.3: the Scene holds at most 12 filter elements after the Backdrop and the stones are drawn', () => {
+    const { container } = render(<Harness start={MANY_STATE} />);
+    const filters = svgOf(container).querySelectorAll('filter');
+    expect(filters.length).toBeGreaterThan(0);
+    expect(filters.length).toBeLessThanOrEqual(12);
+  });
+
+  it('Req 3.1, 3.2: draws each stone as one path with data-size, data-shape and the stone gradient, inside its slot', () => {
+    const { container } = render(<Harness />);
+    const view = must(CSV_STATE.views[0]);
+    const paths = Array.from(container.querySelectorAll('path.graveyard__stone'));
+    expect(paths).toHaveLength(view.tombstones.length);
+    const sizes = paths.map((path) => numbers(path, 'data-size'));
+    const layout = layoutTombstones(
+      sizes,
+      sizes.map(() => 0),
+    );
+    paths.forEach((path, index) => {
+      const slot = must(layout.slots[index]);
+      expect(['rounded', 'cross', 'obelisk']).toContain(path.getAttribute('data-shape'));
+      const gradient = referenced(container, path.getAttribute('fill'));
+      const stops = Array.from(gradient.querySelectorAll('stop'));
+      expect(stops.map((stop) => stop.getAttribute('class'))).toEqual([
+        'graveyard__stop graveyard__stop--stone-top',
+        'graveyard__stop graveyard__stop--stone-bottom',
+      ]);
+      expect(gradient.getAttribute('y1')).toBe('0');
+      expect(gradient.getAttribute('y2')).toBe('1');
+      expect(gradient.getAttribute('x1')).toBe(gradient.getAttribute('x2'));
+      // The bottom edge is the bottom of the slot, and no coordinate leaves the slot rectangle.
+      const d = path.getAttribute('d') ?? '';
+      const points = Array.from(d.matchAll(/[ML](-?\d+) (-?\d+)/g), (match) => [
+        Number(match[1]),
+        Number(match[2]),
+      ]);
+      expect(points.length).toBeGreaterThan(0);
+      for (const [px, py] of points) {
+        expect(px).toBeGreaterThanOrEqual(slot.x);
+        expect(px).toBeLessThanOrEqual(slot.x + slot.width);
+        expect(py).toBeGreaterThanOrEqual(slot.y);
+        expect(py).toBeLessThanOrEqual(slot.y + slot.height);
+      }
+      expect(sizes[index]).toBe(slot.height);
+    });
+  });
+
+  it('Req 3.3: data-shape is the Tombstone_Shape of the normalised description of that stone', () => {
+    const { container } = render(<Harness />);
+    const view = must(CSV_STATE.views[0]);
+    const paths = Array.from(container.querySelectorAll('path.graveyard__stone'));
+    view.tombstones.forEach((stone, index) => {
+      expect(must(paths[index]).getAttribute('data-shape')).toBe(
+        tombstoneShape(stone.normalisedDescription),
+      );
+    });
+  });
+
+  it('Req 3.5, 3.10: every stone has 1 or 2 cracks and one moss patch, all inside the labelled group', () => {
+    const { container } = render(<Harness />);
+    const view = must(CSV_STATE.views[0]);
+    const groups = stones(container);
+    expect(groups).toHaveLength(view.tombstones.length);
+    groups.forEach((group, index) => {
+      const stone = must(view.tombstones[index]);
+      expect(group.querySelectorAll('.graveyard__crack')).toHaveLength(
+        crackCount(stone.normalisedDescription),
+      );
+      expect(group.querySelectorAll('.graveyard__moss')).toHaveLength(1);
+    });
+  });
+
+  it('Req 3.6: draws RIP in a text with class graveyard__rip from size 72 and never gives it the epitaph class', () => {
+    const { container } = render(<Harness start={MANY_STATE} />);
+    let withRip = 0;
+    let without = 0;
+    for (const group of stones(container)) {
+      const size = numbers(must(group.querySelector('.graveyard__stone')), 'data-size');
+      const rip = group.querySelectorAll('text.graveyard__rip');
+      if (size >= RIP_MIN_SIZE) {
+        expect(rip).toHaveLength(1);
+        expect(must(rip[0]).textContent).toBe('RIP');
+        expect(must(rip[0])).not.toHaveClass('graveyard__epitaph');
+        withRip += 1;
+      } else {
+        expect(rip).toHaveLength(0);
+        without += 1;
+      }
+    }
+    expect(withRip).toBeGreaterThan(0);
+    // The 12 drawn stones include small ones: the smallest size is drawn without RIP.
+    expect(withRip + without).toBe(12);
+  });
+
+  it('Req 3.7: keeps the two epitaph lines above the stone, cracks, moss and RIP in the drawing order', () => {
+    const { container } = render(<Harness />);
+    for (const group of stones(container)) {
+      const epitaphs = Array.from(group.querySelectorAll('text.graveyard__epitaph'));
+      expect(epitaphs).toHaveLength(2);
+      const before = [
+        ...Array.from(group.querySelectorAll('.graveyard__stone')),
+        ...Array.from(group.querySelectorAll('.graveyard__crack')),
+        ...Array.from(group.querySelectorAll('.graveyard__moss')),
+        ...Array.from(group.querySelectorAll('.graveyard__rip')),
+      ];
+      for (const layer of before) {
+        for (const epitaph of epitaphs) expect(follows(layer, epitaph)).toBe(true);
+      }
+      expect(must(epitaphs[1]).textContent).toMatch(/^seen \d+ months?$/);
+    }
+  });
+
+  it('Req 3.9: keeps the role, tabindex and Module 2 label of every Tombstone group', () => {
+    const { container } = render(<Harness />);
+    const view = must(CSV_STATE.views[0]);
+    stones(container).forEach((group, index) => {
+      const stone = must(view.tombstones[index]);
+      expect(group).toHaveAttribute('role', 'img');
+      expect(group).toHaveAttribute('tabindex', '0');
+      expect(group.getAttribute('aria-label')).toMatch(
+        new RegExp(
+          `^${stone.name}, seen \\d+ months?, [\\d.]+ USD spent, (haunted by a ghost|no ghost)$`,
+        ),
+      );
+    });
+    expect(
+      screen.getByLabelText(/^Moonlight Cloud Storage, seen \d+ months?, [\d.]+ USD spent, /),
+    ).toBeInTheDocument();
+  });
+
+  it('Req 3.10, 11.1: the cracks, moss, shade and texture add no role, no name and no title', () => {
+    const { container } = render(<Harness />);
+    for (const group of stones(container)) {
+      const art = must(group.querySelector('.graveyard__stone-art'));
+      expect(art).toHaveAttribute('aria-hidden', 'true');
+      expect(art.querySelectorAll('[role], [aria-label], title, desc, text')).toHaveLength(0);
+      const rip = group.querySelector('.graveyard__rip');
+      if (rip !== null) expect(rip).toHaveAttribute('aria-hidden', 'true');
+    }
+  });
+
+  it('Req 12.12: two Scenes on one page share no id', () => {
+    const first = render(<Harness />);
+    const second = render(<Harness />);
+    // Only the ids inside the Scene count: the Module 2 heading and inputs outside it have their own.
+    const ids = [first.container, second.container].flatMap((root) =>
+      Array.from(svgOf(root).querySelectorAll('[id]'), (element) => element.id),
+    );
+    expect(ids.length).toBeGreaterThan(10);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('Req 2.12, 3.2: keeps the Scene the first svg, its label and every Module 2 text', () => {
+    const { container } = render(<Harness />);
+    const svg = svgOf(container);
+    expect(svg).toHaveAttribute('role', 'img');
+    expect(svg).toHaveAttribute(
+      'aria-label',
+      expect.stringMatching(/^Graveyard with \d+ tombstones/),
+    );
+    expect(screen.getByText('Ghosts haunting you: 3')).toBeInTheDocument();
+    expect(container.querySelectorAll('.graveyard__ghost')).toHaveLength(3);
+  });
+});
+
+import { mistTable } from './mist-table';
+
+describe('03-atmosphere real fog', () => {
+  // Five recurring charges over three months plus four one-off places: 9 stones in 3 rows, 5 Ghosts.
+  const BIG_TEXT = [
+    'Date,Description,Amount',
+    ...['01', '02', '03'].flatMap((month) =>
+      ['Rune', 'Sable', 'Thorn', 'Umber', 'Vesper'].map(
+        (name) => `2026-${month}-05,${name} Club,-10.00`,
+      ),
+    ),
+    ...['Wisp', 'Yarrow', 'Zephyr', 'Quill'].map(
+      (name, index) => `2026-03-1${String(index)},${name} Shop,-${String(20 + index)}.00`,
+    ),
+  ].join('\n');
+  const BIG_STATE = seanceFrom({ type: 'summon', text: BIG_TEXT });
+
+  function must<T>(value: T | null | undefined): T {
+    if (value === null || value === undefined) throw new Error('expected a value');
+    return value;
+  }
+
+  function follows(first: Element, second: Element): boolean {
+    return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  }
+
+  function mistLayers(container: HTMLElement): Element[] {
+    return Array.from(svgOf(container).querySelectorAll('g.graveyard__mist'));
+  }
+
+  function shafts(container: HTMLElement): Element[] {
+    return Array.from(svgOf(container).querySelectorAll('.graveyard__shaft'));
+  }
+
+  function animates(container: HTMLElement): Element[] {
+    return Array.from(svgOf(container).querySelectorAll('animate'));
+  }
+
+  // The budget text (major units, two decimals) that gives about this Fog_Level for the state.
+  function budgetFor(state: AppState, percent: number): string {
+    const total = must(state.views[0]).latestMonthTotal;
+    const minor = Math.floor((total * 100) / percent);
+    return `${String(Math.floor(minor / 100))}.${String(minor % 100).padStart(2, '0')}`;
+  }
+
+  async function setBudget(user: User, text: string): Promise<void> {
+    const box = screen.getByRole('textbox', { name: 'Monthly budget (USD)' });
+    await user.clear(box);
+    await user.type(box, text);
+  }
+
+  function numberAttr(element: Element, name: string): number {
+    return Number(element.getAttribute(name));
+  }
+
+  function fogLevelOf(container: HTMLElement): number {
+    return Number(must(container.querySelector('.graveyard__fog')).getAttribute('data-fog-level'));
+  }
+
+  function mockReducedMotion(matches: boolean): void {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: (query: string) => ({
+        matches,
+        media: query,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }),
+    });
+  }
+
+  afterEach(() => {
+    Reflect.deleteProperty(window, 'matchMedia');
+  });
+
+  it('Req 4.7, 4.12: the number of mist groups and their fill-opacity follow the budget, and a layer that stays is not remounted', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Harness />);
+    expect(Number(svgOf(container).getAttribute('viewBox')?.split(' ')[3])).toBeLessThanOrEqual(
+      440,
+    );
+    await setBudget(user, '99999999');
+    expect(fogLevelOf(container)).toBe(0);
+    expect(mistLayers(container)).toHaveLength(1);
+    expect(mistLayers(container)[0]).toHaveAttribute('fill-opacity', '0.04');
+    const first = must(mistLayers(container)[0]);
+
+    await setBudget(user, budgetFor(CSV_STATE, 40));
+    expect(mistLayers(container)).toHaveLength(3);
+    await setBudget(user, '0.01');
+    expect(fogLevelOf(container)).toBe(100);
+    expect(mistLayers(container)).toHaveLength(5);
+    expect(mistLayers(container)[4]).toHaveAttribute('fill-opacity', '0.44');
+    expect(mistLayers(container)[0]).toBe(first);
+    expect(first).toHaveAttribute('fill-opacity', '0.44');
+  });
+
+  it('Req 4.7, 4.8, 4.9, 4.20: every mist layer is aria-hidden, holds one sheet with its own turbulence filter, and the fog filters stay within 7', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Harness />);
+    await setBudget(user, '0.01');
+    const layers = mistLayers(container);
+    expect(layers).toHaveLength(5);
+    const filterIds = new Set<string>();
+    layers.forEach((layer, index) => {
+      expect(layer).toHaveAttribute('aria-hidden', 'true');
+      expect(layer).toHaveAttribute('data-layer', String(index));
+      expect(layer.querySelectorAll('filter')).toHaveLength(1);
+      expect(layer.querySelectorAll('rect.fog-sheet')).toHaveLength(1);
+      const sheet = must(layer.querySelector('rect.fog-sheet'));
+      const filter = must(layer.querySelector('filter'));
+      filterIds.add(filter.id);
+      expect(sheet.getAttribute('filter')).toBe(`url(#${filter.id})`);
+      // 360 units past both sides, over the lowest 55 percent of the Scene.
+      expect(numberAttr(sheet, 'x')).toBe(-360);
+      expect(numberAttr(sheet, 'width')).toBe(720 + 720);
+      const height = Number(svgOf(container).getAttribute('viewBox')?.split(' ')[3]);
+      expect(numberAttr(sheet, 'y') + numberAttr(sheet, 'height')).toBe(height);
+      expect(numberAttr(sheet, 'height')).toBe(Math.round(height * 0.55));
+      const noise = must(filter.querySelector('feTurbulence'));
+      expect(noise).toHaveAttribute('type', 'fractalNoise');
+      expect([3, 4]).toContain(numberAttr(noise, 'numOctaves'));
+      expect(filter.querySelector('feColorMatrix')).toHaveAttribute('type', 'matrix');
+      expect(filter.querySelector('feComposite')).toHaveAttribute('operator', 'in');
+      const last = must(filter.lastElementChild);
+      expect(last.tagName.toLowerCase()).toBe('fegaussianblur');
+      expect(numberAttr(last, 'stdDeviation')).toBeGreaterThanOrEqual(2);
+      expect(numberAttr(last, 'stdDeviation')).toBeLessThanOrEqual(4);
+    });
+    expect(filterIds.size).toBe(5);
+    const fogFilters = svgOf(container).querySelectorAll(
+      '.graveyard__mist filter, .graveyard__ground-fog filter, .graveyard__shafts filter',
+    );
+    expect(fogFilters.length).toBeLessThanOrEqual(7);
+    expect(svgOf(container).querySelectorAll('filter').length).toBeLessThanOrEqual(12);
+  });
+
+  it('Req 4.16, 4.18: Churn animates baseFrequency on the two highest layers only, at most 15 percent, and no animate runs under reduced motion', async () => {
+    const user = userEvent.setup();
+    const { container, unmount } = render(<Harness />);
+    await setBudget(user, '0.01');
+    const found = animates(container);
+    expect(found).toHaveLength(2);
+    const durations = found.map((element) => element.getAttribute('dur')).sort();
+    expect(durations).toEqual(['37s', '47s']);
+    for (const element of found) {
+      expect(element).toHaveAttribute('attributeName', 'baseFrequency');
+      expect(element).toHaveAttribute('repeatCount', 'indefinite');
+      expect(element.parentElement?.tagName.toLowerCase()).toBe('feturbulence');
+      const steps = (element.getAttribute('values') ?? '')
+        .split(';')
+        .map((step) => step.trim().split(' ').map(Number));
+      expect(steps).toHaveLength(3);
+      expect(steps[2]).toEqual(steps[0]);
+      steps[1]?.forEach((value, axis) => {
+        const start = must(steps[0]?.[axis]);
+        expect(value).toBeGreaterThan(start);
+        expect(value / start).toBeLessThanOrEqual(1.15);
+      });
+    }
+    const churning = found.map((element) => element.closest('.graveyard__mist'));
+    expect(churning.map((layer) => layer?.getAttribute('data-layer')).sort()).toEqual(['3', '4']);
+    unmount();
+
+    mockReducedMotion(true);
+    const reduced = render(<Harness />);
+    await setBudget(user, '0.01');
+    expect(mistLayers(reduced.container)).toHaveLength(5);
+    expect(
+      svgOf(reduced.container).querySelectorAll('animate, animateTransform, animateMotion'),
+    ).toHaveLength(0);
+  });
+
+  it('Req 4.11: the Module 2 fog rectangle keeps its attributes and its place before the epitaphs, with the mist colour from a class', () => {
+    const { container } = render(<Harness />);
+    const fog = must(container.querySelector('rect.graveyard__fog'));
+    expect(fog).toHaveAttribute('fill-opacity');
+    expect(fog).toHaveAttribute('data-fog-level');
+    expect(fog).not.toHaveAttribute('fill');
+    expect(fog.getAttribute('style')).toBeNull();
+    for (const epitaph of Array.from(container.querySelectorAll('.graveyard__epitaph'))) {
+      expect(follows(fog, epitaph)).toBe(true);
+    }
+  });
+
+  it('Req 2.1, 4.7, 4.13: the drawing order is ground, fog rectangle, ground fog, mist layers, then the stones and epitaphs', () => {
+    const { container } = render(<Harness />);
+    const ground = must(container.querySelector('.graveyard__layer--ground'));
+    const fog = must(container.querySelector('.graveyard__fog'));
+    const groundFog = must(container.querySelector('.graveyard__ground-fog'));
+    const layers = mistLayers(container);
+    expect(follows(ground, fog)).toBe(true);
+    expect(follows(fog, groundFog)).toBe(true);
+    expect(follows(groundFog, must(layers[0]))).toBe(true);
+    layers.forEach((layer, index) => {
+      if (index > 0) expect(follows(must(layers[index - 1]), layer)).toBe(true);
+    });
+    const stone = must(container.querySelector('.graveyard__tombstone'));
+    expect(follows(must(layers[layers.length - 1]), stone)).toBe(true);
+    for (const epitaph of Array.from(container.querySelectorAll('.graveyard__epitaph'))) {
+      expect(follows(must(layers[layers.length - 1]), epitaph)).toBe(true);
+    }
+  });
+
+  it('Req 4.13: one aria-hidden ground fog covers the lowest 70 units of every row, with a mask, one filter and horizontal streaks', () => {
+    const { container } = render(<Harness start={BIG_STATE} />);
+    const groundFogs = container.querySelectorAll('.graveyard__ground-fog');
+    expect(groundFogs).toHaveLength(1);
+    const group = must(groundFogs[0]);
+    expect(group).toHaveAttribute('aria-hidden', 'true');
+    const rects = Array.from(group.querySelectorAll('rect.fog-sheet'));
+    expect(rects).toHaveLength(3);
+    rects.forEach((rect, row) => {
+      expect(numberAttr(rect, 'height')).toBe(70);
+      expect(numberAttr(rect, 'y') + 70).toBe((row + 1) * 220);
+      expect(rect.getAttribute('mask')).toMatch(/^url\(#.+\)$/);
+    });
+    expect(group.querySelectorAll('filter')).toHaveLength(1);
+    expect(group.querySelectorAll('mask')).toHaveLength(1);
+    const noise = must(group.querySelector('feTurbulence'));
+    const [horizontal, vertical] = (noise.getAttribute('baseFrequency') ?? '')
+      .split(' ')
+      .map(Number);
+    expect(must(vertical) / must(horizontal)).toBeGreaterThanOrEqual(3);
+    const level = fogLevelOf(container);
+    expect(Number(group.getAttribute('fill-opacity'))).toBe((100 + 3 * level) / 1000);
+    expect(must(group.querySelector('stop')).getAttribute('stop-opacity')).toBe('0');
+  });
+
+  it('Req 4.3, 4.13: the fill-opacity of the mist and the ground fog comes from the Mist_Table at the shown Fog_Level', () => {
+    const { container } = render(<Harness />);
+    const level = fogLevelOf(container);
+    const table = mistTable(level);
+    expect(Number(must(mistLayers(container)[0]).getAttribute('fill-opacity'))).toBe(
+      table.layerOpacity,
+    );
+    expect(
+      Number(must(container.querySelector('.graveyard__ground-fog')).getAttribute('fill-opacity')),
+    ).toBe(table.groundOpacity);
+  });
+
+  it('Req 4.15: shafts appear from Fog_Level 70 (2) and 90 (3), between layer 1 and layer 2, aria-hidden, with the table opacity', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Harness />);
+    await setBudget(user, budgetFor(CSV_STATE, 65));
+    expect(fogLevelOf(container)).toBeLessThan(70);
+    expect(shafts(container)).toHaveLength(0);
+
+    await setBudget(user, budgetFor(CSV_STATE, 75));
+    const middle = fogLevelOf(container);
+    expect(middle).toBeGreaterThanOrEqual(70);
+    expect(middle).toBeLessThan(90);
+    expect(shafts(container)).toHaveLength(2);
+
+    await setBudget(user, '0.01');
+    const found = shafts(container);
+    expect(found).toHaveLength(3);
+    for (const shaft of found) {
+      expect(shaft).toHaveAttribute('aria-hidden', 'true');
+      expect(shaft).toHaveAttribute('data-motion');
+      expect(Number(shaft.getAttribute('fill-opacity'))).toBe(mistTable(100).shaftOpacity);
+      expect(shaft.getAttribute('fill')).toMatch(/^url\(#.+\)$/);
+      expect(shaft.getAttribute('filter')).toMatch(/^url\(#.+\)$/);
+    }
+    const layers = mistLayers(container);
+    const group = must(container.querySelector('.graveyard__shafts'));
+    expect(follows(must(layers[1]), group)).toBe(true);
+    expect(follows(group, must(layers[2]))).toBe(true);
+    expect(container.querySelectorAll('.graveyard__shafts filter')).toHaveLength(1);
+  });
+
+  it('Req 4.17: three rows with five or more roaming Ghosts use the "minimal" tier: 3 layers, 1 shaft, no Churn', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Harness start={BIG_STATE} />);
+    expect(screen.getByText('Ghosts haunting you: 5')).toBeInTheDocument();
+    await setBudget(user, '0.01');
+    expect(fogLevelOf(container)).toBe(100);
+    expect(mistLayers(container)).toHaveLength(3);
+    expect(shafts(container)).toHaveLength(1);
+    expect(animates(container)).toHaveLength(0);
+  });
+
+  it('Req 4.17: three rows with no Ghost use the "reduced" tier: 4 layers and one Churn', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Harness start={MANY_STATE} />);
+    expect(screen.getByText('Ghosts haunting you: 0')).toBeInTheDocument();
+    await setBudget(user, '0.01');
+    expect(mistLayers(container)).toHaveLength(4);
+    expect(shafts(container)).toHaveLength(3);
+    expect(animates(container)).toHaveLength(1);
+  });
+
+  it('Req 4.18, 11.4: under reduced motion the mist is drawn static at its table opacity, with no SMIL element', () => {
+    mockReducedMotion(true);
+    const { container } = render(<Harness />);
+    const layers = mistLayers(container);
+    expect(layers.length).toBeGreaterThan(0);
+    expect(Number(must(layers[0]).getAttribute('fill-opacity'))).toBe(
+      mistTable(fogLevelOf(container)).layerOpacity,
+    );
+    expect(
+      svgOf(container).querySelectorAll('animate, animateTransform, animateMotion'),
+    ).toHaveLength(0);
+  });
+
+  it('Req 12.2, 12.12: the fog adds at most 9 animated elements (5 layers, ground fog, 3 shafts) and its ids stay unique', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Harness />);
+    await setBudget(user, '0.01');
+    const fogMotion = svgOf(container).querySelectorAll(
+      '.graveyard__mist [data-motion], .graveyard__ground-fog[data-motion], .graveyard__shaft[data-motion]',
+    );
+    expect(fogMotion).toHaveLength(5 + 1 + 3);
+    expect(svgOf(container).querySelectorAll('[data-motion]').length).toBeLessThanOrEqual(100);
+    const ids = Array.from(svgOf(container).querySelectorAll('[id]'), (element) => element.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('Req 4.1, 11.1, 11.11: the fog stays text as well: the level is in the summary and the label, and the fog groups hold no title or text', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Harness />);
+    await setBudget(user, '0.01');
+    expect(screen.getByText('Fog 100% of budget')).toBeInTheDocument();
+    expect(svgOf(container)).toHaveAttribute(
+      'aria-label',
+      expect.stringContaining('fog 100% of budget'),
+    );
+    const decoration = svgOf(container).querySelectorAll(
+      '.graveyard__mist, .graveyard__ground-fog, .graveyard__shafts',
+    );
+    for (const group of Array.from(decoration)) {
+      expect(group.querySelector('title, desc, text')).toBeNull();
+    }
+  });
+});
