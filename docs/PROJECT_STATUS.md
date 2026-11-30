@@ -4,7 +4,7 @@ Living document. After each commit, tick the box by hand and update the Snapshot
 
 \## Snapshot
 
-\- Updated: 29 Nov 2026, Last commit: cbb3247, Tests passing: 709.
+\- Updated: 1 Dec 2026. Branch: module/3-atmosphere. Tests passing: 1098.
 
 \- Goal: Kiroween 2026 hackathon, Costume Contest category.
 
@@ -14,7 +14,7 @@ Living document. After each commit, tick the box by hand and update the Snapshot
 
 \- Kiro credits: 313 of 4000 used on 26 Nov. The chat allowance is the limited resource, so keep replies and pastes short.
 
-\- Next action: Module 2 vertical slice (graveyard).
+\- Next action: owner reviews the new landing page and Summon panel in the browser (npm run dev), then Module 3 tasks 3 to 8 and deployment.
 
 \## Product idea
 
@@ -143,6 +143,7 @@ Report in at most 15 lines: files created or modified; deviations from the task 
 ```
 
 \## Decisions log
+\- Landing redesign (1 Dec): full-screen haunted hero with a one-click sample button, restyled Summon panel, no brand names in the app (guarded by tests/no-brand-names.test.ts). Prototyped in chat, then written into spec 03 (Requirement 14 rewritten, 16.2 and 16.4 amended). Good write-up story: prototype, then spec.
 
 \- Amounts are signed: negative is money out. Currency defaults to USD for CSV and is KES for the SMS format.
 
