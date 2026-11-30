@@ -13,6 +13,10 @@ const MODULE_3_SHEETS = [
   'src/ui/graveyard/Backdrop.css',
   'src/ui/graveyard/Mist.css',
   'src/ui/atmosphere/FogSheet.css',
+  'src/ui/landing/LandingBackdrop.css',
+  'src/ui/LandingScreen.css',
+  'src/ui/landing/LandingDetails.css',
+  'src/ui/import/ImportScreen.css',
 ] as const;
 
 const BASE_TOKENS = [

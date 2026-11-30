@@ -1,5 +1,7 @@
+import { useEffect, useRef } from 'react';
 import type { MouseEvent, ReactElement } from 'react';
 import { LandingScreen } from './LandingScreen';
+import { LandingDetails } from './landing/LandingDetails';
 import { AppStateProvider, useAppState } from './state/AppStateProvider';
 import { ImportScreen } from './import/ImportScreen';
 import { GraveyardView } from './graveyard/GraveyardView';
@@ -14,7 +16,15 @@ function isToggleClick(event: MouseEvent<HTMLDivElement>): boolean {
 
 function Flow(): ReactElement {
   const { state, dispatch } = useAppState();
+  const summonRef = useRef<HTMLDivElement>(null);
+  const summoning = state.stage === 'summon';
   const inGraveyard = state.stage === 'seance' || state.stage === 'exorcism';
+
+  // When the graveyard appears the hero shrinks, so start the reader at the top of the page.
+  useEffect(() => {
+    if (inGraveyard) document.documentElement.scrollTop = 0;
+  }, [inGraveyard]);
+
   return (
     <>
       <div
@@ -22,10 +32,25 @@ function Flow(): ReactElement {
           if (isToggleClick(event)) dispatch({ type: 'toggle-lights-on' });
         }}
       >
-        <LandingScreen />
+        <LandingScreen
+          compact={!summoning}
+          onTrySample={() => {
+            dispatch({ type: 'load-sample', sample: 'csv' });
+          }}
+          onPasteOwn={() => {
+            summonRef.current?.querySelector('textarea')?.focus();
+          }}
+        />
       </div>
-      <ImportScreen state={state} dispatch={dispatch} />
-      {inGraveyard ? <GraveyardView state={state} dispatch={dispatch} /> : null}
+      <div ref={summonRef} className={summoning ? 'landing-summon' : undefined}>
+        <ImportScreen state={state} dispatch={dispatch} />
+      </div>
+      {summoning ? <LandingDetails /> : null}
+      {inGraveyard ? (
+        <div className="stage-enter">
+          <GraveyardView state={state} dispatch={dispatch} />
+        </div>
+      ) : null}
       {inGraveyard ? <DeathCertificate state={state} /> : null}
     </>
   );
