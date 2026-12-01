@@ -1,24 +1,48 @@
 /*
  * The landing scene. Colours come from Base_Tokens and Scene_Tokens only. Every loop lasts 3
  * seconds or more, nothing flashes, and the reduced-motion block at the end stops every animation.
- * All of it is decoration: the svg is aria-hidden and the hero text carries the meaning.
+ * All of it is decoration: the stack is aria-hidden and the hero text carries the meaning.
+ *
+ * Smooth scrolling: the scene is a stack of layers that share one view box. Moving layers are
+ * animated only by `transform` and `opacity` on their wrapper `div`, which the browser runs on
+ * the compositor without repainting the turbulence fog. `contain` keeps the stack from affecting
+ * the layout of the page, and the stack pauses while it is off screen.
  */
 .landing__backdrop {
   position: absolute;
   inset: 0;
   z-index: -2;
-  width: 100%;
-  height: 100%;
-  display: block;
+  overflow: hidden;
   pointer-events: none;
+  contain: strict;
 }
 
-/* Only the animated groups that scale or rotate get a centre origin. Elements with a transform
-   attribute keep the SVG default, so their placement does not move. */
-.landing__bat-tilt,
-.landing__eyes {
-  transform-box: fill-box;
-  transform-origin: center;
+.landing__layer {
+  position: absolute;
+  inset: 0;
+}
+
+.landing__layer-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Moving layers get their own compositor layer. */
+.landing__halo-layer,
+.landing__cloud-layer,
+.landing__bat,
+.landing__candle-layer,
+.landing__drift,
+.landing__mist {
+  will-change: transform, opacity;
+}
+
+/* Off screen: every animation of the scene waits. */
+.landing__backdrop--paused,
+.landing__backdrop--paused * {
+  animation-play-state: paused !important;
 }
 
 /* Gradient stops. */
@@ -40,6 +64,9 @@
 .landing-stop--stone-bottom {
   stop-color: var(--scene-stone-bottom);
 }
+.landing-stop--ember {
+  stop-color: var(--ember);
+}
 
 /* Sky. */
 .landing__star {
@@ -58,7 +85,7 @@
   }
 }
 
-.landing__halo {
+.landing__halo-layer {
   animation: landing-breathe 11s ease-in-out infinite alternate;
 }
 .landing__halo-inner {
@@ -96,22 +123,23 @@
 }
 @keyframes landing-cloud-right {
   from {
-    transform: translateX(-140px);
+    transform: translateX(-9%);
   }
   to {
-    transform: translateX(140px);
+    transform: translateX(9%);
   }
 }
 @keyframes landing-cloud-left {
   from {
-    transform: translateX(120px);
+    transform: translateX(8%);
   }
   to {
-    transform: translateX(-120px);
+    transform: translateX(-8%);
   }
 }
 
-/* Bats glide across the moon, each on its own period. */
+/* Bats glide across the screen, each on its own period. The bat is drawn at the centre of the
+   view box, so a move of 75vw each way takes it fully off both edges. */
 .landing__bat {
   animation: landing-bat 30s linear infinite;
 }
@@ -123,18 +151,18 @@
 }
 @keyframes landing-bat {
   from {
-    transform: translateX(-80px);
+    transform: translateX(-75vw);
   }
   to {
-    transform: translateX(1700px);
+    transform: translateX(75vw);
   }
 }
 @keyframes landing-bat-bob {
   from {
-    transform: translateY(-10px) rotate(-6deg);
+    transform: translateY(-1.2%);
   }
   to {
-    transform: translateY(12px) rotate(5deg);
+    transform: translateY(1.4%);
   }
 }
 
@@ -161,8 +189,6 @@
 /* The bank-turned-crypt: light leaks between the columns and from the door. */
 .landing__bank-glow {
   fill: var(--scene-window);
-  opacity: 0.5;
-  animation: landing-candle 7s ease-in-out infinite alternate;
 }
 .landing__door {
   fill: var(--scene-window);
@@ -171,12 +197,31 @@
 .landing__coin {
   fill: var(--scene-firefly);
 }
+
+/* The candle-lit layers (the bank light and the lantern faces) flicker by fading. */
+.landing__candle-layer {
+  animation: landing-candle 7s ease-in-out infinite alternate;
+}
+.landing__candle-layer--lanterns {
+  animation-duration: 5s;
+}
 @keyframes landing-candle {
   from {
     opacity: 0.38;
   }
   to {
     opacity: 0.62;
+  }
+}
+.landing__candle-layer--lanterns {
+  animation-name: landing-lantern;
+}
+@keyframes landing-lantern {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
   }
 }
 
@@ -215,7 +260,6 @@
 }
 .landing__pumpkin-face {
   fill: var(--scene-window);
-  animation: landing-candle 5s ease-in-out infinite alternate;
 }
 
 /* Watching eyes: they blink once every few seconds. */
@@ -224,6 +268,8 @@
 }
 .landing__eyes {
   fill: var(--ghost);
+  transform-box: fill-box;
+  transform-origin: center;
   animation: landing-blink 7s ease-in-out infinite;
 }
 .landing__eyes--late {
@@ -253,18 +299,18 @@
 }
 @keyframes landing-drift-far {
   from {
-    transform: translate(-50px, 0);
+    transform: translate(-3%, 0);
   }
   to {
-    transform: translate(60px, -18px);
+    transform: translate(4%, -2%);
   }
 }
 @keyframes landing-drift-mid {
   from {
-    transform: translate(-40px, 6px);
+    transform: translate(-2.5%, 0.7%);
   }
   to {
-    transform: translate(90px, -26px);
+    transform: translate(5.5%, -2.9%);
   }
 }
 @keyframes landing-rise {
@@ -272,13 +318,39 @@
     transform: translateY(0);
   }
   to {
-    transform: translateY(-44px);
+    transform: translateY(-4.9%);
+  }
+}
+
+/* Ground mist: three sheets that drift in opposite directions and breathe a little. */
+.landing__mist--back {
+  animation: landing-mist-right 38s ease-in-out infinite alternate;
+}
+.landing__mist--mid {
+  animation: landing-mist-left 31s ease-in-out infinite alternate;
+}
+.landing__mist--front {
+  animation: landing-mist-right 19s ease-in-out infinite alternate;
+}
+@keyframes landing-mist-right {
+  from {
+    transform: translate(-4%, 0) scale(1);
+  }
+  to {
+    transform: translate(4%, -1.5%) scale(1.04);
+  }
+}
+@keyframes landing-mist-left {
+  from {
+    transform: translate(4%, 0) scale(1);
+  }
+  to {
+    transform: translate(-4%, -1.5%) scale(1.04);
   }
 }
 
 /* Embers rise from the graves and fade. */
 .landing__ember {
-  fill: var(--ember);
   opacity: 0;
   animation: landing-ember-left 12s linear infinite;
 }
@@ -321,17 +393,19 @@
 
 @media (prefers-reduced-motion: reduce) {
   .landing__star--twinkle,
-  .landing__halo,
+  .landing__halo-layer,
   .landing__cloud--0,
   .landing__cloud--1,
   .landing__bat,
   .landing__bat-tilt,
-  .landing__bank-glow,
-  .landing__pumpkin-face,
+  .landing__candle-layer,
   .landing__eyes,
   .landing__drift--far,
   .landing__drift--mid,
   .landing__drift--rise,
+  .landing__mist--back,
+  .landing__mist--mid,
+  .landing__mist--front,
   .landing__ember {
     animation: none;
   }

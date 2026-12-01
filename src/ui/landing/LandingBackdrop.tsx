@@ -1,25 +1,34 @@
-import { useId } from 'react';
-import type { ReactElement } from 'react';
+import { useEffect, useId, useRef } from 'react';
+import type { ReactElement, ReactNode, RefObject } from 'react';
 import { GhostDefs, ghostIds } from '../atmosphere/GhostDefs';
-import type { GhostIds } from '../atmosphere/GhostDefs';
 import { GhostFigure } from '../atmosphere/GhostFigure';
+import type { GhostVariant } from '../atmosphere/ghost-variant';
+import type { GhostDepth } from '../atmosphere/ghost-depth';
 import {
   FadeMask,
-  FogFilter,
   FogSheet,
+  FogFilter,
   GROUND_RECIPE,
   LAYER_RECIPES,
 } from '../atmosphere/FogSheet';
+import type { FogRecipe } from '../atmosphere/FogSheet';
 import { useReducedMotion } from '../atmosphere/use-reduced-motion';
 import { starField } from '../graveyard/stars';
 import { ironFencePath } from './fence';
 import './LandingBackdrop.css';
 
 // The landing scene: a moonlit graveyard with a ruined bank-turned-crypt on the hill. Everything
-// here is decoration (aria-hidden); the hero text next to it carries the meaning. The view box is
-// anchored at the bottom, so the ground, the stones and the mist always show on any screen.
+// here is decoration (aria-hidden); the hero text carries the meaning.
+//
+// Performance: the scene is a stack of layers. Each layer is one svg with the same view box and
+// the same bottom-anchored slice, so the layers line up exactly. Static art is painted once.
+// Everything that moves (clouds, mist, ghosts, bats, embers, the halo, the flickering lights)
+// sits in its own layer whose wrapper `div` is moved or faded by CSS, which the browser does on
+// the compositor without repainting the expensive turbulence filters. The whole stack pauses
+// while the hero is scrolled out of view.
 const WIDTH = 1600;
 const HEIGHT = 900;
+const VIEW_BOX = `0 0 ${String(WIDTH)} ${String(HEIGHT)}`;
 const STARS = starField(WIDTH, 560);
 
 type StoneShape = 'gothic' | 'cross' | 'round' | 'slab';
@@ -48,7 +57,7 @@ interface StonePlacement {
   readonly extra?: boolean;
 }
 
-// Stones of very different sizes: on the next screen, size means money spent.
+// Stones of very different sizes: on the next page, size means money spent.
 const STONES: readonly StonePlacement[] = [
   { x: 300, y: 862, shape: 'gothic', scale: 1.3, tilt: -4 },
   { x: 470, y: 852, shape: 'cross', scale: 0.8, tilt: 6, extra: true },
@@ -125,6 +134,78 @@ const SMALL_TREE_BRANCHES: ReadonlyArray<readonly [string, number]> = [
   ['M1524 420C1516 404 1520 390 1530 376', 2],
 ];
 
+interface GhostPlan {
+  readonly key: string;
+  readonly x: number;
+  readonly y: number;
+  readonly scale: number;
+  readonly drift: string;
+  readonly variant: GhostVariant;
+  readonly depth: GhostDepth;
+  readonly pulse: number;
+}
+
+const FAR_GHOST: GhostPlan = {
+  key: 'far',
+  x: 1010,
+  y: 455,
+  scale: 0.85,
+  drift: 'landing__drift--far',
+  variant: 'spectre',
+  depth: 'far',
+  pulse: 7,
+};
+const MID_GHOST: GhostPlan = {
+  key: 'mid',
+  x: 420,
+  y: 540,
+  scale: 1.15,
+  drift: 'landing__drift--mid',
+  variant: 'lady',
+  depth: 'mid',
+  pulse: 6,
+};
+const NEAR_GHOST: GhostPlan = {
+  key: 'near',
+  x: 1250,
+  y: 650,
+  scale: 1.55,
+  drift: 'landing__drift--rise',
+  variant: 'wraith',
+  depth: 'near',
+  pulse: 5,
+};
+
+// One layer of the stack: a full-size wrapper (moved or faded by CSS when animated) around one
+// svg that shares the view box of every other layer.
+function Layer({
+  className,
+  motion,
+  extra = false,
+  children,
+}: {
+  readonly className?: string;
+  readonly motion?: string;
+  readonly extra?: boolean;
+  readonly children: ReactNode;
+}): ReactElement {
+  const classes = ['landing__layer', className, extra ? 'landing__extra' : null]
+    .filter((name) => name !== null && name !== undefined)
+    .join(' ');
+  return (
+    <div className={classes} data-motion={motion}>
+      <svg
+        className="landing__layer-svg"
+        focusable="false"
+        viewBox={VIEW_BOX}
+        preserveAspectRatio="xMidYMax slice"
+      >
+        {children}
+      </svg>
+    </div>
+  );
+}
+
 function Stone({ stone, gradient }: { readonly stone: StonePlacement; readonly gradient: string }) {
   const { x, y, shape, scale, tilt } = stone;
   return (
@@ -145,7 +226,8 @@ function Stone({ stone, gradient }: { readonly stone: StonePlacement; readonly g
   );
 }
 
-function Pumpkin({
+// The rind of a jack-o'-lantern; its glowing face is drawn in the lantern-light layer.
+function PumpkinBody({
   x,
   y,
   scale,
@@ -166,10 +248,26 @@ function Pumpkin({
         rx="16"
         ry="19"
       />
-      <g className="landing__pumpkin-face" data-motion="flicker">
-        <path d="M-16-22L-8-30L-4-20Z M16-22L8-30L4-20Z" />
-        <path d="M-18-12Q0 2 18-12L12-10L8-4L3-9L-2-3L-6-9L-11-4Z" />
-      </g>
+    </g>
+  );
+}
+
+function PumpkinFace({
+  x,
+  y,
+  scale,
+}: {
+  readonly x: number;
+  readonly y: number;
+  readonly scale: number;
+}) {
+  return (
+    <g
+      className="landing__pumpkin-face"
+      transform={`translate(${String(x)} ${String(y)}) scale(${String(scale)})`}
+    >
+      <path d="M-16-22L-8-30L-4-20Z M16-22L8-30L4-20Z" />
+      <path d="M-18-12Q0 2 18-12L12-10L8-4L3-9L-2-3L-6-9L-11-4Z" />
     </g>
   );
 }
@@ -178,14 +276,6 @@ function Pumpkin({
 function BankCrypt() {
   return (
     <g transform="translate(1150 468)">
-      <rect
-        className="landing__bank-glow"
-        data-motion="flicker"
-        x="14"
-        y="30"
-        width="232"
-        height="58"
-      />
       <g className="landing__silhouette">
         <rect x="-12" y="104" width="284" height="12" />
         <rect x="0" y="95" width="260" height="10" />
@@ -207,366 +297,405 @@ function BankCrypt() {
   );
 }
 
-function Bat({ bat, index }: { readonly bat: BatPlan; readonly index: number }) {
+function GhostLayer({ plan, base }: { readonly plan: GhostPlan; readonly base: string }) {
+  const ids = ghostIds(`${base}-ghost-${plan.key}`);
   return (
-    <g
-      transform={`translate(0 ${String(bat.y)})`}
-      className={index === 2 ? 'landing__extra' : undefined}
-    >
-      <g
-        className="landing__bat"
-        data-motion="glide"
-        style={{
-          animationDuration: `${String(bat.seconds)}s`,
-          animationDelay: `${String(bat.delay)}s`,
-        }}
-      >
-        <g className="landing__bat-tilt" data-motion="bob">
-          <path
-            className="landing__bat-body"
-            d={BAT_PATH}
-            transform={`scale(${String(bat.scale)})`}
-          />
-        </g>
+    <Layer className={`landing__drift ${plan.drift}`} motion="drift">
+      {/* No torn-edge displacement and no sway here: both would re-run the ghost filters on every
+          frame. The layer drifts on the compositor instead; the glow, shroud and eyes stay. */}
+      <GhostDefs ids={ids} displace={false} />
+      <g transform={`translate(${String(plan.x)} ${String(plan.y)}) scale(${String(plan.scale)})`}>
+        <GhostFigure
+          ids={ids}
+          variant={plan.variant}
+          depth={plan.depth}
+          scalePercent={100}
+          pulseSeconds={plan.pulse}
+        />
       </g>
-    </g>
+    </Layer>
   );
 }
 
-function FloatingGhost({
-  ids,
-  x,
+function MistLayer({
+  base,
+  recipe,
+  name,
+  drift,
+  opacity,
   y,
-  scale,
-  driftClass,
-  variant,
-  depth,
-  sway,
-  pulse,
+  height,
 }: {
-  readonly ids: GhostIds;
-  readonly x: number;
+  readonly base: string;
+  readonly recipe: FogRecipe;
+  readonly name: string;
+  readonly drift: string;
+  readonly opacity: number;
   readonly y: number;
-  readonly scale: number;
-  readonly driftClass: string;
-  readonly variant: 'wraith' | 'spectre' | 'lady';
-  readonly depth: 'far' | 'mid' | 'near';
-  readonly sway: number;
-  readonly pulse: number;
+  readonly height: number;
 }) {
+  const maskId = `${base}-${name}-mask`;
   return (
-    <g transform={`translate(${String(x)} ${String(y)}) scale(${String(scale)})`}>
-      <g className={driftClass} data-motion="drift">
-        <GhostFigure
-          ids={ids}
-          variant={variant}
-          depth={depth}
-          scalePercent={100}
-          swaySeconds={sway}
-          pulseSeconds={pulse}
+    <Layer className={`landing__mist ${drift}`} motion="drift">
+      <defs>
+        <FadeMask id={maskId} gradientId={`${maskId}-gradient`} solidFrom={0.45} />
+      </defs>
+      <g fillOpacity={opacity}>
+        <FogSheet
+          recipe={recipe}
+          churnSeconds={null}
+          filterId={`${base}-${name}`}
+          maskId={maskId}
+          className=""
+          x={-200}
+          y={y}
+          width={2000}
+          height={height}
         />
       </g>
-    </g>
+    </Layer>
   );
+}
+
+function CloudLayer({
+  base,
+  name,
+  drift,
+  y,
+  height,
+}: {
+  readonly base: string;
+  readonly name: string;
+  readonly drift: string;
+  readonly y: number;
+  readonly height: number;
+}) {
+  const filterId = `${base}-${name}`;
+  return (
+    <Layer className={`landing__cloud-layer ${drift}`} motion="drift">
+      <defs>
+        <FogFilter id={filterId} recipe={LAYER_RECIPES[0] ?? GROUND_RECIPE} churnSeconds={null} />
+      </defs>
+      <rect
+        className="landing__cloud"
+        x="-200"
+        y={y}
+        width="2000"
+        height={height}
+        filter={`url(#${filterId})`}
+      />
+    </Layer>
+  );
+}
+
+// Pauses every animation of the scene while the hero is out of view (Req 14.29).
+function usePauseOffscreen(target: RefObject<HTMLDivElement | null>): void {
+  useEffect(() => {
+    const element = target.current;
+    if (element === null || typeof IntersectionObserver !== 'function') return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        element.classList.toggle('landing__backdrop--paused', !entry.isIntersecting);
+      }
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, [target]);
 }
 
 export function LandingBackdrop(): ReactElement {
   const base = `ld${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const reducedMotion = useReducedMotion();
+  const root = useRef<HTMLDivElement>(null);
+  usePauseOffscreen(root);
   const ids = {
     sky: `${base}-sky`,
     halo: `${base}-halo`,
     moonTexture: `${base}-moon-texture`,
-    cloud: `${base}-cloud`,
     stone: `${base}-stone`,
     glow: `${base}-glow`,
+    ember: `${base}-ember`,
     vignette: `${base}-vignette`,
     fade: `${base}-fade`,
     moonClip: `${base}-moon-clip`,
-    mistMask: `${base}-mist-mask`,
-    mistMaskGradient: `${base}-mist-mask-gradient`,
-    mistBack: `${base}-mist-back`,
-    mistMid: `${base}-mist-mid`,
-    mistFront: `${base}-mist-front`,
   };
-  const ghosts = ghostIds(`${base}-ghost`);
-  const backRecipe = LAYER_RECIPES[1] ?? GROUND_RECIPE;
-  const frontRecipe = LAYER_RECIPES[3] ?? GROUND_RECIPE;
-  const cloudRecipe = LAYER_RECIPES[0] ?? GROUND_RECIPE;
 
   return (
-    <svg
-      className="landing__backdrop"
-      aria-hidden="true"
-      focusable="false"
-      viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
-      preserveAspectRatio="xMidYMax slice"
-    >
-      <defs>
-        <linearGradient id={ids.sky} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" className="landing-stop--ink" />
-          <stop offset="0.5" className="landing-stop--sky-top" />
-          <stop offset="1" className="landing-stop--sky-bottom" />
-        </linearGradient>
-        <radialGradient id={ids.halo}>
-          <stop offset="0" className="landing-stop--moon-glow" stopOpacity="0.5" />
-          <stop offset="1" className="landing-stop--moon-glow" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={ids.stone} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" className="landing-stop--stone-top" />
-          <stop offset="1" className="landing-stop--stone-bottom" />
-        </linearGradient>
-        <radialGradient id={ids.vignette} cx="0.5" cy="0.45" r="0.75">
-          <stop offset="0.55" className="landing-stop--ink" stopOpacity="0" />
-          <stop offset="1" className="landing-stop--ink" stopOpacity="0.8" />
-        </radialGradient>
-        <linearGradient id={ids.fade} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" className="landing-stop--ink" stopOpacity="0" />
-          <stop offset="1" className="landing-stop--ink" stopOpacity="1" />
-        </linearGradient>
-        {/* Craters: static fractal noise cut into dark patches on the moon disc. */}
-        <filter id={ids.moonTexture} x="0" y="0" width="100%" height="100%">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.022"
-            numOctaves={4}
-            seed={7}
-            result="noise"
-          />
-          <feColorMatrix
-            in="noise"
-            type="matrix"
-            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.2 0 0 0 -1.35"
-            result="patches"
-          />
-          <feComposite in="SourceGraphic" in2="patches" operator="in" />
-        </filter>
-        <filter id={ids.glow} x="-100%" y="-100%" width="300%" height="300%">
-          <feGaussianBlur stdDeviation="3" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-        <clipPath id={ids.moonClip}>
-          <circle cx="1300" cy="190" r="105" />
-        </clipPath>
-        <FogFilter id={ids.cloud} recipe={cloudRecipe} churnSeconds={null} />
-        <FadeMask id={ids.mistMask} gradientId={ids.mistMaskGradient} solidFrom={0.45} />
-      </defs>
-      <GhostDefs ids={ghosts} displace />
-
-      <rect width={WIDTH} height={HEIGHT} fill={`url(#${ids.sky})`} />
-
-      <g>
-        {STARS.map((star) => (
+    <div ref={root} className="landing__backdrop" aria-hidden="true">
+      {/* Sky, static stars and the moon: painted once. */}
+      <Layer>
+        <defs>
+          <linearGradient id={ids.sky} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" className="landing-stop--ink" />
+            <stop offset="0.5" className="landing-stop--sky-top" />
+            <stop offset="1" className="landing-stop--sky-bottom" />
+          </linearGradient>
+          <radialGradient id={ids.halo}>
+            <stop offset="0" className="landing-stop--moon-glow" stopOpacity="0.5" />
+            <stop offset="1" className="landing-stop--moon-glow" stopOpacity="0" />
+          </radialGradient>
+          {/* Craters: static fractal noise cut into dark patches on the moon disc. */}
+          <filter id={ids.moonTexture} x="0" y="0" width="100%" height="100%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.022"
+              numOctaves={4}
+              seed={7}
+              result="noise"
+            />
+            <feColorMatrix
+              in="noise"
+              type="matrix"
+              values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.2 0 0 0 -1.35"
+              result="patches"
+            />
+            <feComposite in="SourceGraphic" in2="patches" operator="in" />
+          </filter>
+          <clipPath id={ids.moonClip}>
+            <circle cx="1300" cy="190" r="105" />
+          </clipPath>
+        </defs>
+        <rect width={WIDTH} height={HEIGHT} fill={`url(#${ids.sky})`} />
+        {STARS.filter((star) => !star.twinkle).map((star) => (
           <circle
             key={`${String(star.x)}-${String(star.y)}`}
-            className={star.twinkle ? 'landing__star landing__star--twinkle' : 'landing__star'}
-            data-motion={star.twinkle ? 'twinkle' : undefined}
+            className="landing__star"
             cx={star.x}
             cy={star.y}
             r={star.radius === 2 ? 1.6 : 1}
-            style={
-              star.twinkle ? { animationDuration: `${String(star.periodSeconds)}s` } : undefined
-            }
           />
         ))}
-      </g>
-
-      <circle
-        className="landing__halo"
-        data-motion="breathe"
-        cx="1300"
-        cy="190"
-        r="330"
-        fill={`url(#${ids.halo})`}
-      />
-      <circle
-        className="landing__halo-inner"
-        cx="1300"
-        cy="190"
-        r="190"
-        fill={`url(#${ids.halo})`}
-      />
-      <circle className="landing__moon" cx="1300" cy="190" r="105" />
-      <circle
-        className="landing__moon-craters"
-        cx="1300"
-        cy="190"
-        r="105"
-        filter={`url(#${ids.moonTexture})`}
-      />
-      <circle
-        className="landing__moon-shadow"
-        cx="1342"
-        cy="214"
-        r="104"
-        clipPath={`url(#${ids.moonClip})`}
-      />
-
-      <rect
-        className="landing__cloud landing__cloud--0"
-        data-motion="drift"
-        x="-200"
-        y="150"
-        width="2000"
-        height="96"
-        filter={`url(#${ids.cloud})`}
-      />
-      <rect
-        className="landing__cloud landing__cloud--1"
-        data-motion="drift"
-        x="-200"
-        y="262"
-        width="2000"
-        height="72"
-        filter={`url(#${ids.cloud})`}
-      />
-
-      {reducedMotion ? null : BATS.map((bat, index) => <Bat key={bat.y} bat={bat} index={index} />)}
-
-      <path
-        className="landing__hills"
-        d="M0 640C160 600 300 610 420 628S700 600 860 618S1100 560 1250 575S1480 600 1600 590V900H0Z"
-      />
-      <BankCrypt />
-
-      <FloatingGhost
-        ids={ghosts}
-        x={1010}
-        y={455}
-        scale={0.85}
-        driftClass="landing__drift landing__drift--far"
-        variant="spectre"
-        depth="far"
-        sway={9}
-        pulse={7}
-      />
-
-      <path
-        className="landing__silhouette"
-        d="M1490 900C1505 800 1528 700 1536 560L1546 562C1550 700 1560 800 1585 900Z"
-      />
-      {SMALL_TREE_BRANCHES.map(([d, width]) => (
-        <path key={d} className="landing__branch" d={d} strokeWidth={width} />
-      ))}
-
-      <path className="landing__fence" d={ironFencePath(0, WIDTH, 696, 784)} />
-      <rect className="landing__fence" x="0" y="714" width={WIDTH} height="4" />
-      <rect className="landing__fence" x="0" y="752" width={WIDTH} height="4" />
-
-      <FloatingGhost
-        ids={ghosts}
-        x={420}
-        y={540}
-        scale={1.15}
-        driftClass="landing__drift landing__drift--mid"
-        variant="lady"
-        depth="mid"
-        sway={8}
-        pulse={6}
-      />
-
-      <path
-        className="landing__ground"
-        d="M0 760C200 740 400 750 600 758S1000 745 1200 752S1450 760 1600 748V900H0Z"
-      />
-
-      <g fillOpacity="0.36">
-        <FogSheet
-          recipe={backRecipe}
-          churnSeconds={null}
-          filterId={ids.mistBack}
-          maskId={ids.mistMask}
-          className="fog-sheet--layer-1"
-          motion="drift"
-          x={-200}
-          y={660}
-          width={2000}
-          height={240}
+        <circle
+          className="landing__halo-inner"
+          cx="1300"
+          cy="190"
+          r="190"
+          fill={`url(#${ids.halo})`}
         />
-      </g>
+        <circle className="landing__moon" cx="1300" cy="190" r="105" />
+        <circle
+          className="landing__moon-craters"
+          cx="1300"
+          cy="190"
+          r="105"
+          filter={`url(#${ids.moonTexture})`}
+        />
+        <circle
+          className="landing__moon-shadow"
+          cx="1342"
+          cy="214"
+          r="104"
+          clipPath={`url(#${ids.moonClip})`}
+        />
+      </Layer>
 
-      <FloatingGhost
-        ids={ghosts}
-        x={1250}
-        y={650}
-        scale={1.55}
-        driftClass="landing__drift landing__drift--rise"
-        variant="wraith"
-        depth="near"
-        sway={7}
-        pulse={5}
+      {/* The outer halo breathes: the whole layer fades, which costs no repaint. */}
+      <Layer className="landing__halo-layer" motion="breathe">
+        <defs>
+          <radialGradient id={`${ids.halo}-outer`}>
+            <stop offset="0" className="landing-stop--moon-glow" stopOpacity="0.5" />
+            <stop offset="1" className="landing-stop--moon-glow" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle
+          className="landing__halo"
+          cx="1300"
+          cy="190"
+          r="330"
+          fill={`url(#${ids.halo}-outer)`}
+        />
+      </Layer>
+
+      {/* Twinkling stars: tiny circles in a layer of their own, so they never touch a filter. */}
+      <Layer>
+        {STARS.filter((star) => star.twinkle).map((star) => (
+          <circle
+            key={`${String(star.x)}-${String(star.y)}`}
+            className="landing__star landing__star--twinkle"
+            data-motion="twinkle"
+            cx={star.x}
+            cy={star.y}
+            r={star.radius === 2 ? 1.6 : 1}
+            style={{ animationDuration: `${String(star.periodSeconds)}s` }}
+          />
+        ))}
+      </Layer>
+
+      <CloudLayer base={base} name="cloud-0" drift="landing__cloud--0" y={150} height={96} />
+      <CloudLayer base={base} name="cloud-1" drift="landing__cloud--1" y={262} height={72} />
+
+      {reducedMotion
+        ? null
+        : BATS.map((bat, index) => (
+            <div
+              key={bat.y}
+              className={
+                index === 2
+                  ? 'landing__layer landing__bat landing__extra'
+                  : 'landing__layer landing__bat'
+              }
+              data-motion="glide"
+              style={{
+                animationDuration: `${String(bat.seconds)}s`,
+                animationDelay: `${String(bat.delay)}s`,
+              }}
+            >
+              <div className="landing__layer landing__bat-tilt" data-motion="bob">
+                <svg
+                  className="landing__layer-svg"
+                  focusable="false"
+                  viewBox={VIEW_BOX}
+                  preserveAspectRatio="xMidYMax slice"
+                >
+                  <path
+                    className="landing__bat-body"
+                    d={BAT_PATH}
+                    transform={`translate(${String(WIDTH / 2)} ${String(bat.y)}) scale(${String(bat.scale)})`}
+                  />
+                </svg>
+              </div>
+            </div>
+          ))}
+
+      {/* The light between the columns flickers: a layer of its own that fades, behind the columns. */}
+      <Layer className="landing__candle-layer" motion="flicker">
+        <rect className="landing__bank-glow" x="1164" y="498" width="232" height="58" />
+      </Layer>
+      {/* Hills and the bank: static. */}
+      <Layer>
+        <path
+          className="landing__hills"
+          d="M0 640C160 600 300 610 420 628S700 600 860 618S1100 560 1250 575S1480 600 1600 590V900H0Z"
+        />
+        <BankCrypt />
+      </Layer>
+
+      <GhostLayer plan={FAR_GHOST} base={base} />
+
+      {/* The small tree and the iron fence: static. */}
+      <Layer>
+        <path
+          className="landing__silhouette"
+          d="M1490 900C1505 800 1528 700 1536 560L1546 562C1550 700 1560 800 1585 900Z"
+        />
+        {SMALL_TREE_BRANCHES.map(([d, width]) => (
+          <path key={d} className="landing__branch" d={d} strokeWidth={width} />
+        ))}
+        <path className="landing__fence" d={ironFencePath(0, WIDTH, 696, 784)} />
+        <rect className="landing__fence" x="0" y="714" width={WIDTH} height="4" />
+        <rect className="landing__fence" x="0" y="752" width={WIDTH} height="4" />
+      </Layer>
+
+      <GhostLayer plan={MID_GHOST} base={base} />
+
+      <Layer>
+        <path
+          className="landing__ground"
+          d="M0 760C200 740 400 750 600 758S1000 745 1200 752S1450 760 1600 748V900H0Z"
+        />
+      </Layer>
+
+      <MistLayer
+        base={base}
+        recipe={LAYER_RECIPES[1] ?? GROUND_RECIPE}
+        name="mist-back"
+        drift="landing__mist--back"
+        opacity={0.36}
+        y={660}
+        height={240}
       />
 
-      {STONES.map((stone) => (
-        <Stone key={stone.x} stone={stone} gradient={ids.stone} />
-      ))}
-      <g filter={`url(#${ids.glow})`}>
-        <Pumpkin x={1135} y={866} scale={1.1} />
+      <GhostLayer plan={NEAR_GHOST} base={base} />
+
+      {/* Stones, lanterns, the big tree and the foreground: static. */}
+      <Layer>
+        <defs>
+          <linearGradient id={ids.stone} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" className="landing-stop--stone-top" />
+            <stop offset="1" className="landing-stop--stone-bottom" />
+          </linearGradient>
+        </defs>
+        {STONES.map((stone) => (
+          <Stone key={stone.x} stone={stone} gradient={ids.stone} />
+        ))}
+        <PumpkinBody x={1135} y={866} scale={1.1} />
         <g className="landing__extra">
-          <Pumpkin x={668} y={872} scale={0.8} />
+          <PumpkinBody x={668} y={872} scale={0.8} />
         </g>
-      </g>
-
-      <path
-        className="landing__silhouette"
-        d="M30 900C60 820 95 760 100 660C104 580 82 520 112 450C130 410 150 380 160 330L178 334C172 390 160 430 150 470C135 540 160 600 168 680C176 780 200 840 230 900Z"
-      />
-      {TREE_BRANCHES.map(([d, width]) => (
-        <path key={d} className="landing__branch" d={d} strokeWidth={width} />
-      ))}
-      <ellipse className="landing__hollow" cx="132" cy="604" rx="17" ry="24" />
-      <g className="landing__eyes" data-motion="blink" filter={`url(#${ids.glow})`}>
-        <ellipse cx="125" cy="600" rx="3" ry="2.4" />
-        <ellipse cx="139" cy="600" rx="3" ry="2.4" />
-      </g>
-      <g
-        className="landing__eyes landing__eyes--late"
-        data-motion="blink"
-        filter={`url(#${ids.glow})`}
-      >
-        <ellipse cx="560" cy="842" rx="2.6" ry="2" />
-        <ellipse cx="572" cy="842" rx="2.6" ry="2" />
-      </g>
-
-      <path
-        className="landing__foreground"
-        d="M0 900V858C240 846 420 872 640 880S1100 868 1300 874S1500 862 1600 856V900Z"
-      />
-
-      <g fillOpacity="0.3">
-        <FogSheet
-          recipe={frontRecipe}
-          churnSeconds={null}
-          filterId={ids.mistMid}
-          maskId={ids.mistMask}
-          className="fog-sheet--layer-2"
-          motion="drift"
-          x={-200}
-          y={720}
-          width={2000}
-          height={180}
+        <path
+          className="landing__silhouette"
+          d="M30 900C60 820 95 760 100 660C104 580 82 520 112 450C130 410 150 380 160 330L178 334C172 390 160 430 150 470C135 540 160 600 168 680C176 780 200 840 230 900Z"
         />
-      </g>
-      <g fillOpacity="0.24">
-        <FogSheet
-          recipe={GROUND_RECIPE}
-          churnSeconds={null}
-          filterId={ids.mistFront}
-          maskId={ids.mistMask}
-          className="fog-sheet--layer-4"
-          motion="drift"
-          x={-200}
-          y={780}
-          width={2000}
-          height={120}
+        {TREE_BRANCHES.map(([d, width]) => (
+          <path key={d} className="landing__branch" d={d} strokeWidth={width} />
+        ))}
+        <ellipse className="landing__hollow" cx="132" cy="604" rx="17" ry="24" />
+        <path
+          className="landing__foreground"
+          d="M0 900V858C240 846 420 872 640 880S1100 868 1300 874S1500 862 1600 856V900Z"
         />
-      </g>
+      </Layer>
+
+      {/* Lantern faces flicker as one fading layer; the watching eyes blink in their own layer. */}
+      <Layer className="landing__candle-layer landing__candle-layer--lanterns" motion="flicker">
+        <defs>
+          <filter id={ids.glow} x="-100%" y="-100%" width="300%" height="300%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <g filter={`url(#${ids.glow})`}>
+          <PumpkinFace x={1135} y={866} scale={1.1} />
+          <g className="landing__extra">
+            <PumpkinFace x={668} y={872} scale={0.8} />
+          </g>
+        </g>
+      </Layer>
+      <Layer>
+        <g className="landing__eyes" data-motion="blink">
+          <ellipse cx="125" cy="600" rx="3" ry="2.4" />
+          <ellipse cx="139" cy="600" rx="3" ry="2.4" />
+        </g>
+        <g className="landing__eyes landing__eyes--late" data-motion="blink">
+          <ellipse cx="560" cy="842" rx="2.6" ry="2" />
+          <ellipse cx="572" cy="842" rx="2.6" ry="2" />
+        </g>
+      </Layer>
+
+      <MistLayer
+        base={base}
+        recipe={LAYER_RECIPES[3] ?? GROUND_RECIPE}
+        name="mist-mid"
+        drift="landing__mist--mid"
+        opacity={0.3}
+        y={720}
+        height={180}
+      />
+      <MistLayer
+        base={base}
+        recipe={GROUND_RECIPE}
+        name="mist-front"
+        drift="landing__mist--front"
+        opacity={0.24}
+        y={780}
+        height={120}
+      />
 
       {reducedMotion ? null : (
-        <g filter={`url(#${ids.glow})`}>
+        <Layer>
+          <defs>
+            {/* A soft radial fill gives each ember its glow without a filter. */}
+            <radialGradient id={ids.ember}>
+              <stop offset="0" className="landing-stop--ember" stopOpacity="1" />
+              <stop offset="0.45" className="landing-stop--ember" stopOpacity="0.8" />
+              <stop offset="1" className="landing-stop--ember" stopOpacity="0" />
+            </radialGradient>
+          </defs>
           {EMBERS.map((ember, index) => (
             <circle
               key={ember.x}
@@ -574,18 +703,31 @@ export function LandingBackdrop(): ReactElement {
               data-motion="rise"
               cx={ember.x}
               cy="870"
-              r={ember.r}
+              r={ember.r * 2.2}
+              fill={`url(#${ids.ember})`}
               style={{
                 animationDuration: `${String(ember.seconds)}s`,
                 animationDelay: `${String(ember.delay)}s`,
               }}
             />
           ))}
-        </g>
+        </Layer>
       )}
 
-      <rect width={WIDTH} height={HEIGHT} fill={`url(#${ids.vignette})`} />
-      <rect y="830" width={WIDTH} height="70" fill={`url(#${ids.fade})`} />
-    </svg>
+      <Layer>
+        <defs>
+          <radialGradient id={ids.vignette} cx="0.5" cy="0.45" r="0.75">
+            <stop offset="0.55" className="landing-stop--ink" stopOpacity="0" />
+            <stop offset="1" className="landing-stop--ink" stopOpacity="0.8" />
+          </radialGradient>
+          <linearGradient id={ids.fade} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" className="landing-stop--ink" stopOpacity="0" />
+            <stop offset="1" className="landing-stop--ink" stopOpacity="1" />
+          </linearGradient>
+        </defs>
+        <rect width={WIDTH} height={HEIGHT} fill={`url(#${ids.vignette})`} />
+        <rect y="830" width={WIDTH} height="70" fill={`url(#${ids.fade})`} />
+      </Layer>
+    </div>
   );
 }

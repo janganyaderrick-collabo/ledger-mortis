@@ -16,17 +16,20 @@ describe('LandingScreen', () => {
     expect(screen.getByText('Your bank statement, haunted')).toBeInTheDocument();
   });
 
-  it('Req 14.1, 14.3: shows exactly one control, the entrance button, when the page passes onEnter', () => {
+  it('Req 14.1, 14.3, 14.6: shows two controls, the entrance button first and then the sound control', () => {
     render(<LandingScreen onEnter={() => undefined} />);
     const buttons = screen.getAllByRole('button');
-    expect(buttons).toHaveLength(1);
+    expect(buttons).toHaveLength(2);
     expect(buttons[0]).toHaveAccessibleName(ENTER);
     expect(buttons[0]).toHaveAttribute('type', 'button');
+    expect(buttons[1]).toHaveAccessibleName('Mute the ghosts');
   });
 
-  it('Req 14.1: shows no control at all without onEnter', () => {
+  it('Req 14.1: shows only the sound control without onEnter', () => {
     render(<LandingScreen />);
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Mute the ghosts',
+    ]);
   });
 
   it('Req 14.3: the entrance is the first stop of the Tab key and works with Enter and Space', async () => {

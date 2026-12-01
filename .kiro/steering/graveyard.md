@@ -65,6 +65,7 @@
 
 ## Atmosphere (Module 3)
 - The scene must feel haunted: moonlit sky, drifting layered mist that rises from the ground, ghosts that roam across the whole scene, glowing eyes, tombstones with texture, vignette. Scare first, then make the next action obvious.
-- Sound is synthesised with the Web Audio API (no audio files, no network, no storage). The landing page plays one ghost laugh of under 3 seconds when it opens, or at the first tap or key press if the browser blocks autoplay; that is the only sound that plays by default. Every other sound is opt-in: a visible "Sound" toggle (aria-pressed), off by default.
+- Voices: two licensed recordings bundled in src/assets/audio (see LICENSE-AUDIO.md), played through the Web Audio API slower, deeper, layered and echoed (no network request, no storage). They play by default: the gate laugh when the landing page opens (or at the first tap or key press if the browser blocks autoplay), the short laugh when the realm opens, the deep laugh when the ghosts appear. A visible "Mute the ghosts" toggle (aria-pressed) sits on both pages; the choice lives in memory only. If the recordings cannot be decoded, the synthesised laugh stands in.
+- Smooth scrolling: animate only transform and opacity of layer wrappers; keep turbulence filters static; pause scene animation while it is off screen.
 - Never flash faster than 3 times a second. Under prefers-reduced-motion everything is static.
 - Decoration is aria-hidden; the text equivalents carry all meaning.

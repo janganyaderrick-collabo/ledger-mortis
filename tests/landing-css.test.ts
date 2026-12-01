@@ -30,7 +30,10 @@ describe('03-atmosphere landing and realm rules', () => {
     const title = rule(css, '.landing__title');
     expect(title).toMatch(/font-size: clamp\(3\.25rem, 10vw, 7\.5rem\)/);
     expect(title).toMatch(/Palatino/);
-    expect(title).toMatch(/animation: landing-title-breathe 8s ease-in-out infinite alternate;/);
+    // The glow breathes on the aura behind the title, by opacity only (no repaint of the text).
+    expect(rule(css, '.landing__aura')).toMatch(
+      /animation: landing-title-breathe 8s ease-in-out infinite alternate;/,
+    );
     expect(css).not.toMatch(/@font-face|@import|url\(/);
   });
 
@@ -39,7 +42,9 @@ describe('03-atmosphere landing and realm rules', () => {
     expect(button).toMatch(/border: 2px solid var\(--ember\)/);
     expect(button).toMatch(/text-transform: uppercase/);
     expect(button).toMatch(/min-height: 64px/);
-    expect(button).toMatch(/animation: landing-door-glow 4s ease-in-out infinite alternate;/);
+    expect(rule(css, '.landing__enter::after')).toMatch(
+      /animation: landing-door-glow 4s ease-in-out infinite alternate;/,
+    );
     expect(css).not.toMatch(/outline\s*:/);
   });
 

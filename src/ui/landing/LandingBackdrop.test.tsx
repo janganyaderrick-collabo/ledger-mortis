@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { LandingBackdrop } from './LandingBackdrop';
 import { App } from '../../App';
 
@@ -26,21 +26,27 @@ afterEach(() => {
   document.documentElement.removeAttribute('data-theme');
 });
 
-function scene(): SVGSVGElement {
+function scene(): HTMLElement {
   const { container } = render(<LandingBackdrop />);
-  const svg = container.querySelector('svg.landing__backdrop');
-  if (!(svg instanceof SVGSVGElement)) throw new Error('no landing svg');
-  return svg;
+  const stack = container.querySelector('.landing__backdrop');
+  if (!(stack instanceof HTMLElement)) throw new Error('no landing scene');
+  return stack;
 }
 
 // Feature: 03-atmosphere, landing redesign amendment (Requirement 14).
 describe('03-atmosphere Landing_Backdrop', () => {
-  it('Req 14.9, 14.25: one aria-hidden, non-focusable svg anchored at the bottom, ids from useId', () => {
+  it('Req 14.9, 14.25: one aria-hidden stack of layers that share one bottom-anchored view box, ids from useId', () => {
     const svg = scene();
     expect(svg).toHaveAttribute('aria-hidden', 'true');
-    expect(svg).toHaveAttribute('focusable', 'false');
-    expect(svg).toHaveAttribute('viewBox', '0 0 1600 900');
-    expect(svg).toHaveAttribute('preserveAspectRatio', 'xMidYMax slice');
+    const layers = svg.querySelectorAll('svg');
+    expect(layers.length).toBeGreaterThan(10);
+    for (const layer of layers) {
+      expect(layer).toHaveAttribute('focusable', 'false');
+      expect(layer).toHaveAttribute('viewBox', '0 0 1600 900');
+      expect(layer).toHaveAttribute('preserveAspectRatio', 'xMidYMax slice');
+    }
+    const ids = Array.from(svg.querySelectorAll('[id]'), (element) => element.id);
+    expect(new Set(ids).size).toBe(ids.length);
     expect(svg.querySelectorAll('text, title, desc')).toHaveLength(0);
     for (const element of svg.querySelectorAll('[id]')) expect(element.id).toMatch(/^ld/);
   });
@@ -61,7 +67,10 @@ describe('03-atmosphere Landing_Backdrop', () => {
     const svg = scene();
     expect(svg.querySelector('.landing__coin')).not.toBeNull();
     expect(svg.querySelector('.landing__door')).not.toBeNull();
-    expect(svg.querySelector('.landing__bank-glow')).toHaveAttribute('data-motion', 'flicker');
+    expect(svg.querySelector('.landing__bank-glow')?.closest('[data-motion]')).toHaveAttribute(
+      'data-motion',
+      'flicker',
+    );
   });
 
   it('Req 14.13, 14.14, 14.15, 14.16, 14.18: counts of stones, ghosts, bats, eyes, embers and lanterns', () => {
@@ -102,20 +111,19 @@ describe('03-atmosphere Landing_Backdrop', () => {
     expect(count('.landing__bat')).toBe(1);
   });
 
-  it('Req 14.23: every animated landing element carries data-motion, and the summon page has at most 72', () => {
+  it('Req 14.23, 14.29: every animated landing element carries data-motion, and the summon page has at most 72', () => {
     const svg = scene();
     const animated = [
       '.landing__star--twinkle',
-      '.landing__halo',
-      '.landing__cloud',
+      '.landing__halo-layer',
+      '.landing__cloud-layer',
+      '.landing__candle-layer',
+      '.landing__mist',
       '.landing__bat',
       '.landing__bat-tilt',
-      '.landing__bank-glow',
-      '.landing__pumpkin-face',
       '.landing__eyes',
       '.landing__drift',
       '.landing__ember',
-      '.fog-sheet',
     ];
     for (const selector of animated) {
       for (const element of svg.querySelectorAll(selector)) {
@@ -126,5 +134,40 @@ describe('03-atmosphere Landing_Backdrop', () => {
     const { container } = render(<App />);
     expect(container.querySelectorAll('[data-motion]').length).toBeLessThanOrEqual(72);
     expect(container.querySelectorAll('[data-motion]').length).toBeGreaterThan(20);
+  });
+
+  it('Req 14.29: moving layers animate their wrapper only, and the ghosts draw no displacement', () => {
+    const stack = scene();
+    for (const selector of ['.landing__drift', '.landing__mist', '.landing__cloud-layer']) {
+      const layers = stack.querySelectorAll(selector);
+      expect(layers.length, selector).toBeGreaterThan(0);
+      for (const layer of layers) expect(layer.tagName, selector).toBe('DIV');
+    }
+    expect(stack.querySelectorAll('feDisplacementMap')).toHaveLength(0);
+    expect(stack.querySelectorAll('.ghost-sway')).toHaveLength(0);
+    // Embers glow by gradient fill, not by a filter.
+    for (const ember of stack.querySelectorAll('.landing__ember')) {
+      expect(ember.getAttribute('filter')).toBeNull();
+      expect(ember.closest('[filter]')).toBeNull();
+    }
+  });
+
+  it('Req 14.30: the scene pauses while it is out of view and resumes when it comes back', () => {
+    let notify: ((entries: Array<{ isIntersecting: boolean }>) => void) | null = null;
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: (entries: Array<{ isIntersecting: boolean }>) => void) {
+          notify = callback;
+        }
+        observe(): void {}
+        disconnect(): void {}
+      },
+    );
+    const stack = scene();
+    act(() => notify?.([{ isIntersecting: false }]));
+    expect(stack).toHaveClass('landing__backdrop--paused');
+    act(() => notify?.([{ isIntersecting: true }]));
+    expect(stack).not.toHaveClass('landing__backdrop--paused');
   });
 });

@@ -15,9 +15,12 @@ const ENTER = 'Enter the realm of expenditure';
 describe('03-atmosphere landing page and realm page', () => {
   it('Req 14.1, 14.26: the gate shows the scene, the name, one button and the explanation, and no workflow', () => {
     const { container } = render(<App />);
-    expect(container.querySelector('svg.landing__backdrop')).not.toBeNull();
+    expect(container.querySelector('div.landing__backdrop')).not.toBeNull();
     expect(screen.getByRole('heading', { level: 1, name: 'Ledger Mortis' })).toBeInTheDocument();
-    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      ENTER,
+      'Mute the ghosts',
+    ]);
     expect(screen.queryByRole('button', { name: 'Try with haunted sample data (CSV)' })).toBeNull();
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(screen.queryByRole('status')).toBeNull();
@@ -37,7 +40,7 @@ describe('03-atmosphere landing page and realm page', () => {
     const { container } = render(<App />);
     await user.click(screen.getByRole('button', { name: ENTER }));
     expect(window.location.hash).toBe('#/realm');
-    expect(container.querySelector('svg.landing__backdrop')).toBeNull();
+    expect(container.querySelector('div.landing__backdrop')).toBeNull();
     const title = screen.getByRole('heading', { level: 1, name: 'The Realm of Expenditure' });
     expect(title).toHaveFocus();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);

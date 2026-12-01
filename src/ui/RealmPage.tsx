@@ -3,6 +3,8 @@ import type { Dispatch, ReactElement } from 'react';
 import { ImportScreen } from './import/ImportScreen';
 import { GraveyardView } from './graveyard/GraveyardView';
 import { DeathCertificate } from './exorcism/DeathCertificate';
+import { SoundToggle } from './audio/SoundToggle';
+import { useVoice } from './audio/voice';
 import type { Action, AppState } from './state/app-state';
 import './RealmPage.css';
 
@@ -15,6 +17,7 @@ export interface RealmPageProps {
 // The realm of expenditure: the whole Summon, Seance and Exorcism flow, on its own page.
 export function RealmPage({ state, dispatch, onLeave }: RealmPageProps): ReactElement {
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const voice = useVoice();
   const summoning = state.stage === 'summon';
   const inGraveyard = !summoning;
 
@@ -22,12 +25,16 @@ export function RealmPage({ state, dispatch, onLeave }: RealmPageProps): ReactEl
   useEffect(() => {
     document.documentElement.scrollTop = 0;
     titleRef.current?.focus();
-  }, []);
+    // The door shuts behind the visitor with the short evil laugh.
+    voice.cue('enter');
+  }, [voice]);
 
-  // When the graveyard appears, start the reader at the top again.
+  // When the graveyard appears, start the reader at the top again, and the ghosts laugh.
   useEffect(() => {
-    if (inGraveyard) document.documentElement.scrollTop = 0;
-  }, [inGraveyard]);
+    if (!inGraveyard) return;
+    document.documentElement.scrollTop = 0;
+    voice.cue('reveal');
+  }, [inGraveyard, voice]);
 
   return (
     <div className="realm">
@@ -35,7 +42,10 @@ export function RealmPage({ state, dispatch, onLeave }: RealmPageProps): ReactEl
         <button type="button" className="realm__back" onClick={onLeave}>
           Return to the gate
         </button>
-        <p className="realm__brand">Ledger Mortis</p>
+        <div className="realm__bar-end">
+          <SoundToggle />
+          <p className="realm__brand">Ledger Mortis</p>
+        </div>
       </header>
       <main className="realm__main">
         <h1 ref={titleRef} tabIndex={-1} className="realm__title">

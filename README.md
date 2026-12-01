@@ -169,7 +169,8 @@ Known limits:
 - This project was newly created during the Kiroween 2026 submission period (starting 30 October 2026).
 - It uses these starter tools and libraries: Vite, React, TypeScript, Vitest, fast-check, React Testing Library, ESLint, Prettier.
 - No pre-existing code from other projects is included.
+- Two sound effects are third-party media from Pixabay, used under the Pixabay Content License (free use and modification, no attribution required): "Evil Laugh" (Pixabay id 89423, uploaded by freesound_community) and "Scary Laugh" (Pixabay id 377526, by oliper18). They were trimmed, converted to mono and loudness-normalised with ffmpeg into `src/assets/audio/realm-laugh.mp3` and `src/assets/audio/gate-laugh.mp3`, and the app slows, deepens, layers and echoes them at runtime. They are not covered by the MIT license of this repository; see `src/assets/audio/LICENSE-AUDIO.md`.
 
 ## License
 
-MIT. See the [LICENSE](LICENSE) file.
+MIT. See the [LICENSE](LICENSE) file. The two sound effects in `src/assets/audio/` are excluded: see the Disclosures.

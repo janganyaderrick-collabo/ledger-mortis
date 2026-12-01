@@ -33,6 +33,7 @@
 }
 
 .landing__copy {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -68,9 +69,28 @@
   font-weight: 700;
   line-height: 0.95;
   letter-spacing: 0.01em;
-  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--ghost) 40%, transparent))
+  position: relative;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--ghost) 35%, transparent))
     drop-shadow(0 4px 0 var(--ink));
+}
+
+/* The cold aura behind the title breathes by fading only, so the text is never repainted. */
+.landing__aura {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: min(64rem, 120%);
+  height: 22rem;
+  transform: translate(-50%, -62%);
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--ghost) 22%, transparent),
+    transparent
+  );
   animation: landing-title-breathe 8s ease-in-out infinite alternate;
+  will-change: opacity;
 }
 
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
@@ -89,12 +109,10 @@
 
 @keyframes landing-title-breathe {
   from {
-    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--ghost) 25%, transparent))
-      drop-shadow(0 4px 0 var(--ink));
+    opacity: 0.35;
   }
   to {
-    filter: drop-shadow(0 0 30px color-mix(in srgb, var(--ghost) 50%, transparent))
-      drop-shadow(0 4px 0 var(--ink));
+    opacity: 1;
   }
 }
 
@@ -137,11 +155,23 @@
     0 0 0 7px color-mix(in srgb, var(--ember) 55%, transparent),
     inset 0 1px 0 color-mix(in srgb, var(--bone) 18%, transparent),
     inset 0 -6px 18px color-mix(in srgb, var(--ink) 80%, transparent),
-    0 0 40px color-mix(in srgb, var(--ember) 45%, transparent);
-  animation: landing-door-glow 4s ease-in-out infinite alternate;
+    0 0 24px color-mix(in srgb, var(--ember) 30%, transparent);
   transition:
     transform 180ms ease-out,
     background-color 180ms ease-out;
+}
+
+.landing__enter::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--ember) 45%, transparent),
+    0 0 56px color-mix(in srgb, var(--ember) 60%, transparent);
+  animation: landing-door-glow 4s ease-in-out infinite alternate;
+  will-change: opacity;
 }
 
 .landing__enter:hover,
@@ -183,20 +213,10 @@
 
 @keyframes landing-door-glow {
   from {
-    box-shadow:
-      0 0 0 5px var(--ink),
-      0 0 0 7px color-mix(in srgb, var(--ember) 40%, transparent),
-      inset 0 1px 0 color-mix(in srgb, var(--bone) 18%, transparent),
-      inset 0 -6px 18px color-mix(in srgb, var(--ink) 80%, transparent),
-      0 0 24px color-mix(in srgb, var(--ember) 30%, transparent);
+    opacity: 0.25;
   }
   to {
-    box-shadow:
-      0 0 0 5px var(--ink),
-      0 0 0 7px color-mix(in srgb, var(--ember) 70%, transparent),
-      inset 0 1px 0 color-mix(in srgb, var(--bone) 18%, transparent),
-      inset 0 -6px 18px color-mix(in srgb, var(--ink) 80%, transparent),
-      0 0 56px color-mix(in srgb, var(--ember) 60%, transparent);
+    opacity: 1;
   }
 }
 
@@ -215,8 +235,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing__title,
-  .landing__enter {
+  .landing__aura,
+  .landing__enter::after {
     animation: none;
   }
   .landing__enter,

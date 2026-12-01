@@ -1,0 +1,59 @@
+/*
+ * The sound control: a quiet pill with a speaker. Tokens only; the focus ring of tokens.css stays.
+ */
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.4rem 1rem 0.4rem 0.8rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--bone);
+  background: color-mix(in srgb, var(--ink) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ghost) 55%, transparent);
+  border-radius: 999px;
+}
+
+.sound-toggle:hover {
+  background: var(--fog);
+}
+
+.sound-toggle[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--bone) 45%, transparent);
+}
+
+.sound-toggle__speaker {
+  fill: currentColor;
+}
+
+.sound-toggle__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* On the landing page the control floats in the top-right corner, above the scene. */
+.sound-toggle--corner {
+  position: absolute;
+  top: 1rem;
+  right: clamp(1rem, 4vw, 2.5rem);
+  z-index: 1;
+}
+
+@media (max-width: 640px) {
+  .sound-toggle__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .sound-toggle {
+    padding: 0.4rem 0.7rem;
+  }
+}

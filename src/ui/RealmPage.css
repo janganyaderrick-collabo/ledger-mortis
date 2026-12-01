@@ -25,6 +25,12 @@
   background: linear-gradient(180deg, var(--fog), var(--ink));
 }
 
+.realm__bar-end {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 .realm__back {
   min-height: 44px;
   padding: 0.5rem 1.25rem;

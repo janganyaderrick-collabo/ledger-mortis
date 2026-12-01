@@ -1,14 +1,13 @@
+import { useEffect } from 'react';
 import type { ReactElement } from 'react';
 import { LandingBackdrop } from './landing/LandingBackdrop';
-import { useLandingLaugh } from './audio/use-landing-laugh';
-import type { AudioContextFactory } from './audio/use-landing-laugh';
+import { SoundToggle } from './audio/SoundToggle';
+import { useVoice } from './audio/voice';
 import './LandingScreen.css';
 
 export interface LandingScreenProps {
   // Opens the realm page. The entrance button appears only when the page passes this in.
   readonly onEnter?: () => void;
-  // Tests replace the browser AudioContext; the app uses the default.
-  readonly createAudio?: AudioContextFactory;
 }
 
 // A bat for each side of the entrance button. Decoration: the button text carries the meaning.
@@ -28,12 +27,17 @@ function BatOrnament({ flip }: { readonly flip: boolean }): ReactElement {
 }
 
 // The gate of the app: the haunted scene, the name and one way in.
-export function LandingScreen({ onEnter, createAudio }: LandingScreenProps = {}): ReactElement {
-  useLandingLaugh(createAudio);
+export function LandingScreen({ onEnter }: LandingScreenProps = {}): ReactElement {
+  const voice = useVoice();
+  // The gate greets every visitor with the laugh (at the first tap if the browser blocks sound).
+  useEffect(() => {
+    voice.cue('gate');
+  }, [voice]);
   return (
     <main className="landing landing--hero">
       <LandingBackdrop />
       <div className="landing__copy">
+        <span className="landing__aura" aria-hidden="true" />
         <p className="landing__eyebrow">Your bank statement, haunted</p>
         <h1 className="landing__title">Ledger Mortis</h1>
         {onEnter === undefined ? null : (
@@ -44,6 +48,7 @@ export function LandingScreen({ onEnter, createAudio }: LandingScreenProps = {})
           </button>
         )}
       </div>
+      <SoundToggle className="sound-toggle--corner" />
     </main>
   );
 }

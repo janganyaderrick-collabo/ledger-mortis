@@ -23,6 +23,10 @@ export class FakeParam {
     this.events.push({ kind: 'target', value, time });
     return this;
   }
+  cancelScheduledValues(time: number): this {
+    this.events.push({ kind: 'cancel', value: this.value, time });
+    return this;
+  }
 }
 
 export class FakeNode {
@@ -44,14 +48,17 @@ export class FakeSource extends FakeNode {
   type = '';
   buffer: unknown = null;
   readonly frequency = new FakeParam();
+  readonly playbackRate = new FakeParam();
   startTime: number | null = null;
   stopTime: number | null = null;
   onended: (() => void) | null = null;
   start(time = 0): void {
     this.startTime = time;
   }
+  readonly stopCalls: number[] = [];
   stop(time = 0): void {
     this.stopTime = time;
+    this.stopCalls.push(time);
   }
 }
 
@@ -64,7 +71,7 @@ export interface FakeContextOptions {
 export class FakeAudioContext {
   state: 'suspended' | 'running' | 'closed';
   readonly sampleRate = 8000;
-  readonly currentTime = 0;
+  currentTime = 0;
   readonly destination = new FakeNode('destination');
   readonly nodes: FakeNode[] = [];
   readonly params: FakeParam[] = [];
@@ -118,10 +125,24 @@ export class FakeAudioContext {
     return this.add(Object.assign(new FakeNode('convolver'), { buffer: null as unknown }));
   }
 
-  createBiquadFilter(): FakeNode & { type: string; frequency: FakeParam; Q: FakeParam } {
+  createBiquadFilter(): FakeNode & {
+    type: string;
+    frequency: FakeParam;
+    Q: FakeParam;
+    gain: FakeParam;
+  } {
     return this.add(
-      Object.assign(new FakeNode('biquad'), { type: '', frequency: this.param(), Q: this.param() }),
+      Object.assign(new FakeNode('biquad'), {
+        type: '',
+        frequency: this.param(),
+        Q: this.param(),
+        gain: this.param(),
+      }),
     );
+  }
+
+  createStereoPanner(): FakeNode & { pan: FakeParam } {
+    return this.add(Object.assign(new FakeNode('panner'), { pan: this.param() }));
   }
 
   createOscillator(): FakeSource {

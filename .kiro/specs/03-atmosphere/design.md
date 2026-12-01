@@ -38,6 +38,15 @@ limiter), started at mount or at the first gesture when the browser blocks autop
 (Requirement 18), so every `:root:not([data-theme='lights-on'])` prefix is gone and the moonlit rules apply
 always. Where the sections below still mention Lights-On, the Top_Bar, the Paste_Button or the Compact_Header,
 Requirements 14, 17 and 18 win.
+**Owner revision 3.** Smooth scrolling: the Landing_Backdrop is a stack of absolutely positioned layers, each one
+`svg` with the shared view box and slice, so they line up. Static art is painted once; every moving part sits in its
+own wrapper `div` animated only by `transform` or `opacity` with `will-change`, so the compositor moves the
+turbulence fog without re-running it; an `IntersectionObserver` pauses the stack off screen. Voices: a pure
+recipe table (`voice-recipes.ts`) of layers (sample, rate, gain, delay, pan) per cue, played by one app-wide
+`VoicePlayer` (`voice-engine.ts`) that decodes the two inline recordings once, resumes on the first gesture,
+replaces the waiting cue, fades a running voice out on a new cue or on mute, and falls back to the synthesised
+laugh. The graph per voice: buffer sources at the slowed rate -> gain -> stereo panner -> bus -> low shelf ->
+dry, echo and seeded reverb -> limiter, plus a 55 Hz drone and a silent keeper whose end marks the voice as over.
 ## Architecture
 
 ```mermaid
