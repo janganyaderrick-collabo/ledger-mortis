@@ -99,19 +99,9 @@ describe('repository conformance', () => {
       expect(literals.length, 'tokens.css must contain exactly 7 hex colour literals').toBe(7);
     });
 
-    it('declares the Lights-On theme block', () => {
-      const block = /:root\[data-theme='lights-on'\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
-      expect(block, "tokens.css is missing the :root[data-theme='lights-on'] block").not.toBe('');
-      expect(
-        /--surface-bg\s*:\s*var\(--bone\)/.test(block),
-        'lights-on block does not set --surface-bg: var(--bone)',
-      ).toBe(true);
-      expect(
-        /--surface-text\s*:\s*var\(--ink\)/.test(block),
-        'lights-on block does not set --surface-text: var(--ink)',
-      ).toBe(true);
+    it('has no Lights-On theme block (the owner removed Lights-On mode)', () => {
+      expect(css.includes('data-theme'), 'tokens.css still holds a data-theme block').toBe(false);
     });
-
     it('keeps !important inside the reduced-motion media block', () => {
       const mediaStart = css.indexOf('@media (prefers-reduced-motion: reduce)');
       expect(

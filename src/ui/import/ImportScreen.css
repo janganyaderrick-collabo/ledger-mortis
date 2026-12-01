@@ -1,7 +1,6 @@
 /*
- * The Summon panel. The base rules use only --surface-bg and --surface-text: that is the plain
- * Lights-On look of Module 2 (Req 13.9). The moonlit look is added for every other theme.
- * No hard-coded colour, no outline removal; the global :focus-visible ring stays visible.
+ * The Summon panel. The first rules set the layout and the surface pair; the moonlit colours
+ * follow. No hard-coded colour, no outline removal; the global :focus-visible ring stays visible.
  */
 .import {
   display: flex;
@@ -144,25 +143,25 @@
   overflow-wrap: anywhere;
 }
 
-/* ---------- The moonlit look (every theme except Lights-On) ---------- */
+/* ---------- The moonlit colours ---------- */
 
-:root:not([data-theme='lights-on']) .import {
+.import {
   color: var(--bone);
   background: linear-gradient(180deg, var(--fog), var(--ink));
 }
 
-:root:not([data-theme='lights-on']) .import__title {
+.import__title {
   color: var(--bone);
   text-shadow: 0 0 18px color-mix(in srgb, var(--ghost) 35%, transparent);
 }
 
-:root:not([data-theme='lights-on']) .import__guide {
+.import__guide {
   border: 1px solid color-mix(in srgb, var(--ghost) 30%, transparent);
   border-radius: 0.625rem;
   box-shadow: 0 0 24px color-mix(in srgb, var(--ghost) 10%, transparent);
 }
 
-:root:not([data-theme='lights-on']) .import__btn {
+.import__btn {
   color: var(--bone);
   background: color-mix(in srgb, var(--ink) 60%, transparent);
   border-color: color-mix(in srgb, var(--ghost) 70%, transparent);
@@ -171,18 +170,18 @@
     transform 150ms ease-out;
 }
 
-:root:not([data-theme='lights-on']) .import__btn:hover {
+.import__btn:hover {
   background: var(--fog);
 }
 
-:root:not([data-theme='lights-on']) .import__btn--primary {
+.import__btn--primary {
   color: var(--ink);
   background: var(--ember);
   border-color: var(--ember);
   animation: import-breathe 5s ease-in-out infinite alternate;
 }
 
-:root:not([data-theme='lights-on']) .import__btn--primary:hover {
+.import__btn--primary:hover {
   background: color-mix(in srgb, var(--ember) 82%, var(--bone));
   transform: translateY(-1px);
 }
@@ -196,63 +195,63 @@
   }
 }
 
-:root:not([data-theme='lights-on']) .import__btn--summon {
+.import__btn--summon {
   color: var(--ink);
   background: var(--ghost);
   border-color: var(--ghost);
 }
 
-:root:not([data-theme='lights-on']) .import__btn--summon:hover {
+.import__btn--summon:hover {
   background: color-mix(in srgb, var(--ghost) 80%, var(--bone));
 }
 
-:root:not([data-theme='lights-on']) .import__divider {
+.import__divider {
   color: var(--ghost);
 }
 
-:root:not([data-theme='lights-on']) .import__divider::before,
-:root:not([data-theme='lights-on']) .import__divider::after {
+.import__divider::before,
+.import__divider::after {
   background: color-mix(in srgb, var(--ghost) 40%, transparent);
 }
 
-:root:not([data-theme='lights-on']) .import__textarea {
+.import__textarea {
   color: var(--bone);
   background: var(--ink);
   border-color: color-mix(in srgb, var(--ghost) 45%, transparent);
 }
 
-:root:not([data-theme='lights-on']) .import__textarea:focus {
+.import__textarea:focus {
   border-color: var(--ghost);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--ghost) 18%, transparent);
 }
 
-:root:not([data-theme='lights-on']) .import__textarea::placeholder {
+.import__textarea::placeholder {
   color: color-mix(in srgb, var(--bone) 62%, var(--ink));
 }
 
-:root:not([data-theme='lights-on']) .import__feedback {
+.import__feedback {
   color: var(--ghost);
 }
 
-:root:not([data-theme='lights-on']) .import__issues-title {
+.import__issues-title {
   color: var(--ember);
 }
 
-:root:not([data-theme='lights-on']) .import__issue {
+.import__issue {
   background: var(--fog);
   border-left-color: var(--ember);
 }
 
-:root:not([data-theme='lights-on']) .import__issue code {
+.import__issue code {
   color: var(--ghost);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-theme='lights-on']) .import__btn--primary {
+  .import__btn--primary {
     animation: none;
     box-shadow: 0 0 14px 3px color-mix(in srgb, var(--ember) 40%, transparent);
   }
-  :root:not([data-theme='lights-on']) .import__btn {
+  .import__btn {
     transition: none;
   }
 }

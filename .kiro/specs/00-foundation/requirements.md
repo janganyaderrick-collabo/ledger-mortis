@@ -192,3 +192,7 @@ The Foundation module must preserve the existing repository assets (LICENSE, `.k
 
 1. THE Foundation_Module SHALL contain no parser, analysis, graveyard, import, or exorcism implementation code.
 2. THE Foundation_Module SHALL be limited to the Scaffold, Folder_Layout, tooling, Landing_Screen, and README_File.
+
+## Amendment (Kiroween landing redesign, owner revision 2)
+
+The owner removed Lights-On mode and reduced the landing screen to the name and one entrance button (see `.kiro/specs/03-atmosphere/requirements.md`, Requirements 14, 17 and 18). Criteria 9.4, 9.5, 9.8 and 10.3 (the Lights_On_Toggle) no longer apply, and the tagline of the Landing_Screen is gone. Criteria 9.1 and 9.7 (the text "Ledger Mortis") still hold. `src/ui/LandingScreen.test.tsx` was rewritten to match.

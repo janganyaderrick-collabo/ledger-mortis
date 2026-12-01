@@ -29,6 +29,15 @@ this design to describe them. The landing sections below (file layout, `fence.ts
 "Landing composition", Property 18, the follow-up table, D7 and the error and traceability rows) now describe
 the built page. The planned `landing-plan.ts`, `LandingSky`, `LandingSilhouettes`, `LandingCreatures`,
 `LandingScrim` and `StageTransition` files are not created.
+**Owner revision 2.** The Gate (landing page) keeps only the scene, the eyebrow, the h1 and the Entrance_Button;
+the workflow moves to the Realm page at "#/realm" (`page-route.ts`, `RealmPage.tsx`), chosen by the location hash
+with `useSyncExternalStore` so that the Back button and shared links work on any static host. The Gate plays the
+Landing_Laugh (`audio/ghost-laugh.ts`, `audio/use-landing-laugh.ts`): a pure syllable recipe turned into Web Audio
+nodes (sawtooth voices through three formant filters, breath noise, wobble, echo, seeded reverb, master gain 0.22,
+limiter), started at mount or at the first gesture when the browser blocks autoplay. Lights-On mode is removed
+(Requirement 18), so every `:root:not([data-theme='lights-on'])` prefix is gone and the moonlit rules apply
+always. Where the sections below still mention Lights-On, the Top_Bar, the Paste_Button or the Compact_Header,
+Requirements 14, 17 and 18 win.
 ## Architecture
 
 ```mermaid

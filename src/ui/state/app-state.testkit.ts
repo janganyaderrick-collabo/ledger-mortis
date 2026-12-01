@@ -27,7 +27,6 @@ export const actionArb: fc.Arbitrary<Action> = fc.oneof(
   fc.constantFrom(...BUDGETS).map((text): Action => ({ type: 'set-budget', text })),
   fc.constantFrom(...GHOST_IDS).map((ghostId): Action => ({ type: 'banish', ghostId })),
   fc.constantFrom(...GHOST_IDS).map((ghostId): Action => ({ type: 'bring-back', ghostId })),
-  fc.constant<Action>({ type: 'toggle-lights-on' }),
   fc.constant<Action>({ type: 'start-over' }),
 );
 

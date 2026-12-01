@@ -1,5 +1,5 @@
 /*
- * Design tokens, the Lights-On theme swap and the reduced-motion rule.
+ * Design tokens and the reduced-motion rule. The app has one theme, the moonlit dark one.
  * Token values mirror .kiro/steering/design-language.md and are checked by tests.
  */
 
@@ -49,17 +49,6 @@
   --scene-paper-edge: color-mix(in srgb, var(--bone) 40%, var(--fog));
   --scene-paper-stain: color-mix(in srgb, var(--ember) 10%, transparent);
   color-scheme: dark;
-}
-
-/*
- * The Lights-On mode reuses existing tokens and adds no new colour pair.
- * Only --surface-text on --surface-bg (about 15:1) is verified here.
- * Accent tokens (ember, ghost, blood-text) must NOT be used as text on the bone background.
- */
-:root[data-theme='lights-on'] {
-  --surface-bg: var(--bone);
-  --surface-text: var(--ink);
-  color-scheme: light;
 }
 
 html,

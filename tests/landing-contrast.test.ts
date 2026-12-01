@@ -110,19 +110,22 @@ describe('Summon panel contrast', () => {
     );
   }
 
-  it('Req 16.2, 13.21: the placeholder example reaches 4.5:1 in the dark theme and in Lights-On mode', () => {
+  it('Req 16.2, 13.21: the placeholder example (bone mixed into ink, on ink) reaches 4.5:1', () => {
     const shares = placeholderShares();
-    expect(shares).toHaveLength(2);
+    expect(shares.length).toBeGreaterThan(0);
     const bone = token('bone');
     for (const share of shares) {
-      // Dark: bone mixed into ink, on ink. Lights-On: ink mixed into bone, on bone.
       expect(contrastRatio(hex(blend(bone, share, ink)), hex(ink))).toBeGreaterThanOrEqual(
         AA_NORMAL,
       );
-      expect(contrastRatio(hex(blend(ink, share, bone)), hex(bone))).toBeGreaterThanOrEqual(
-        AA_NORMAL,
-      );
     }
+  });
+
+  it('Req 14.3: the entrance button text reaches 4.5:1 on its warmest stone colour', () => {
+    // The ember glow inside the button is at most 30 percent at the text line (it is strongest
+    // at the bottom edge), over the fog at the top of the stone gradient.
+    const warmest = blend(token('ember'), 0.3, token('fog'));
+    expect(contrastRatio(hex(token('bone')), hex(warmest))).toBeGreaterThanOrEqual(AA_NORMAL);
   });
 
   it('Req 16.2, 16.4: the Summon button, the hint and the issue notes reach 4.5:1', () => {

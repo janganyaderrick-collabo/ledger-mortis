@@ -1,0 +1,109 @@
+/*
+ * The realm page around the workflow. Tokens only, no outline removal. The next design step
+ * replaces this frame with the full haunted realm.
+ */
+.realm {
+  min-height: 100vh;
+  color: var(--bone);
+  background:
+    radial-gradient(
+      ellipse 70% 40% at 50% 0%,
+      color-mix(in srgb, var(--ghost) 10%, transparent),
+      transparent 70%
+    ),
+    var(--ink);
+}
+
+.realm__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 1rem clamp(1rem, 4vw, 2.5rem);
+  border-bottom: 1px solid color-mix(in srgb, var(--ghost) 30%, transparent);
+  background: linear-gradient(180deg, var(--fog), var(--ink));
+}
+
+.realm__back {
+  min-height: 44px;
+  padding: 0.5rem 1.25rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--bone);
+  background: color-mix(in srgb, var(--fog) 70%, transparent);
+  border: 2px solid color-mix(in srgb, var(--ghost) 60%, transparent);
+  border-radius: 999px;
+}
+
+.realm__back:hover {
+  background: var(--fog);
+}
+
+.realm__brand {
+  margin: 0;
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.realm__title:focus-visible {
+  outline-color: color-mix(in srgb, var(--ghost) 45%, transparent);
+}
+
+.realm__main {
+  padding-bottom: 3rem;
+}
+
+/* The heading receives the focus when the page opens, so a screen reader announces it. It hugs
+   its text, so the focus ring frames the title instead of crossing the page. */
+.realm__title {
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin: 2rem auto 1.5rem;
+  padding: 0.25rem 1rem;
+  border-radius: 0.5rem;
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  text-align: center;
+  text-shadow: 0 0 24px color-mix(in srgb, var(--ghost) 35%, transparent);
+}
+
+/* The Summon_Panel frame while summoning. */
+.realm__summon {
+  box-sizing: border-box;
+  width: min(100% - 2rem, 46rem);
+  margin: 0 auto 3rem;
+  border: 2px solid color-mix(in srgb, var(--ghost) 40%, transparent);
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--fog) 80%, transparent),
+    0 0 60px color-mix(in srgb, var(--ghost) 16%, transparent);
+}
+
+/* The graveyard fades in once when the Stage leaves summon. */
+.stage-enter {
+  animation: stage-enter 0.6s ease-out;
+}
+
+@keyframes stage-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-enter {
+    animation: none;
+  }
+}

@@ -39,7 +39,7 @@ function FogIcon(): ReactElement {
   );
 }
 
-function LampIcon(): ReactElement {
+function CandleIcon(): ReactElement {
   return (
     <svg className="landing-icon" aria-hidden="true" focusable="false" viewBox="0 0 48 48">
       <path className="landing-icon__line" d="M24 4v6" />
@@ -110,10 +110,10 @@ export function LandingDetails(): ReactElement {
             </p>
           </li>
           <li className="landing-legend__item">
-            <LampIcon />
+            <CandleIcon />
             <p>
-              <strong>Lights-On mode</strong> The same numbers as a plain table, for screen readers
-              and daylight.
+              <strong>Soul Score</strong> From 0 to 100: how free you are from charges that keep
+              coming back. Banish ghosts to raise it.
             </p>
           </li>
         </ul>

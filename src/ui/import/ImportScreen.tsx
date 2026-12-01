@@ -12,8 +12,7 @@ export interface ImportScreenProps {
 }
 
 // Req 15.4: no style removes the outline, the global :focus-visible rule stays in force.
-// Colours live in ImportScreen.css: the base rules use only the surface pair (Req 13.9, the
-// Lights-On look), and the moonlit look is added for every other theme.
+// Colours live in ImportScreen.css.
 // Req 9.2: the CSV sample button is the largest button, so the heights stay inline and testable.
 const BUTTON_HEIGHT: CSSProperties = { minHeight: '44px' };
 const SAMPLE_BUTTON_HEIGHT: CSSProperties = { minHeight: '64px' };
@@ -54,11 +53,7 @@ export function ImportScreen({ state, dispatch }: ImportScreenProps): ReactEleme
         {summoning ? 'Summon' : 'Your import'}
       </h2>
       <div className="import__guide">
-        <GhostGuide
-          guideState={guideStateFor(state)}
-          ghostCount={ghostCount}
-          lightsOn={state.lightsOn}
-        />
+        <GhostGuide guideState={guideStateFor(state)} ghostCount={ghostCount} />
       </div>
       {summoning ? (
         <>

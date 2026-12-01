@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../App';
 import { GUIDE_LINES, ghostsFoundMany } from './guide/guide-text';
@@ -8,11 +8,17 @@ type User = ReturnType<typeof userEvent.setup>;
 
 afterEach(() => {
   cleanup();
-  document.documentElement.removeAttribute('data-theme');
+  window.location.hash = '';
 });
 
 const CSV_BUTTON = 'Try with haunted sample data (CSV)';
 const SMS_BUTTON = 'Try with haunted sample data (Mobile-money SMS)';
+const ENTER = 'Enter the realm of expenditure';
+
+// Landing redesign: the workflow lives on the realm page, one click past the landing page.
+async function enterRealm(user: User): Promise<void> {
+  await user.click(screen.getByRole('button', { name: ENTER }));
+}
 
 function guideLine(): string {
   return screen.getByRole('status').textContent ?? '';
@@ -53,21 +59,23 @@ async function tabTo(user: User, label: RegExp): Promise<HTMLElement> {
 }
 
 describe('GraveyardApp end to end', () => {
-  it('Req 8.15, 9.3, 13.1: the first screen is the landing shell with the Summon import', () => {
+  it('Req 9.3, 13.1, 17.8: the landing page leads to the realm, which starts with the Summon import', async () => {
+    const user = userEvent.setup();
     render(<App />);
     expect(screen.getByRole('heading', { level: 1, name: 'Ledger Mortis' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: CSV_BUTTON })).toBeNull();
+    await enterRealm(user);
     expect(screen.getByRole('button', { name: CSV_BUTTON })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Lights-On mode' })).toBeInTheDocument();
     expect(screen.queryByText('The graveyard')).not.toBeInTheDocument();
     expect(guideLine()).toBe(GUIDE_LINES.summon);
-    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    expect(document.documentElement).not.toHaveAttribute('data-theme');
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getAllByRole('status')).toHaveLength(1);
   });
-
-  it('Req 9.3, 11.7, 12.1, 12.5, 12.6, 12.7, 14.1, 14.2: CSV sample, banish, bring back, banish all, Start over', async () => {
+  it('Req 9.3, 11.7, 12.1, 12.5, 12.6, 12.7, 14.1, 14.2, 18.2: CSV sample, banish, bring back, banish all, Start over', async () => {
     const user = userEvent.setup();
     render(<App />);
+    await enterRealm(user);
     await user.click(screen.getByRole('button', { name: CSV_BUTTON }));
 
     expect(screen.getByText('The graveyard')).toBeInTheDocument();
@@ -119,45 +127,10 @@ describe('GraveyardApp end to end', () => {
     expect(guideLine()).toBe(GUIDE_LINES.summon);
   });
 
-  it('Req 8.15, 13.2, 13.4, 13.5, 13.10: Lights-On shows the same ghosts in a table and sets data-theme', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-    await user.click(screen.getByRole('button', { name: CSV_BUTTON }));
-    const svgNames = banishButtons().map((button) => button.getAttribute('aria-label'));
-
-    await user.click(screen.getByRole('button', { name: 'Lights-On mode' }));
-    expect(document.documentElement).toHaveAttribute('data-theme', 'lights-on');
-    expect(screen.getByRole('button', { name: 'Lights-On mode' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    const table = screen.getByRole('table');
-    const tableNames = within(table)
-      .getAllByRole('button', { name: /^Banish / })
-      .map((button) => button.getAttribute('aria-label'));
-    expect(tableNames).toHaveLength(3);
-    expect([...tableNames].sort()).toStrictEqual([...svgNames].sort());
-    expect(screen.queryByRole('img', { name: /^Graveyard with / })).toBeNull();
-
-    await user.click(within(table).getAllByRole('button', { name: /^Banish / })[0] as HTMLElement);
-    expect(screen.getByRole('button', { name: 'Download Death Certificate' })).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Lights-On mode' }));
-    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
-    expect(screen.queryByRole('table')).toBeNull();
-    expect(screen.getByRole('img', { name: /^Graveyard with / })).toBeInTheDocument();
-    expect(bringBackButtons()).toHaveLength(1);
-
-    // Lights-On survives Start over.
-    await user.click(screen.getByRole('button', { name: 'Lights-On mode' }));
-    await user.click(screen.getByRole('button', { name: 'Start over' }));
-    expect(document.documentElement).toHaveAttribute('data-theme', 'lights-on');
-    expect(screen.getByRole('button', { name: CSV_BUTTON })).toBeInTheDocument();
-  });
-
   it('Req 9.3, 18.9: the SMS sample reaches the graveyard with three ghosts, banish and Start over', async () => {
     const user = userEvent.setup();
     render(<App />);
+    await enterRealm(user);
     await user.click(screen.getByRole('button', { name: SMS_BUTTON }));
     expect(screen.getByText('Ghosts haunting you: 3')).toBeInTheDocument();
     expect(saved()).toBe('Saved per year: 0.00 KES');
@@ -171,15 +144,16 @@ describe('GraveyardApp end to end', () => {
     expect(screen.getByRole('button', { name: SMS_BUTTON })).toBeInTheDocument();
   });
 
-  it('Req 15.3, 15.4, 8.15: a keyboard-only run through the whole flow', async () => {
+  it('Req 15.3, 15.4, 17.8: a keyboard-only run through the whole flow', async () => {
     const user = userEvent.setup();
     render(<App />);
-    // The Lights-On toggle comes first in the Tab order.
-    await tabTo(user, /^Lights-On mode/);
+    // The entrance button comes first in the Tab order of the landing page.
+    await user.tab();
+    expect(screen.getByRole('button', { name: ENTER })).toHaveFocus();
     await user.keyboard('{Enter}');
-    expect(document.documentElement).toHaveAttribute('data-theme', 'lights-on');
-    await user.keyboard(' ');
-    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'The Realm of Expenditure' }),
+    ).toHaveFocus();
 
     await tabTo(user, /^Try with haunted sample data \(CSV\)/);
     await user.keyboard('{Enter}');

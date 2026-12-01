@@ -1,12 +1,12 @@
 /*
- * The landing hero. The base rules use only --surface-bg and --surface-text, which is exactly the
- * plain Lights-On look. The moonlit look is layered on top for every theme except Lights-On.
- * No hard-coded colour, no external font, no outline removal.
+ * The landing page: the haunted scene, the name and one entrance button. Colours come from the
+ * design tokens only; no external font, no outline removal. Every loop lasts 3 seconds or more,
+ * and the reduced-motion block at the end stops every animation.
  */
 .landing {
   position: relative;
   isolation: isolate;
-  color: var(--surface-text);
+  color: var(--bone);
 }
 
 .landing--hero {
@@ -14,214 +14,11 @@
   min-height: 100svh;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
   overflow: hidden;
 }
 
-.landing__bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  padding: 1rem clamp(1rem, 4vw, 2.5rem);
-}
-
-.landing__badge {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-  margin: 0;
-  font-size: 0.8125rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.landing__badge-mark {
-  padding: 0.25rem 0.75rem;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-}
-
-.landing__copy {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  width: 100%;
-  max-width: 54rem;
-  margin: 0 auto;
-  padding: 1rem 1.25rem 7rem;
-  box-sizing: border-box;
-  text-align: center;
-}
-
-.landing__eyebrow {
-  margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-}
-
-.landing__title {
-  margin: 0;
-  font-family:
-    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
-    serif;
-  font-size: clamp(3.25rem, 10vw, 7.5rem);
-  font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: 0.01em;
-}
-
-.landing__tagline {
-  max-width: 42rem;
-  margin: 0;
-  font-size: clamp(1.125rem, 2.2vw, 1.5rem);
-}
-
-.landing__banish {
-  margin: 0;
-  font-family:
-    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
-    serif;
-  font-size: clamp(1.25rem, 2.6vw, 1.75rem);
-  font-style: italic;
-}
-
-.landing__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.875rem 1rem;
-  margin-top: 0.75rem;
-}
-
-.landing__cta {
-  min-height: 56px;
-  padding: 0.875rem 1.75rem;
-  font: inherit;
-  font-size: 1.125rem;
-  font-weight: 700;
-  cursor: pointer;
-  color: var(--surface-bg);
-  background: var(--surface-text);
-  border: 2px solid var(--surface-text);
-  border-radius: 999px;
-}
-
-.landing__cta--quiet {
-  color: var(--surface-text);
-  background: transparent;
-}
-
-.landing__whisper {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  max-width: 30rem;
-  margin: 0.25rem 0 0;
-  font-size: 0.975rem;
-  text-align: left;
-}
-
-.landing__whisper-ghost {
-  flex: none;
-}
-
-.landing__whisper-eye {
-  fill: var(--surface-bg);
-}
-
-.landing__promises {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem 1.5rem;
-  margin: 0.75rem 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.875rem;
-}
-
-.landing__promises li::before {
-  content: '';
-  display: inline-block;
-  width: 0.375rem;
-  height: 0.375rem;
-  margin-right: 0.5rem;
-  vertical-align: middle;
-  background: currentColor;
-  transform: rotate(45deg);
-}
-
-.lights-on-toggle {
-  min-height: 44px;
-  padding: 0.5rem 1.25rem;
-  font: inherit;
-  cursor: pointer;
-  background: transparent;
-  color: var(--surface-text);
-  border: 2px solid var(--surface-text);
-  border-radius: 999px;
-}
-
-.lights-on-toggle[aria-pressed='true'] {
-  background: var(--surface-text);
-  color: var(--surface-bg);
-}
-
-.lights-on-toggle__state {
-  margin-left: 0.5rem;
-  font-weight: 700;
-}
-
-/* The slim header shown above the graveyard. */
-.landing--compact .landing__copy {
-  align-items: flex-start;
-  gap: 0.25rem;
-  max-width: none;
-  padding: 0 clamp(1rem, 4vw, 2.5rem) 1rem;
-  text-align: left;
-}
-
-.landing--compact .landing__title {
-  font-size: clamp(1.75rem, 4vw, 2.25rem);
-}
-
-.landing--compact .landing__tagline {
-  max-width: none;
-  font-size: 1rem;
-}
-
-/* The page below the hero: the Summon panel in the middle of the page. */
-.landing-summon {
-  box-sizing: border-box;
-  width: min(100% - 2rem, 46rem);
-  margin: 0 auto 3rem;
-  border: 2px solid var(--surface-text);
-  border-radius: 1rem;
-  overflow: hidden;
-  scroll-margin-top: 1.5rem;
-}
-
-@media (max-width: 640px) {
-  .landing__badge-text {
-    display: none;
-  }
-  .landing__copy {
-    padding-bottom: 5rem;
-  }
-}
-
-/* ---------- The moonlit look (every theme except Lights-On) ---------- */
-
-:root:not([data-theme='lights-on']) .landing--hero::before {
+/* The scrim keeps the text readable over the scene. */
+.landing--hero::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -235,35 +32,49 @@
   );
 }
 
-:root:not([data-theme='lights-on']) .landing--hero .landing__copy {
+.landing__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 9rem;
+  box-sizing: border-box;
+  text-align: center;
   text-shadow:
     0 1px 2px var(--ink),
     0 0 18px var(--ink);
 }
 
-:root:not([data-theme='lights-on']) .landing__badge-mark {
-  color: var(--ember);
-  background: color-mix(in srgb, var(--ink) 70%, transparent);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--ember) 35%, transparent);
-}
-
-:root:not([data-theme='lights-on']) .landing__badge-text {
-  text-shadow: 0 1px 2px var(--ink);
-}
-
-:root:not([data-theme='lights-on']) .landing__eyebrow {
+.landing__eyebrow {
+  margin: 0;
   color: var(--ghost);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
 }
 
-:root:not([data-theme='lights-on']) .landing__title {
+.landing__title {
+  margin: 0;
   color: var(--bone);
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  font-size: clamp(3.25rem, 10vw, 7.5rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
   filter: drop-shadow(0 0 22px color-mix(in srgb, var(--ghost) 40%, transparent))
     drop-shadow(0 4px 0 var(--ink));
   animation: landing-title-breathe 8s ease-in-out infinite alternate;
 }
 
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  :root:not([data-theme='lights-on']) .landing--hero .landing__title {
+  .landing--hero .landing__title {
     color: transparent;
     background-image: linear-gradient(
       180deg,
@@ -287,127 +98,129 @@
   }
 }
 
-:root:not([data-theme='lights-on']) .landing__banish {
-  color: var(--ember);
-}
-
-:root:not([data-theme='lights-on']) .landing__cta {
-  color: var(--ink);
-  background: var(--ember);
-  border-color: var(--ember);
-  text-shadow: none;
+/*
+ * The entrance: a crypt-door plaque. A dark stone body, a double ember frame (two box-shadow
+ * rings, so the focus outline stays free), a candle glow that breathes, carved serif capitals and
+ * a bat on each side. On hover and focus the door warms up and the bats spread out.
+ */
+.landing__enter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 64px;
+  margin-top: 1.5rem;
+  padding: 1.1rem 2.25rem;
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  font-size: clamp(1rem, 2.2vw, 1.3rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bone);
+  text-shadow:
+    0 1px 0 var(--ink),
+    0 0 12px color-mix(in srgb, var(--ember) 55%, transparent);
+  cursor: pointer;
+  background:
+    radial-gradient(
+      ellipse 80% 120% at 50% 120%,
+      color-mix(in srgb, var(--ember) 30%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--fog), var(--ink));
+  border: 2px solid var(--ember);
+  border-radius: 999px 999px 1.25rem 1.25rem;
   box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--ember) 22%, transparent),
-    0 0 36px color-mix(in srgb, var(--ember) 50%, transparent);
-  animation: landing-cta-glow 3.5s ease-in-out infinite alternate;
+    0 0 0 5px var(--ink),
+    0 0 0 7px color-mix(in srgb, var(--ember) 55%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--bone) 18%, transparent),
+    inset 0 -6px 18px color-mix(in srgb, var(--ink) 80%, transparent),
+    0 0 40px color-mix(in srgb, var(--ember) 45%, transparent);
+  animation: landing-door-glow 4s ease-in-out infinite alternate;
   transition:
-    transform 150ms ease-out,
-    background-color 150ms ease-out;
+    transform 180ms ease-out,
+    background-color 180ms ease-out;
 }
 
-:root:not([data-theme='lights-on']) .landing__cta:hover {
-  background: color-mix(in srgb, var(--ember) 82%, var(--bone));
-  transform: translateY(-1px);
+.landing__enter:hover,
+.landing__enter:focus-visible {
+  transform: translateY(-2px) scale(1.02);
+  background:
+    radial-gradient(
+      ellipse 90% 140% at 50% 110%,
+      color-mix(in srgb, var(--ember) 55%, transparent),
+      transparent 75%
+    ),
+    linear-gradient(180deg, var(--fog), var(--ink));
 }
 
-:root:not([data-theme='lights-on']) .landing__cta--quiet {
-  color: var(--bone);
-  background: color-mix(in srgb, var(--fog) 75%, transparent);
-  border-color: var(--ghost);
-  box-shadow: 0 0 24px color-mix(in srgb, var(--ghost) 18%, transparent);
-  animation-name: none;
+.landing__enter:active {
+  transform: translateY(1px) scale(0.99);
 }
 
-:root:not([data-theme='lights-on']) .landing__cta--quiet:hover {
-  background: var(--fog);
+.landing__enter-bat {
+  flex: none;
+  fill: var(--ember);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ember) 70%, transparent));
+  transition: transform 180ms ease-out;
 }
 
-@keyframes landing-cta-glow {
+.landing__enter-bat--right {
+  transform: scaleX(-1);
+}
+
+.landing__enter:hover .landing__enter-bat,
+.landing__enter:focus-visible .landing__enter-bat {
+  transform: translateX(-4px) rotate(-8deg);
+}
+
+.landing__enter:hover .landing__enter-bat--right,
+.landing__enter:focus-visible .landing__enter-bat--right {
+  transform: scaleX(-1) translateX(-4px) rotate(-8deg);
+}
+
+@keyframes landing-door-glow {
   from {
     box-shadow:
-      0 0 0 4px color-mix(in srgb, var(--ember) 18%, transparent),
-      0 0 22px color-mix(in srgb, var(--ember) 35%, transparent);
+      0 0 0 5px var(--ink),
+      0 0 0 7px color-mix(in srgb, var(--ember) 40%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--bone) 18%, transparent),
+      inset 0 -6px 18px color-mix(in srgb, var(--ink) 80%, transparent),
+      0 0 24px color-mix(in srgb, var(--ember) 30%, transparent);
   }
   to {
     box-shadow:
-      0 0 0 6px color-mix(in srgb, var(--ember) 26%, transparent),
-      0 0 46px color-mix(in srgb, var(--ember) 60%, transparent);
+      0 0 0 5px var(--ink),
+      0 0 0 7px color-mix(in srgb, var(--ember) 70%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--bone) 18%, transparent),
+      inset 0 -6px 18px color-mix(in srgb, var(--ink) 80%, transparent),
+      0 0 56px color-mix(in srgb, var(--ember) 60%, transparent);
   }
 }
 
-:root:not([data-theme='lights-on']) .landing__whisper {
-  color: var(--ghost);
-}
-
-:root:not([data-theme='lights-on']) .landing__whisper-ghost {
-  color: var(--scene-shroud-top);
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ghost) 60%, transparent));
-  animation: landing-whisper-bob 4s ease-in-out infinite alternate;
-}
-
-:root:not([data-theme='lights-on']) .landing__whisper-eye {
-  fill: var(--ink);
-}
-
-@keyframes landing-whisper-bob {
-  from {
-    transform: translateY(2px);
+@media (max-width: 640px) {
+  .landing__copy {
+    padding-bottom: 6rem;
   }
-  to {
-    transform: translateY(-3px);
+  .landing__enter {
+    gap: 0.5rem;
+    padding: 1rem 1.25rem;
+    letter-spacing: 0.1em;
   }
-}
-
-:root:not([data-theme='lights-on']) .landing__promises li::before {
-  background: var(--ember);
-}
-
-:root:not([data-theme='lights-on']) .lights-on-toggle {
-  color: var(--bone);
-  background: color-mix(in srgb, var(--fog) 70%, transparent);
-  border-color: color-mix(in srgb, var(--bone) 60%, transparent);
-}
-
-:root:not([data-theme='lights-on']) .landing--compact {
-  background: linear-gradient(180deg, var(--fog), var(--ink));
-  border-bottom: 1px solid color-mix(in srgb, var(--ghost) 30%, transparent);
-}
-
-:root:not([data-theme='lights-on']) .landing--compact .landing__title {
-  color: var(--bone);
-  animation-name: none;
-  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--ghost) 30%, transparent));
-}
-
-:root:not([data-theme='lights-on']) .landing-summon {
-  border-color: color-mix(in srgb, var(--ghost) 40%, transparent);
-  box-shadow:
-    0 0 0 6px color-mix(in srgb, var(--fog) 80%, transparent),
-    0 0 60px color-mix(in srgb, var(--ghost) 16%, transparent);
-}
-
-/* Req 14.28: the graveyard fades in once when the Stage leaves summon. */
-:root:not([data-theme='lights-on']) .stage-enter {
-  animation: stage-enter 0.6s ease-out;
-}
-
-@keyframes stage-enter {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
+  .landing__enter-bat {
+    width: 28px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-theme='lights-on']) .stage-enter,
-  :root:not([data-theme='lights-on']) .landing__title,
-  :root:not([data-theme='lights-on']) .landing__cta,
-  :root:not([data-theme='lights-on']) .landing__whisper-ghost {
+  .landing__title,
+  .landing__enter {
     animation: none;
   }
-  :root:not([data-theme='lights-on']) .landing__cta {
+  .landing__enter,
+  .landing__enter-bat {
     transition: none;
   }
 }

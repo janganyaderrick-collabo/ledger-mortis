@@ -27,7 +27,6 @@ import { BanishButton } from './BanishButton';
 import { BudgetInput } from './BudgetInput';
 import { DissolveCopy, useGhostTransitions } from './DissolveCopy';
 import { GroundFog } from './GroundFog';
-import { LightsOnTable } from './LightsOnTable';
 import { Mist } from './Mist';
 import { mistTable } from './mist-table';
 import { RoamingGhost } from './RoamingGhost';
@@ -199,8 +198,6 @@ export function GraveyardView({ state, dispatch }: GraveyardViewProps): ReactEle
   const base = `gy${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const view = state.views.find((candidate) => candidate.currency === state.selectedCurrency);
   if (view === undefined) return null;
-  // Req 13.2: Lights-On mode shows the table instead of the SVG.
-  if (state.lightsOn) return <LightsOnTable state={state} dispatch={dispatch} />;
   return (
     <GraveyardScene
       state={state}
@@ -220,8 +217,8 @@ interface GraveyardSceneProps {
   readonly ghostIdSet: GhostIds;
 }
 
-// The Scene and the panel for one currency. It mounts only while Lights-On is off, so its
-// banish and bring-back effects start fresh each time the dark Scene appears.
+// The Scene and the panel for one currency. Its banish and bring-back effects start fresh each
+// time it mounts.
 function GraveyardScene({
   state,
   dispatch,
@@ -379,7 +376,7 @@ function GraveyardScene({
             <li>{`Fog ${String(fog)}% of budget`}</li>
             <li>{`Soul Score ${String(score)}`}</li>
           </ul>
-          {omitted > 0 ? <p>{`and ${String(omitted)} more tombstones in Lights-On mode`}</p> : null}
+          {omitted > 0 ? <p>{`and ${String(omitted)} smaller tombstones not drawn`}</p> : null}
           <p className="graveyard__live" aria-live="polite">
             {`Saved per year: ${moneyText(saved, currency)}`}
           </p>

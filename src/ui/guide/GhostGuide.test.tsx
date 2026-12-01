@@ -48,14 +48,6 @@ describe('GhostGuide', () => {
     expect(screen.getByRole('status').querySelector('svg')).toBeNull();
   });
 
-  it('Req 15.8: Lights-On mode uses only the two surface tokens', () => {
-    const { container } = render(<GhostGuide guideState="summon" ghostCount={0} lightsOn />);
-    const html = container.innerHTML;
-    expect(html).toContain('var(--surface-bg)');
-    expect(html).toContain('var(--surface-text)');
-    expect(html).not.toMatch(/--(ink|fog|bone|ember|ghost|blood)/u);
-  });
-
   it('Req 15.10: dark mode uses token variables only, no hard-coded colour', () => {
     const { container } = render(<GhostGuide guideState="summon" ghostCount={0} />);
     expect(container.innerHTML).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/iu);

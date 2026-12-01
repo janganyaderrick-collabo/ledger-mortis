@@ -1,113 +1,48 @@
-import { useState, useEffect } from 'react';
 import type { ReactElement } from 'react';
-import { nextTheme, isLightsOn } from './theme';
-import type { Theme } from './theme';
 import { LandingBackdrop } from './landing/LandingBackdrop';
+import { useLandingLaugh } from './audio/use-landing-laugh';
+import type { AudioContextFactory } from './audio/use-landing-laugh';
 import './LandingScreen.css';
 
 export interface LandingScreenProps {
-  // True once the graveyard is showing: the hero shrinks to a slim header with the same toggle.
-  readonly compact?: boolean;
-  // The hero buttons appear only when the page passes these in.
-  readonly onTrySample?: () => void;
-  readonly onPasteOwn?: () => void;
+  // Opens the realm page. The entrance button appears only when the page passes this in.
+  readonly onEnter?: () => void;
+  // Tests replace the browser AudioContext; the app uses the default.
+  readonly createAudio?: AudioContextFactory;
 }
 
-// A small friendly ghost next to the whisper line. Decoration: the text carries the meaning.
-function WhisperGhost(): ReactElement {
+// A bat for each side of the entrance button. Decoration: the button text carries the meaning.
+function BatOrnament({ flip }: { readonly flip: boolean }): ReactElement {
   return (
     <svg
-      className="landing__whisper-ghost"
+      className={flip ? 'landing__enter-bat landing__enter-bat--right' : 'landing__enter-bat'}
       aria-hidden="true"
       focusable="false"
-      width="28"
-      height="28"
-      viewBox="0 0 32 32"
+      viewBox="-32 -12 64 24"
+      width="40"
+      height="15"
     >
-      <path
-        d="M6 28V14a10 10 0 0 1 20 0v14l-3.4-3-3.3 3-3.3-3-3.3 3-3.3-3z"
-        fill="currentColor"
-        stroke="currentColor"
-        strokeLinejoin="round"
-      />
-      <circle className="landing__whisper-eye" cx="12" cy="14" r="2" />
-      <circle className="landing__whisper-eye" cx="20" cy="14" r="2" />
+      <path d="M0 0C-4-6-10-8-14-6C-18-10-24-10-30-4C-26-4-24 0-24 2C-20-1-16 0-14 3C-10 0-5 1 0 6C5 1 10 0 14 3C16 0 20-1 24 2C24 0 26-4 30-4C24-10 18-10 14-6C10-8 4-6 0 0Z" />
     </svg>
   );
 }
 
-export function LandingScreen({
-  compact = false,
-  onTrySample,
-  onPasteOwn,
-}: LandingScreenProps = {}): ReactElement {
-  const [theme, setTheme] = useState<Theme>('dark');
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
-  const lightsOn = isLightsOn(theme);
-  const hero = !compact;
+// The gate of the app: the haunted scene, the name and one way in.
+export function LandingScreen({ onEnter, createAudio }: LandingScreenProps = {}): ReactElement {
+  useLandingLaugh(createAudio);
   return (
-    <main className={hero ? 'landing landing--hero' : 'landing landing--compact'}>
-      {hero && !lightsOn ? <LandingBackdrop /> : null}
-      <header className="landing__bar">
-        <p className="landing__badge">
-          <span className="landing__badge-mark">Open after dark</span>
-          <span className="landing__badge-text">Where your spending comes back to haunt you</span>
-        </p>
-        <button
-          type="button"
-          className="lights-on-toggle"
-          aria-pressed={lightsOn}
-          onClick={() => setTheme((t) => nextTheme(t))}
-        >
-          Lights-On mode
-          <span className="lights-on-toggle__state" aria-hidden="true">
-            {lightsOn ? 'On' : 'Off'}
-          </span>
-        </button>
-      </header>
+    <main className="landing landing--hero">
+      <LandingBackdrop />
       <div className="landing__copy">
-        {hero ? <p className="landing__eyebrow">Your bank statement, haunted</p> : null}
+        <p className="landing__eyebrow">Your bank statement, haunted</p>
         <h1 className="landing__title">Ledger Mortis</h1>
-        <p className="landing__tagline">
-          Paste your transactions. Summon the ghosts of your money.
-        </p>
-        {hero ? (
-          <>
-            <p className="landing__banish">Banish the ones haunting you.</p>
-            {onTrySample === undefined ? null : (
-              <div className="landing__actions">
-                <button type="button" className="landing__cta" onClick={onTrySample}>
-                  Try with haunted sample data
-                </button>
-                {onPasteOwn === undefined ? null : (
-                  <button
-                    type="button"
-                    className="landing__cta landing__cta--quiet"
-                    onClick={onPasteOwn}
-                  >
-                    Paste my own transactions
-                  </button>
-                )}
-              </div>
-            )}
-            {onTrySample === undefined ? null : (
-              <p className="landing__whisper">
-                <WhisperGhost />
-                <span>
-                  Psst. Tap Try with haunted sample data and I will raise a graveyard of made-up
-                  money.
-                </span>
-              </p>
-            )}
-            <ul className="landing__promises">
-              <li>No login, no setup</li>
-              <li>Nothing leaves your browser</li>
-              <li>Same data, plain, in Lights-On mode</li>
-            </ul>
-          </>
-        ) : null}
+        {onEnter === undefined ? null : (
+          <button type="button" className="landing__enter" onClick={onEnter}>
+            <BatOrnament flip={false} />
+            <span className="landing__enter-text">Enter the realm of expenditure</span>
+            <BatOrnament flip />
+          </button>
+        )}
       </div>
     </main>
   );

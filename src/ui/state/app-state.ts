@@ -30,7 +30,6 @@ export interface AppState {
   readonly budgetMinor: number;
   readonly budgetError: boolean;
   readonly banishedSet: ReadonlySet<string>;
-  readonly lightsOn: boolean;
 }
 
 export type Action =
@@ -41,12 +40,11 @@ export type Action =
   | { readonly type: 'set-budget'; readonly text: string }
   | { readonly type: 'banish'; readonly ghostId: string }
   | { readonly type: 'bring-back'; readonly ghostId: string }
-  | { readonly type: 'toggle-lights-on' }
   | { readonly type: 'start-over' };
 
 const NO_BANISHED: ReadonlySet<string> = new Set<string>();
 
-export function initialState(lightsOn: boolean = false): AppState {
+export function initialState(): AppState {
   return {
     stage: 'summon',
     pastedText: '',
@@ -57,7 +55,6 @@ export function initialState(lightsOn: boolean = false): AppState {
     budgetMinor: 0,
     budgetError: false,
     banishedSet: NO_BANISHED,
-    lightsOn,
   };
 }
 
@@ -184,10 +181,8 @@ export function appStateReducer(state: AppState, action: Action): AppState {
       return banish(state, action.ghostId);
     case 'bring-back':
       return bringBack(state, action.ghostId);
-    case 'toggle-lights-on':
-      return { ...state, lightsOn: !state.lightsOn };
     case 'start-over':
-      return initialState(state.lightsOn);
+      return initialState();
   }
 }
 

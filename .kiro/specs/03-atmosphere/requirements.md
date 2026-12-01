@@ -81,7 +81,9 @@ The design phase divides the work into 8 coarse tasks: (1) scene backdrop and to
 - **Bank_Crypt**: The ruined classical bank with lit columns on the hill of the Landing_Backdrop.
 - **Landing_Details**: The section after the Import_Screen while the Stage is "summon": the steps, the legend and the Privacy_Pledge.
 - **Privacy_Pledge**: The block "Your secrets stay buried" of the Landing_Details.
-- **Summon_Panel**: The bordered column around the Import_Screen while the Stage is "summon" (Requirement 16.2).
+- **Gate**: The landing page: the Landing_Hero and the Landing_Details. **Realm page**: The page at "#/realm" that holds the workflow.
+- **Entrance_Button**: The only control of the Gate, "Enter the realm of expenditure".
+- **Landing_Laugh**: The synthesised ghost laugh that the Gate plays once per visit (Requirement 17).- **Summon_Panel**: The bordered column around the Import_Screen while the Stage is "summon" (Requirement 16.2).
 - **Linter**: ESLint as configured in `eslint.config.js`.
 - **Test_Suite**: The Vitest tests of Module_3, including fast-check property tests and React Testing Library example tests.
 - **Req_Tag**: A text of the form "Req N.M" in a test title, where N.M is the number of an acceptance criterion of this document.
@@ -121,14 +123,14 @@ The design phase divides the work into 8 coarse tasks: (1) scene backdrop and to
 
 #### Acceptance Criteria
 
-1. WHEN the page loads fresh, THE App_State SHALL start with the Lights-On flag off and the Stage "summon".
-2. WHEN the app mounts, THE App SHALL set the attribute `data-theme` of the document element to "dark" and THE Lights-On toggle SHALL show `aria-pressed="false"` and the state text "Off".
-3. IF the document element carries `data-theme="lights-on"` before the app mounts, THEN THE App SHALL replace that value with "dark" during the first mount.
-4. THE file `index.html` SHALL contain no `data-theme` attribute.
-5. THE App SHALL choose the initial theme without reading `prefers-color-scheme`, the URL, `localStorage`, `sessionStorage` or a cookie.
-6. WHEN the user turns Lights-On on and then off again, THE document element SHALL carry `data-theme="dark"`, the Lights-On flag SHALL be off and the `aria-pressed` value of the toggle SHALL be "false".
-7. WHEN a graveyard appears after a fresh load, THE Graveyard_View SHALL draw the Scene and SHALL NOT draw the Lights_On_Table.
-8. THE design document SHALL record the result of an audit of every place that sets a theme: `src/ui/theme.ts`, `src/ui/LandingScreen.tsx`, `src/ui/state/AppStateProvider.tsx`, `src/ui/state/app-state.ts` and `index.html`.
+1. THE app SHALL have one theme, the dark one, and SHALL set no `data-theme` attribute, so that every load starts in the dark scene. (Owner revision 2: Lights-On mode is removed, so Criteria 2 to 8 of this requirement no longer apply; see Requirement 18.)
+2. (Superseded by Requirement 18: Lights-On mode is removed.)
+3. (Superseded by Requirement 18: Lights-On mode is removed.)
+4. (Superseded by Requirement 18: Lights-On mode is removed.)
+5. (Superseded by Requirement 18: Lights-On mode is removed.)
+6. (Superseded by Requirement 18: Lights-On mode is removed.)
+7. (Superseded by Requirement 18: Lights-On mode is removed.)
+8. (Superseded by Requirement 18: Lights-On mode is removed.)
 
 ### Requirement 2: Moonlit Scene Backdrop
 
@@ -309,9 +311,9 @@ The design phase divides the work into 8 coarse tasks: (1) scene backdrop and to
 
 #### Acceptance Criteria
 
-1. WHILE the Stage is "summon", THE Landing_Hero SHALL fill the viewport as Requirement 14.1 says, with the hero content centred in one column of at most 54rem and the h1 at most 7.5rem; WHILE the Stage is "seance" or "exorcism", THE Landing_Hero SHALL be the Compact_Header of Requirement 14.8 with no `min-height` and the h1 at most 2.25rem. (Amended by the landing redesign: the hero was compact before.)
-2. THE Landing_Hero SHALL keep the h1 "Ledger Mortis", the tagline and the Lights-On toggle with their Module 0 texts, roles and states.
-3. WHILE the Stage is "summon", THE first viewport SHALL show the h1, the tagline, the Hero_Sample_Button and the Paste_Button at the viewport sizes 1366 by 768, 1440 by 900 and 390 by 844 CSS pixels, and THE Import_Screen with the Sample_Button and the button "Summon" SHALL follow directly below the Landing_Hero. (Amended by the landing redesign: the Hero_Sample_Button reaches the graveyard in one click, so the Import_Screen may sit below the first viewport.)
+1. THE Gate SHALL fill the viewport as Requirement 14.1 says, with its content centred in one column of at most 54rem and the h1 at most 7.5rem; THE Realm page SHALL start with its header and an h1 of at most 3.25rem. (Owner revision 2.)
+2. THE Gate SHALL keep the h1 "Ledger Mortis" of Module 0. (Owner revision 2: the tagline and the Lights-On toggle are removed.)
+3. THE first viewport of the Gate SHALL show the h1 and the Entrance_Button at the viewport sizes 1366 by 768, 1440 by 900 and 390 by 844 CSS pixels, and THE first viewport of the Realm page SHALL show its h1, the Ghost_Guide and the Sample_Button, so that a stranger reaches the graveyard in two clicks. (Owner revision 2.)
 4. THE Graveyard_View SHALL use the full width of the page for the Scene, and the Scene `svg` SHALL have the CSS `width: 100%`, the CSS `height: 60vh`, a `min-height` of 20rem and the attribute `preserveAspectRatio="xMidYMax meet"`.
 5. THE Backdrop sky and ground SHALL fill the area of the Scene element outside the view box, so that the Scene shows no empty bands at the sides or the top at any viewport width.
 6. THE Graveyard_View SHALL place the panel with the currency select, the Budget_Input, the summary, the live texts and the ghost list below the Scene in one grid with `repeat(auto-fit, minmax(16rem, 1fr))` columns and a gap of at most 1.5rem.
@@ -392,14 +394,14 @@ Rewritten by the landing redesign amendment. The owner prototyped the landing pa
 
 #### Acceptance Criteria
 
-1. WHILE the Stage is "summon", THE Landing_Hero SHALL be at least as tall as the viewport (`min-height: 100vh`, then `min-height: 100svh` for browsers that support it) and SHALL contain, in DOM order: the Top_Bar (the Welcome_Badge, then the Lights-On toggle), the eyebrow "Your bank statement, haunted", the h1 "Ledger Mortis", the Module 0 tagline "Paste your transactions. Summon the ghosts of your money.", the line "Banish the ones haunting you.", the Hero_Sample_Button, the Paste_Button, the Whisper_Line and the Promise_List.
-2. THE Welcome_Badge SHALL be a `p` element with the text "Open after dark" in a pill, followed by the text "Where your spending comes back to haunt you", SHALL hide the second text below 640 CSS pixels, and SHALL contain no link and no control, so that the Lights-On toggle stays the first control in the Tab order.
-3. THE Hero_Sample_Button SHALL be a `button` with the text "Try with haunted sample data", and WHEN the user activates it, THE page SHALL dispatch the Module 2 action that loads the CSV sample, so that the graveyard of the CSV sample appears after one click, and SHALL scroll the page to the top.
-4. THE Paste_Button SHALL be a `button` with the text "Paste my own transactions", and WHEN the user activates it, THE page SHALL move the focus to the textarea of the Import_Screen, which the browser scrolls into view.
-5. THE Whisper_Line SHALL show the text "Psst. Tap Try with haunted sample data and I will raise a graveyard of made-up money." next to a small `aria-hidden` ghost icon, SHALL NOT be a live region, and THE page SHALL keep exactly one element with `role="status"` (the Ghost_Guide).
-6. THE Promise_List SHALL be a `ul` with the three items "No login, no setup", "Nothing leaves your browser" and "Same data, plain, in Lights-On mode".
+1. THE landing page (the Gate) SHALL fill the viewport (`min-height: 100vh`, then `min-height: 100svh` for browsers that support it) and SHALL contain only the Landing_Backdrop, the eyebrow "Your bank statement, haunted", the h1 "Ledger Mortis" and the Entrance_Button, followed below the first viewport by the Landing_Details; it SHALL contain no other control and none of the workflow (no Import_Screen, no Ghost_Guide, no sample buttons). (Owner revision 2: the badge, the Lights-On toggle, the tagline, the line "Banish the ones haunting you.", the Paste_Button, the Whisper_Line and the Promise_List are removed.)
+2. THE Gate SHALL show no Top_Bar, no Welcome_Badge and no theme control, so that the Entrance_Button is the first and only stop of the Tab key.
+3. THE Entrance_Button SHALL be a `button` with the text "Enter the realm of expenditure", drawn as a crypt-door plaque: a dark stone gradient from `--fog` to `--ink` with a warm `--ember` glow at the bottom, a 2-pixel `--ember` border and a second ring made by `box-shadow` (so the focus outline stays free), carved serif capitals of `--bone` with letter spacing, a minimum height of 64 pixels, an `aria-hidden` bat of `--ember` on each side, a glow that breathes over 4 seconds, and a warmer door with spreading bats on hover and focus; WHEN the user activates it, THE app SHALL open the Realm page (Requirement 17).
+4. THE text of the Entrance_Button SHALL reach a contrast ratio of at least 4.5:1 on its warmest stone colour (`--ember` at 30 percent over `--fog`), and every text of the Gate SHALL keep the scrim rule of Criterion 19.
+5. THE Gate SHALL contain no element with `role="status"`; the Ghost_Guide lives on the Realm page.
+6. THE Gate SHALL play the Landing_Laugh of Requirement 17 and SHALL show no sound control.
 7. THE h1 of the Landing_Hero SHALL use a serif stack of locally installed fonts only (no font file), with the size `clamp(3.25rem, 10vw, 7.5rem)`, and in the dark theme a vertical gradient from `--bone` to a mix of `--bone` and `--ghost` with a `--ghost` glow that breathes over 8 seconds; THE tagline SHALL have a `max-width` of 42rem.
-8. WHILE the Stage is "seance" or "exorcism", THE Landing_Hero SHALL be the Compact_Header: the same Top_Bar, the h1 at a size of at most 2.25rem and the tagline, with no eyebrow, no Hero_Sample_Button, no Paste_Button, no Whisper_Line, no Promise_List and no Landing_Backdrop; WHEN the user activates "Start over", THE full Landing_Hero SHALL return.
+8. THE Realm page SHALL show its own header (Requirement 17.9) instead of a compact form of the Landing_Hero; the Gate always shows the full Landing_Hero. (Owner revision 2: the Compact_Header is removed.)
 9. WHILE the Stage is "summon" and the Lights-On flag is off, THE Landing_Backdrop SHALL be drawn as exactly one `svg` element with the class `landing__backdrop`, `aria-hidden="true"` and `focusable="false"`, placed inside the Landing_Hero with `position: absolute`, all four insets 0 and a `z-index` below the hero content, with the view box 1600 by 900 user units and `preserveAspectRatio="xMidYMax slice"` (anchored at the bottom, so that the ground, the stones and the mist show on every screen shape), and with no `text`, `title` or `desc` element.
 10. THE Landing_Backdrop SHALL draw these layers from back to front: the sky (a vertical gradient from `--ink` through `--scene-sky-top` to `--scene-sky-bottom`), the 40 stars of `starField(1600, 560)` of which 12 twinkle with their 4 to 9 second periods, 2 moon halo circles (radii 330 and 190, the outer one breathing between opacity 0.65 and 1 over 11 seconds), the moon, 2 cloud bands, 3 bats, the hills, the Bank_Crypt, the far Landing_Ghost, a small dead tree, the iron fence with 2 rails, the mid Landing_Ghost, the ground, the back ground mist, the near Landing_Ghost, the Tombstones, 2 jack-o'-lanterns, the big dead tree with its glowing eyes, the foreground, the 2 front ground mist sheets, the Embers, a vignette and a bottom fade to `--ink`.
 11. THE moon SHALL be one disc of radius 105 user units centred at (1300, 190) filled with `--scene-moon`, with a static `feTurbulence` crater texture in `--scene-silhouette` at opacity 0.22 and a shadow circle clipped to the disc by a `clipPath`; THE 2 cloud bands SHALL be turbulence rectangles of `--scene-cloud` that pass the moon with the periods 90 and 70 seconds.
@@ -411,15 +413,15 @@ Rewritten by the landing redesign amendment. The owner prototyped the landing pa
 17. THE iron fence SHALL be built by the pure function `ironFencePath(x0, x1, topY, bottomY)` in `src/ui/landing/fence.ts`: one closed bar with a spearhead per 22 user units, a lean from `barLean(index)` that is an integer from −3 to 3, and every third bar 10 units shorter; the same input SHALL always give the same path, and an empty or reversed span SHALL give an empty path.
 18. THE Landing_Backdrop SHALL draw 3 ground mist sheets through `FogSheet` (the recipes of layer 1, layer 3 and the Ground_Fog) with the fill opacities 0.36, 0.30 and 0.24, drifting with the existing `fog-sheet--layer-*` classes and faded at the top by a mask; exactly 10 Embers of `--ember` (radius 1.2 to 2.5) that rise and fade in 9 to 16 seconds, half of them drifting left and half right; and 2 jack-o'-lanterns whose carved faces of `--scene-window` flicker over 5 seconds.
 19. THE Landing_Scrim SHALL be the `::before` pseudo-element of the Landing_Hero (not a DOM element) with a radial gradient of `--ink` at 86 percent opacity at the centre, 72 percent at 55 percent of the radius and transparent at the edge, so that `--bone`, `--ember` and `--ghost` text over the scrim on every scene colour behind the text, and `--bone` text over the scrim on the moon, reach a contrast ratio of at least 4.5:1; THE hero text SHALL also carry a dark `text-shadow` in the dark theme.
-20. WHILE the Lights-On flag is off, THE Hero_Sample_Button SHALL be the most visible control of the hero: `--ink` text on `--ember` with an `--ember` glow that breathes over 3.5 seconds (static under Reduced_Motion), and THE Paste_Button SHALL show `--bone` text on `--fog` at 75 percent with a `--ghost` border.
+20. THE Entrance_Button SHALL be the most visible control of the Gate, with the glow of Criterion 3 static under Reduced_Motion.
 21. WHILE Reduced_Motion is set, THE landing style sheets SHALL set `animation: none` for every animated selector, THE Landing_Backdrop SHALL draw no bat and no Ember, and every other element SHALL stand still at its start position; THE Landing_Backdrop SHALL contain no SMIL `animate`, `animateTransform` or `animateMotion` element at any time.
-22. WHILE the Lights-On flag is on, THE page SHALL draw no Landing_Backdrop, no Landing_Scrim, no glow and no animation in the Landing_Hero, all hero text and buttons SHALL use only `--surface-bg` and `--surface-text`, and WHEN the Lights-On flag turns on while the Landing_Backdrop is drawn, THE page SHALL remove it at once.
+22. THE Gate SHALL always draw the Landing_Backdrop and the Landing_Scrim; no theme removes them (Requirement 18).
 23. THE landing animations SHALL loop with periods of 3 seconds or more and SHALL change no opacity or brightness more than 3 times per second; every element that animates when motion is allowed SHALL carry the attribute `data-motion`; and THE page SHALL contain at most 72 elements with `data-motion` while the Stage is "summon".
 24. WHERE the viewport is narrower than 640 CSS pixels, THE Landing_Backdrop SHALL hide, with a CSS media query, every element with the class `landing__extra`: 1 bat, 2 Tombstones, 1 jack-o'-lantern and 5 Embers.
 25. THE landing style sheets and components SHALL take every colour from Base_Tokens, Scene_Tokens and the two surface tokens through classes or `color-mix` of those tokens, SHALL contain no hard-coded colour and no `url(` other than `url(#id)`, and SHALL build every SVG id from `useId`.
-26. WHILE the Stage is "summon", THE page SHALL show the Landing_Details after the Import_Screen: an h2 "How the séance works" with 3 steps (the numerals I, II and III, the h3 names "Summon", "Séance" and "Exorcism" and one sentence each), an h2 "How to read the graveyard" with 4 items ("Tombstone size", "Ghost", "Fog" and "Lights-On mode", each with an `aria-hidden` icon and a sentence that states its meaning), and the Privacy_Pledge (an h2 "Your secrets stay buried" and one paragraph); THE Landing_Details SHALL contain no h1, no live region and no control, and SHALL NOT show while the Stage is "seance" or "exorcism".
+26. THE Gate SHALL show the Landing_Details after the Landing_Hero: an h2 "How the séance works" with 3 steps (the numerals I, II and III, the h3 names "Summon", "Séance" and "Exorcism" and one sentence each), an h2 "How to read the graveyard" with 4 items ("Tombstone size", "Ghost", "Fog" and "Soul Score", each with an `aria-hidden` icon and a sentence that states its meaning), and the Privacy_Pledge (an h2 "Your secrets stay buried" and one paragraph); THE Landing_Details SHALL contain no h1, no live region and no control.
 27. THE UI and sample sources SHALL name no brand: no hackathon, tool or payment brand appears in any visible text, and a test under `tests/` SHALL fail when a non-test file under `src/ui` or `src/samples` contains one of the brand names it lists.
-28. WHEN the Stage changes from "summon" to "seance" or "exorcism" and the Lights-On flag is off and Reduced_Motion is not set, THE Graveyard_View SHALL fade in from opacity 0 to 1 in 0.6 seconds with CSS and no timer, through a wrapper `div.stage-enter` that mounts with the Graveyard_View (the Stage_Transition; it may play again when the Lights-On flag turns off); WHILE Reduced_Motion is set or the Lights-On flag is on, THE Graveyard_View SHALL appear at once.
+28. WHEN the Stage changes from "summon" to "seance" or "exorcism" and Reduced_Motion is not set, THE Graveyard_View SHALL fade in from opacity 0 to 1 in 0.6 seconds with CSS and no timer, through a wrapper `div.stage-enter` that mounts with the Graveyard_View (the Stage_Transition); WHILE Reduced_Motion is set, THE Graveyard_View SHALL appear at once.
 
 ### Requirement 15: Calm Ending
 
@@ -461,6 +463,34 @@ Rewritten by the landing redesign amendment. The owner prototyped the landing pa
 11. WHILE Reduced_Motion is set, THE Sample_Button glow SHALL be static and no Import_Screen button SHALL run a transition. (Amended by the landing redesign: the Stone_Panel candle is gone.)
 12. THE Module_3 edits of `GraveyardView.tsx`, `DeathCertificate.tsx` and `GhostGuide.tsx` SHALL be additive (class names, wrapper elements and one CSS variable with a default value); `ImportScreen.tsx` SHALL move its colours and layout into `ImportScreen.css` (class names on every element, base rules in the surface pair) and SHALL keep every Module 2 text, role, label, the inline `minHeight` of its buttons (64 pixels for the Sample_Button, 44 for the others) and every existing test unchanged.
 
+### Requirement 17: Two Pages and the Landing Laugh
+
+Added by owner revision 2 of the landing redesign. The owner wants the landing page to be only a glimpse, with the workflow on a second page, and a ghost laugh as soon as the landing page opens.
+
+**User Story:** As a first-time visitor and judge, I want a landing page that scares me with a laugh and offers one way in, and a separate realm where the work happens, so that the first impression is pure atmosphere and the next step is obvious.
+
+#### Acceptance Criteria
+
+1. WHEN the Gate mounts and the browser lets sound start without a gesture, THE Gate SHALL play the Landing_Laugh at once.
+2. WHEN the Gate mounts and the browser keeps the audio context suspended (the autoplay policy), THE Gate SHALL call `resume()` once at mount and SHALL play the Landing_Laugh at the first `pointerdown`, `keydown`, `touchend` or `click` on the window, once per visit to the Gate, and SHALL remove those listeners after the laugh starts or when the Gate unmounts.
+3. WHEN the Landing_Laugh ends, THE app SHALL close its audio context (also when the Realm page has opened in the meantime), and WHEN the Gate unmounts before the laugh played, THE app SHALL close the context at once.
+4. WHERE the browser has no Web Audio API, THE Gate SHALL show the page in silence with no error.
+5. THE Landing_Laugh SHALL be the only sound that plays without the user turning sound on; every other sound of Module 3 stays opt-in (Requirement 9).
+6. THE Landing_Laugh SHALL be 6 short "ha" syllables whose pitch falls from one to the next (and within each syllable), followed by one long trailing syllable, and SHALL end, with its echo and reverb tail, within 2.8 seconds (under the 3 seconds after which WCAG 1.4.2 asks for a stop control).
+7. THE Landing_Laugh SHALL be synthesised in the browser in `src/ui/audio/ghost-laugh.ts`: per syllable a sawtooth voice and a faint voice an octave higher through 3 formant band-pass filters of an open "a" (750, 1150 and 2500 Hz), a breathy noise burst, a 5.5 Hz pitch wobble, an echo of 0.23 seconds and a generated reverb of 1.2 seconds from seeded noise, a master gain of at most 0.25 and a limiter; with no audio file, no network and no storage.
+8. THE app SHALL have two pages chosen by the location hash: the Gate for every hash other than "#/realm", and the Realm page for "#/realm"; THE Entrance_Button SHALL set the hash to "#/realm", so that the Back button returns to the Gate and a shared "#/realm" link opens the Realm page; WHEN the Realm page opens, THE app SHALL scroll to the top and move the focus to its h1 "The Realm of Expenditure".
+9. THE Realm page SHALL show a header with the button "Return to the gate" and the name "Ledger Mortis", then the h1, the Import_Screen in the Summon_Panel while the Stage is "summon", and the Graveyard_View and the Death_Certificate as in Module 2; WHEN the user activates "Return to the gate", THE app SHALL show the Gate, and THE App_State SHALL survive the trip, so that entering again shows the same graveyard.
+
+### Requirement 18: One Dark Theme (Lights-On Mode Removed)
+
+Added by owner revision 2. The owner removed Lights-On mode because it hid the designed scene.
+
+#### Acceptance Criteria
+
+1. THE app SHALL have no Lights-On toggle, no Lights-On flag in the App_State, no `toggle-lights-on` action, no `data-theme` attribute, no Lights_On_Table, no `theme.ts` and no Lights-On block in `tokens.css`, and THE style sheets SHALL contain no rule that depends on a theme.
+2. THE Graveyard_View SHALL keep its text equivalents for assistive technology: the Scene `role="img"` with its label, title and description, the text summary, the live texts and the ghost list with the Banish and Bring back buttons.
+3. WHEN more than 12 Tombstones exist, THE Graveyard_View SHALL say "and N smaller tombstones not drawn".
+4. THE following criteria no longer apply because they describe Lights-On mode: in this document 1.2 to 1.8, 11.9, 13.11, 15.12 and 16.10, and the Lights-On parts of 2.1, 7.1, 7.6, 7.8, 8.5, 9.1, 9.13, 9.26, 11.8, 13.5, 13.14, 13.19, 15.1, 15.7, 16.1 to 16.6 and 16.8; in Module 2, Requirement 13 and the Lights-On parts of 8.2, 8.15, 8.16, 10.1, 10.2, 15.3, 15.6, 15.8, 18.6 and 19.8; in Module 0, 9.4, 9.5, 9.8 and 10.3. Those documents carry a matching amendment note.
 ## Open issues
 
 The items below are conflicts between this brief and an existing requirement, test or steering rule. Each one has a proposed resolution that this document already follows, and the owner confirms or changes it.
@@ -499,3 +529,5 @@ Criteria edited in place by the atmosphere amendment (all other criteria of Requ
 New criteria: 4.13 to 4.20, 5.13 to 5.21, 7.8, 9.19 to 9.27, 12.11 and 12.12, 13.17 to 13.22. New requirements: 14 (Landing atmosphere), 15 (Calm ending) and 16 (Halloween follow-up states).
 
 Landing redesign amendment (prototype, then spec): Requirement 14 is rewritten (Landing page, 28 criteria, replacing the planned chapel, 5 ghosts, 4 flapping bats, dust motes, film grain and fixed backdrop); 10.1 and 10.3 (full-screen hero, Compact_Header, one-click path); 8.3 and 11.6 (no wing flap, no loop below 3 seconds); 12.2 (summon cap now in 14.23); 13.8, 13.17, 13.19 and 13.21 (tests for the new landing, the fence path and the Summon_Panel pairs); 16.2, 16.3, 16.4, 16.9 and 16.12 (the Summon_Panel replaces the Stone_Panel for the Import_Screen, and the Import_Screen styling moves into a style sheet). Glossary entries added: Top_Bar, Welcome_Badge, Hero_Sample_Button, Paste_Button, Whisper_Line, Promise_List, Compact_Header, Bank_Crypt, Landing_Details, Privacy_Pledge, Summon_Panel; entries edited: Landing_Hero, Landing_Backdrop, Landing_Scrim, Ember, Sample_Button, Stage_Transition. Open issues 12 and 20 are updated and 23 to 26 are new. Property 18 of the design now covers the fence path.
+
+Owner revision 2 of the landing redesign: the Gate keeps only the scene, the eyebrow, the h1 and the Entrance_Button (Requirement 14.1 to 14.6, 14.8, 14.20, 14.22, 14.26 and 14.28 rewritten; 10.1 to 10.3 rewritten); the workflow moves to the Realm page and the Gate plays the Landing_Laugh (new Requirement 17); Lights-On mode is removed everywhere (new Requirement 18, Requirement 1 superseded). The Top_Bar, Welcome_Badge, Hero_Sample_Button, Paste_Button, Whisper_Line, Promise_List and Compact_Header of the first revision no longer exist. Steering: `graveyard.md` and `design-language.md` now describe two pages, one dark theme and the landing laugh as the only default sound.

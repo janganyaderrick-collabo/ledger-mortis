@@ -9,7 +9,7 @@ import { App } from '../../App';
 
 afterEach(() => {
   cleanup();
-  document.documentElement.removeAttribute('data-theme');
+  window.location.hash = '';
 });
 
 function Harness(): ReactElement {
@@ -70,12 +70,13 @@ describe('03-atmosphere Summon_Panel', () => {
     expect(notes[0]?.querySelector('code')).not.toBeNull();
   });
 
-  it('Req 16.2: the page wraps the Import_Screen in the Summon_Panel only while summoning', async () => {
+  it('Req 16.2: the realm page wraps the Import_Screen in the Summon_Panel only while summoning', async () => {
     const user = userEvent.setup();
     const { container } = render(<App />);
-    expect(container.querySelector('.landing-summon section.import')).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Enter the realm of expenditure' }));
+    expect(container.querySelector('.realm__summon section.import')).not.toBeNull();
     await user.click(screen.getByRole('button', { name: CSV }));
-    expect(container.querySelector('.landing-summon')).toBeNull();
+    expect(container.querySelector('.realm__summon')).toBeNull();
     expect(screen.getByRole('button', { name: 'Start over' })).toHaveClass(
       'import__btn--start-over',
     );

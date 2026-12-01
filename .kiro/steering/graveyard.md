@@ -4,7 +4,7 @@
 
 \## Flow
 
-\- One page, three states: Summon (import), Seance (graveyard), Exorcism (banish). The first screen has a big "Try with haunted sample data" button, so a stranger sees the graveyard in two clicks. No login, no setup.
+\- Two pages. The landing page (the gate) is only the haunted scene, the name and one button, "Enter the realm of expenditure"; it gives a glimpse, never the workflow. The realm page (#/realm) holds the three states: Summon (import), Seance (graveyard), Exorcism (banish). Its first screen has a big "Try with haunted sample data" button, so a stranger sees the graveyard in two clicks. No login, no setup.
 
 \- Everything runs in the browser. Never send data anywhere.
 
@@ -38,15 +38,9 @@
 
 
 
-\## Lights-On mode
-
-\- Same data as a plain accessible table, with the same Banish buttons. Uses the existing --surface-bg and --surface-text only.
-
-
-
 \## Accessibility and design
 
-\- Every visual has a text equivalent. Full keyboard use. Visible focus ring. Respect prefers-reduced-motion (no animation then).
+\- Every visual has a text equivalent: the graveyard keeps its text summary, live texts and ghost list with Banish buttons beside the scene. Full keyboard use. Visible focus ring. Respect prefers-reduced-motion (no animation then). There is one theme, the dark one: the owner removed Lights-On mode, so do not add it back.
 
 \- Use only design tokens from tokens.css. Red text uses blood-text. Pairs used for text must pass 4.5:1 (tested).
 
@@ -71,6 +65,6 @@
 
 ## Atmosphere (Module 3)
 - The scene must feel haunted: moonlit sky, drifting layered mist that rises from the ground, ghosts that roam across the whole scene, glowing eyes, tombstones with texture, vignette. Scare first, then make the next action obvious.
-- Sound is opt-in only: a visible "Sound" toggle (aria-pressed), off by default, synthesised with the Web Audio API (no audio files, no network, no storage). Audio starts only after the user turns it on.
-- Never flash faster than 3 times a second. Under prefers-reduced-motion everything is static. Lights-On mode stays plain and silent.
+- Sound is synthesised with the Web Audio API (no audio files, no network, no storage). The landing page plays one ghost laugh of under 3 seconds when it opens, or at the first tap or key press if the browser blocks autoplay; that is the only sound that plays by default. Every other sound is opt-in: a visible "Sound" toggle (aria-pressed), off by default.
+- Never flash faster than 3 times a second. Under prefers-reduced-motion everything is static.
 - Decoration is aria-hidden; the text equivalents carry all meaning.

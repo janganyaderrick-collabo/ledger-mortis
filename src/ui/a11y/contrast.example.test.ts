@@ -47,7 +47,7 @@ describe('design token contrast', () => {
   it.each([
     ['ink', 'bone'],
     ['bone', 'ink'],
-  ] as const)('Lights-On pairing %s on %s meets AA normal text', (a, b) => {
+  ] as const)('surface pairing %s on %s meets AA normal text', (a, b) => {
     const ratio = contrastRatio(TOKENS[a], TOKENS[b]);
     expect(ratio >= AA_NORMAL, `${a} on ${b}: ratio ${ratio.toFixed(2)}`).toBe(true);
   });

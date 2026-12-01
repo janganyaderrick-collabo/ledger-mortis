@@ -1,6 +1,6 @@
 /*
- * The section below the Summon panel. Base rules use only the surface pair (the Lights-On look);
- * the moonlit accents are added for every other theme. No hard-coded colour, no motion.
+ * The section below the landing hero: the steps, the legend and the privacy pledge. The first
+ * rules set the layout and the surface pair; the moonlit colours follow. No motion.
  */
 .landing-details {
   padding: 1rem clamp(1rem, 4vw, 2.5rem) 4rem;
@@ -118,48 +118,48 @@
   margin: 0.75rem auto 0;
 }
 
-/* ---------- The moonlit look (every theme except Lights-On) ---------- */
+/* ---------- The moonlit colours ---------- */
 
-:root:not([data-theme='lights-on']) .landing-steps__item,
-:root:not([data-theme='lights-on']) .landing-legend__item {
+.landing-steps__item,
+.landing-legend__item {
   background: var(--fog);
   border-color: color-mix(in srgb, var(--ghost) 28%, transparent);
 }
 
-:root:not([data-theme='lights-on']) .landing-steps__numeral {
+.landing-steps__numeral {
   color: var(--ember);
 }
 
-:root:not([data-theme='lights-on']) .landing-legend__item strong {
+.landing-legend__item strong {
   color: var(--ghost);
 }
 
-:root:not([data-theme='lights-on']) .landing-icon__stone {
+.landing-icon__stone {
   fill: var(--scene-stone-top);
 }
 
-:root:not([data-theme='lights-on']) .landing-icon__ghost {
+.landing-icon__ghost {
   fill: var(--scene-shroud-top);
 }
 
-:root:not([data-theme='lights-on']) .landing-icon__eye {
+.landing-icon__eye {
   fill: var(--ink);
 }
 
-:root:not([data-theme='lights-on']) .landing-icon__line,
-:root:not([data-theme='lights-on']) .landing-icon__ground {
+.landing-icon__line,
+.landing-icon__ground {
   stroke: var(--bone);
 }
 
-:root:not([data-theme='lights-on']) .landing-icon__fog {
+.landing-icon__fog {
   stroke: var(--scene-mist);
 }
 
-:root:not([data-theme='lights-on']) .landing-icon__flame {
+.landing-icon__flame {
   fill: var(--ember);
 }
 
-:root:not([data-theme='lights-on']) .landing-pledge {
+.landing-pledge {
   border-color: color-mix(in srgb, var(--ember) 55%, transparent);
   background: color-mix(in srgb, var(--ember) 6%, var(--ink));
 }

@@ -87,11 +87,11 @@ describe('GraveyardView SVG', () => {
     expect(svg.querySelector('desc')?.textContent).toMatch(/Taller means more spent/);
   });
 
-  it('Req 10.2: draws at most 12 tombstones and says how many are left for Lights-On mode', () => {
+  it('Req 10.2, 18.3: draws at most 12 tombstones and says how many smaller ones are not drawn', () => {
     const { container } = render(<Harness start={MANY_STATE} />);
     expect(MANY_STATE.views[0]?.tombstones).toHaveLength(15);
     expect(container.querySelectorAll('.graveyard__tombstone')).toHaveLength(12);
-    expect(screen.getByText('and 3 more tombstones in Lights-On mode')).toBeInTheDocument();
+    expect(screen.getByText('and 3 smaller tombstones not drawn')).toBeInTheDocument();
     // The largest totals are drawn: the smallest three are not.
     expect(screen.queryByLabelText(/^Alpha,/)).toBeNull();
     expect(screen.getByLabelText(/^Oscar,/)).toBeInTheDocument();

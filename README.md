@@ -4,7 +4,7 @@ Paste your transactions. Summon the ghosts of your money. Banish the ones that h
 
 ## What it is
 
-Ledger Mortis is a browser app for seeing where your money goes, built for the Kiroween 2026 hackathon, Costume Contest category. This repository currently contains the Module 0 foundation (project scaffold, tooling, design tokens, and an accessible landing screen with a Lights-On toggle) and the Module 1 import parsers. Status: import parsing exists, so pasted CSV or mobile-money SMS text becomes transactions. The graveyard and banishing features do not exist yet.
+Ledger Mortis is a browser app for seeing where your money goes, built for the Kiroween 2026 hackathon, Costume Contest category. This repository currently contains the Module 0 foundation (project scaffold, tooling, design tokens, and an accessible landing screen) and the Module 1 import parsers. Status: import parsing exists, so pasted CSV or mobile-money SMS text becomes transactions. The graveyard and banishing features do not exist yet.
 
 ## Privacy
 
@@ -42,7 +42,7 @@ src/
   App.tsx                      root component
   vite-env.d.ts                Vite type declarations
   styles/
-    tokens.css                 design tokens, Lights-On theme, reduced-motion rule
+    tokens.css                 design tokens, reduced-motion rule
   core/
     index.ts                   public API of the core (the barrel)
     index.test.ts              tests for the barrel exports
@@ -91,11 +91,9 @@ src/
       contrast.ts              WCAG contrast calculation
       contrast.example.test.ts     example tests for contrast
       contrast.property.test.ts    property-based tests for contrast
-    LandingScreen.tsx          landing screen with the Lights-On toggle
+    LandingScreen.tsx          landing page: haunted scene and the entrance button
     LandingScreen.css          landing screen styles
     LandingScreen.test.tsx     landing screen tests
-    theme.ts                   theme helpers
-    theme.example.test.ts      theme tests
   samples/
     csv-sample.ts              fictional CSV demo text
     sms-sample.ts              fictional mobile-money SMS demo text
