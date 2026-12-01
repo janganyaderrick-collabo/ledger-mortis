@@ -35,12 +35,10 @@ describe('tokens.css contrast and certificate colours', () => {
     expect(ratio, `${text} on ${background}`).toBeGreaterThanOrEqual(AA_NORMAL);
   });
 
-  it('Req 15.6, 15.7: the Lights-On surface pair is bone and ink as in tokens.css', () => {
+  it('Req 15.6, 15.7, 18.1: the surface pair is bone on ink, and no Lights-On swap remains', () => {
     expect(tokensCss).toMatch(/--surface-bg:\s*var\(--ink\)/);
     expect(tokensCss).toMatch(/--surface-text:\s*var\(--bone\)/);
-    expect(tokensCss).toMatch(
-      /\[data-theme='lights-on'\][^{]*\{[^}]*--surface-bg:\s*var\(--bone\)/,
-    );
+    expect(tokensCss).not.toMatch(/data-theme/);
   });
 
   it('Req 14.9, 15.7: the five hard-coded certificate colours equal the tokens', () => {
@@ -51,10 +49,7 @@ describe('tokens.css contrast and certificate colours', () => {
   });
 
   it('Req 15.7: --blood is not used for text colour in the Module 2 style sheets', () => {
-    for (const file of [
-      'src/ui/graveyard/GraveyardView.css',
-      'src/ui/graveyard/LightsOnTable.css',
-    ]) {
+    for (const file of ['src/ui/graveyard/GraveyardView.css', 'src/ui/import/ImportScreen.css']) {
       const css = readFileSync(resolve(repoRoot, file), 'utf8');
       expect(css, file).not.toMatch(/(^|[;{\s])color\s*:\s*var\(--blood\)/);
     }

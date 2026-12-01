@@ -1,0 +1,257 @@
+/*
+ * The Summon panel. The first rules set the layout and the surface pair; the moonlit colours
+ * follow. No hard-coded colour, no outline removal; the global :focus-visible ring stays visible.
+ */
+.import {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  color: var(--surface-text);
+  background: var(--surface-bg);
+}
+
+.import__title {
+  margin: 0;
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.import__samples {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.import__btn {
+  box-sizing: border-box;
+  padding: 0.5rem 1.25rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--surface-text);
+  background: var(--surface-bg);
+  border: 2px solid var(--surface-text);
+  border-radius: 999px;
+}
+
+.import__btn--primary {
+  padding: 1rem 2rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--surface-bg);
+  background: var(--surface-text);
+}
+
+.import__btn--summon {
+  padding: 0.5rem 2.25rem;
+  font-weight: 700;
+}
+
+.import__btn--start-over {
+  align-self: flex-start;
+}
+
+.import__divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.import__divider::before,
+.import__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+}
+
+.import__label {
+  font-weight: 600;
+}
+
+.import__textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 10rem;
+  padding: 0.875rem 1rem;
+  font:
+    0.9375rem/1.55 ui-monospace,
+    'Cascadia Mono',
+    Consolas,
+    'Courier New',
+    monospace;
+  color: var(--surface-text);
+  background: var(--surface-bg);
+  border: 2px solid var(--surface-text);
+  border-radius: 0.75rem;
+  resize: vertical;
+}
+
+/* About 5:1 or more in both themes; the placeholder is an example, never the label. */
+.import__textarea::placeholder {
+  color: color-mix(in srgb, var(--surface-text) 62%, var(--surface-bg));
+  opacity: 1;
+}
+
+.import__hint {
+  margin: -0.25rem 0 0;
+  font-size: 0.875rem;
+}
+
+.import__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.import__feedback {
+  margin: 0;
+  min-height: 1.5em;
+  font-weight: 600;
+}
+
+.import__issues-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.import__issue-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.import__issue {
+  padding: 0.625rem 0.875rem;
+  border-left: 4px solid var(--surface-text);
+  border-radius: 0.25rem;
+}
+
+.import__issue code {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- The moonlit colours ---------- */
+
+.import {
+  color: var(--bone);
+  background: linear-gradient(180deg, var(--fog), var(--ink));
+}
+
+.import__title {
+  color: var(--bone);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--ghost) 35%, transparent);
+}
+
+.import__guide {
+  border: 1px solid color-mix(in srgb, var(--ghost) 30%, transparent);
+  border-radius: 0.625rem;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--ghost) 10%, transparent);
+}
+
+.import__btn {
+  color: var(--bone);
+  background: color-mix(in srgb, var(--ink) 60%, transparent);
+  border-color: color-mix(in srgb, var(--ghost) 70%, transparent);
+  transition:
+    background-color 150ms ease-out,
+    transform 150ms ease-out;
+}
+
+.import__btn:hover {
+  background: var(--fog);
+}
+
+.import__btn--primary {
+  color: var(--ink);
+  background: var(--ember);
+  border-color: var(--ember);
+  animation: import-breathe 5s ease-in-out infinite alternate;
+}
+
+.import__btn--primary:hover {
+  background: color-mix(in srgb, var(--ember) 82%, var(--bone));
+  transform: translateY(-1px);
+}
+
+@keyframes import-breathe {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ember) 0%, transparent);
+  }
+  to {
+    box-shadow: 0 0 24px 6px color-mix(in srgb, var(--ember) 55%, transparent);
+  }
+}
+
+.import__btn--summon {
+  color: var(--ink);
+  background: var(--ghost);
+  border-color: var(--ghost);
+}
+
+.import__btn--summon:hover {
+  background: color-mix(in srgb, var(--ghost) 80%, var(--bone));
+}
+
+.import__divider {
+  color: var(--ghost);
+}
+
+.import__divider::before,
+.import__divider::after {
+  background: color-mix(in srgb, var(--ghost) 40%, transparent);
+}
+
+.import__textarea {
+  color: var(--bone);
+  background: var(--ink);
+  border-color: color-mix(in srgb, var(--ghost) 45%, transparent);
+}
+
+.import__textarea:focus {
+  border-color: var(--ghost);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ghost) 18%, transparent);
+}
+
+.import__textarea::placeholder {
+  color: color-mix(in srgb, var(--bone) 62%, var(--ink));
+}
+
+.import__feedback {
+  color: var(--ghost);
+}
+
+.import__issues-title {
+  color: var(--ember);
+}
+
+.import__issue {
+  background: var(--fog);
+  border-left-color: var(--ember);
+}
+
+.import__issue code {
+  color: var(--ghost);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .import__btn--primary {
+    animation: none;
+    box-shadow: 0 0 14px 3px color-mix(in srgb, var(--ember) 40%, transparent);
+  }
+  .import__btn {
+    transition: none;
+  }
+}

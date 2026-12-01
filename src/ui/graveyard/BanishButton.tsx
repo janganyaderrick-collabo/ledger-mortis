@@ -10,8 +10,7 @@ export interface BanishButtonProps {
   readonly dispatch: Dispatch<Action>;
 }
 
-// Req 12.1, 12.3, 12.7, 13.5: the one Banish or Bring back button, used by the graveyard list and
-// by the Lights-On table. The button keeps its place when it changes, so focus stays on it (12.6).
+// Req 12.1, 12.3, 12.7: the one Banish or Bring back button of the graveyard list. The button keeps its place when it changes, so focus stays on it (12.6).
 export function BanishButton({ ghost, banished, dispatch }: BanishButtonProps): ReactElement {
   const currency = ghost.monthlyAmount.currency;
   const savings = `saves ${formatMoney({ minor: yearlySavings(ghost), currency })} ${currency} a year`;

@@ -26,14 +26,13 @@ describe('appStateReducer', () => {
     expect(source).not.toMatch(/\b(window|document)\b/);
   });
 
-  it('Req 8.2: initial state is summon, empty, no result, empty set, Lights-On off', () => {
+  it('Req 8.2: initial state is summon, empty, no result and an empty set', () => {
     const s = initialState();
     expect(s.stage).toBe('summon');
     expect(s.pastedText).toBe('');
     expect(s.importResult).toBeNull();
     expect(s.banishedSet.size).toBe(0);
-    expect(s.lightsOn).toBe(false);
-    expect(initialState(true).lightsOn).toBe(true);
+    expect(Object.keys(s)).not.toContain('lightsOn');
   });
 
   it('Req 8.3: set-text stores the text and keeps the stage', () => {
@@ -165,25 +164,9 @@ describe('appStateReducer', () => {
     expect(appStateReducer(b, { type: 'banish', ghostId: GHOSTS[0] ?? '' })).toBe(b);
   });
 
-  it('Req 8.15: toggle-lights-on flips the flag', () => {
-    const on = appStateReducer(initialState(), { type: 'toggle-lights-on' });
-    expect(on.lightsOn).toBe(true);
-    expect(appStateReducer(on, { type: 'toggle-lights-on' }).lightsOn).toBe(false);
-  });
-
-  it('Req 8.16: start-over returns the initial state and keeps Lights-On', () => {
-    const s = run([csv, { type: 'toggle-lights-on' }, { type: 'start-over' }]);
-    expect(s).toEqual(initialState(true));
+  it('Req 8.16: start-over returns the initial state', () => {
     expect(run([csv, { type: 'start-over' }])).toEqual(initialState());
   });
-
-  it('Req 13.1: Lights-On is state, so the table and the graveyard share the same data', () => {
-    const before = run([csv]);
-    const after = appStateReducer(before, { type: 'toggle-lights-on' });
-    expect(after.views).toBe(before.views);
-    expect(after.banishedSet).toBe(before.banishedSet);
-  });
-
   it('Req 18.12: guideStateFor gives every Guide_State', () => {
     expect(guideStateFor(initialState())).toBe('summon');
     expect(guideStateFor(run([{ type: 'summon', text: 'words' }]))).toBe('import-error');

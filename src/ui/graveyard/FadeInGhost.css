@@ -1,0 +1,65 @@
+/*
+ * Banish and Bring back effects. A banished Ghost leaves a decorative copy that swirls upward and
+ * fades in one second, with six particles that rise outward. A Ghost that is brought back fades in
+ * over one second. Both play once. The real Ghost group appears and disappears at once.
+ */
+
+/* Req 6.2: the copy rises 48 units and turns 160 degrees while its opacity falls from 1 to 0. */
+.ghost-dissolve {
+  transform-origin: 0 32px;
+  animation: ghost-dissolve 1s ease-in forwards;
+}
+
+@keyframes ghost-dissolve {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  60% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, -48px) rotate(160deg) scale(0.55);
+  }
+}
+
+/* Req 6.3: each particle moves out and up by its own amounts (--dx, --dy) and fades to 0. */
+.ghost-particle {
+  fill: var(--ghost);
+  fill-opacity: 0.85;
+  animation: ghost-particle 1s ease-out forwards;
+}
+
+@keyframes ghost-particle {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), var(--dy, -40px));
+  }
+}
+
+/* Req 6.6: a Ghost that is brought back fades in from 0 over one second, once. */
+.ghost-fade-in {
+  animation: ghost-fade-in 1s ease-out 1 both;
+}
+
+@keyframes ghost-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost-dissolve,
+  .ghost-particle,
+  .ghost-fade-in {
+    animation: none;
+  }
+}

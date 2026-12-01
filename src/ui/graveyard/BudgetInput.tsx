@@ -6,7 +6,6 @@ export interface BudgetInputProps {
   readonly text: string;
   readonly hasError: boolean;
   readonly onChange: (text: string) => void;
-  readonly lightsOn?: boolean;
 }
 
 // Req 10.12: the exact message, with the next action in it.
@@ -25,10 +24,9 @@ const INPUT_STYLE: CSSProperties = {
   borderRadius: '0.5rem',
 };
 
-// Req 15.7: --blood-text for red text of normal size. Req 13.9: Lights-On uses the surface pair
-// only, and the message text still names the problem, so colour is never the only carrier.
+// Req 15.7: --blood-text for red text of normal size. The message text names the problem, so
+// colour is never the only carrier.
 const ERROR_STYLE: CSSProperties = { margin: 0, color: 'var(--blood-text)', fontWeight: 700 };
-const ERROR_LIGHTS_ON_STYLE: CSSProperties = { ...ERROR_STYLE, color: 'var(--surface-text)' };
 
 // Req 10.11, 10.12, 15.9: a real label, the budget text, and a role="alert" message.
 export function BudgetInput({
@@ -36,7 +34,6 @@ export function BudgetInput({
   text,
   hasError,
   onChange,
-  lightsOn = false,
 }: BudgetInputProps): ReactElement {
   const inputId = useId();
   const errorId = useId();
@@ -57,7 +54,7 @@ export function BudgetInput({
         }}
       />
       {hasError ? (
-        <p id={errorId} role="alert" style={lightsOn ? ERROR_LIGHTS_ON_STYLE : ERROR_STYLE}>
+        <p id={errorId} role="alert" style={ERROR_STYLE}>
           {BUDGET_ERROR_TEXT}
         </p>
       ) : null}

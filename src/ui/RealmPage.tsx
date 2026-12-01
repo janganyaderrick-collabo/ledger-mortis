@@ -1,0 +1,56 @@
+import { useEffect, useRef } from 'react';
+import type { Dispatch, ReactElement } from 'react';
+import { ImportScreen } from './import/ImportScreen';
+import { GraveyardView } from './graveyard/GraveyardView';
+import { DeathCertificate } from './exorcism/DeathCertificate';
+import type { Action, AppState } from './state/app-state';
+import './RealmPage.css';
+
+export interface RealmPageProps {
+  readonly state: AppState;
+  readonly dispatch: Dispatch<Action>;
+  readonly onLeave: () => void;
+}
+
+// The realm of expenditure: the whole Summon, Seance and Exorcism flow, on its own page.
+export function RealmPage({ state, dispatch, onLeave }: RealmPageProps): ReactElement {
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const summoning = state.stage === 'summon';
+  const inGraveyard = !summoning;
+
+  // A new page: start at the top and put the focus on its heading, so a screen reader announces it.
+  useEffect(() => {
+    document.documentElement.scrollTop = 0;
+    titleRef.current?.focus();
+  }, []);
+
+  // When the graveyard appears, start the reader at the top again.
+  useEffect(() => {
+    if (inGraveyard) document.documentElement.scrollTop = 0;
+  }, [inGraveyard]);
+
+  return (
+    <div className="realm">
+      <header className="realm__bar">
+        <button type="button" className="realm__back" onClick={onLeave}>
+          Return to the gate
+        </button>
+        <p className="realm__brand">Ledger Mortis</p>
+      </header>
+      <main className="realm__main">
+        <h1 ref={titleRef} tabIndex={-1} className="realm__title">
+          The Realm of Expenditure
+        </h1>
+        <div className={summoning ? 'realm__summon' : 'realm__import'}>
+          <ImportScreen state={state} dispatch={dispatch} />
+        </div>
+        {inGraveyard ? (
+          <div className="stage-enter">
+            <GraveyardView state={state} dispatch={dispatch} />
+          </div>
+        ) : null}
+        {inGraveyard ? <DeathCertificate state={state} /> : null}
+      </main>
+    </div>
+  );
+}

@@ -1,100 +1,59 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LandingScreen } from './LandingScreen';
 
-afterEach(() => {
-  cleanup();
-  document.documentElement.removeAttribute('data-theme');
-});
+afterEach(cleanup);
 
-// Feature: 00-foundation, Task 6.3: component test for the landing screen and the Lights-On toggle
+const ENTER = 'Enter the realm of expenditure';
+
+// Feature: 00-foundation, Task 6.3, amended by the 03-atmosphere landing redesign: the landing
+// screen shows the name and one entrance button; the Lights-On toggle and the tagline are gone.
 describe('LandingScreen', () => {
-  it('renders the heading', () => {
+  it('Req 9.1, 9.7, 14.1: renders the heading and the eyebrow', () => {
     render(<LandingScreen />);
     expect(screen.getByRole('heading', { level: 1, name: 'Ledger Mortis' })).toBeInTheDocument();
+    expect(screen.getByText('Your bank statement, haunted')).toBeInTheDocument();
   });
 
-  it('renders the tagline', () => {
+  it('Req 14.1, 14.3: shows exactly one control, the entrance button, when the page passes onEnter', () => {
+    render(<LandingScreen onEnter={() => undefined} />);
+    const buttons = screen.getAllByRole('button');
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]).toHaveAccessibleName(ENTER);
+    expect(buttons[0]).toHaveAttribute('type', 'button');
+  });
+
+  it('Req 14.1: shows no control at all without onEnter', () => {
     render(<LandingScreen />);
-    expect(
-      screen.getByText('Paste your transactions. Summon the ghosts of your money.'),
-    ).toBeInTheDocument();
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 
-  it('renders the toggle as a real button with aria-pressed false', () => {
-    render(<LandingScreen />);
-    const toggle = screen.getByRole('button', { name: 'Lights-On mode' });
-    expect(toggle.tagName).toBe('BUTTON');
-    expect(toggle).toHaveAttribute('type', 'button');
-    expect(toggle).toHaveAttribute('aria-pressed', 'false');
-  });
-
-  it('starts in the dark theme', () => {
-    render(<LandingScreen />);
-    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
-  });
-
-  it('flips on and back on click while keeping the accessible name', async () => {
+  it('Req 14.3: the entrance is the first stop of the Tab key and works with Enter and Space', async () => {
     const user = userEvent.setup();
-    render(<LandingScreen />);
-    await user.click(screen.getByRole('button', { name: 'Lights-On mode' }));
-    expect(screen.getByRole('button', { name: 'Lights-On mode' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(document.documentElement).toHaveAttribute('data-theme', 'lights-on');
-    await user.click(screen.getByRole('button', { name: 'Lights-On mode' }));
-    expect(screen.getByRole('button', { name: 'Lights-On mode' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
-    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
-  });
-
-  it('toggles with the Enter key', async () => {
-    const user = userEvent.setup();
-    render(<LandingScreen />);
-    const toggle = screen.getByRole('button', { name: 'Lights-On mode' });
-    toggle.focus();
-    await user.keyboard('{Enter}');
-    expect(toggle).toHaveAttribute('aria-pressed', 'true');
-    expect(document.documentElement).toHaveAttribute('data-theme', 'lights-on');
-  });
-
-  it('toggles with the Space key', async () => {
-    const user = userEvent.setup();
-    render(<LandingScreen />);
-    const toggle = screen.getByRole('button', { name: 'Lights-On mode' });
-    toggle.focus();
-    await user.keyboard(' ');
-    expect(toggle).toHaveAttribute('aria-pressed', 'true');
-    expect(document.documentElement).toHaveAttribute('data-theme', 'lights-on');
-  });
-
-  it('is reachable with the Tab key', async () => {
-    const user = userEvent.setup();
-    render(<LandingScreen />);
+    const onEnter = vi.fn();
+    render(<LandingScreen onEnter={onEnter} />);
     await user.tab();
-    expect(screen.getByRole('button', { name: 'Lights-On mode' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: ENTER })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+    expect(onEnter).toHaveBeenCalledTimes(2);
   });
 
-  it('shows the visible state text in an aria-hidden span', async () => {
-    const user = userEvent.setup();
-    render(<LandingScreen />);
-    const off = screen.getByText('Off');
-    expect(off).toBeInTheDocument();
-    expect(off).toHaveAttribute('aria-hidden', 'true');
-    await user.click(screen.getByRole('button', { name: 'Lights-On mode' }));
-    const on = screen.getByText('On');
-    expect(on).toBeInTheDocument();
-    expect(on).toHaveAttribute('aria-hidden', 'true');
+  it('Req 14.2, 18.1: has no Lights-On toggle, no tagline and no theme attribute', () => {
+    render(<LandingScreen onEnter={() => undefined} />);
+    expect(screen.queryByRole('button', { name: /Lights-On/ })).toBeNull();
+    expect(
+      screen.queryByText('Paste your transactions. Summon the ghosts of your money.'),
+    ).toBeNull();
+    expect(document.documentElement).not.toHaveAttribute('data-theme');
   });
 
-  it('has no aria-label on the toggle', () => {
-    render(<LandingScreen />);
-    expect(screen.getByRole('button', { name: 'Lights-On mode' })).not.toHaveAttribute(
-      'aria-label',
-    );
+  it('Req 14.3: the bats of the entrance button are hidden from assistive technology', () => {
+    render(<LandingScreen onEnter={() => undefined} />);
+    const button = screen.getByRole('button', { name: ENTER });
+    const bats = button.querySelectorAll('svg');
+    expect(bats).toHaveLength(2);
+    for (const bat of bats) expect(bat).toHaveAttribute('aria-hidden', 'true');
   });
 });

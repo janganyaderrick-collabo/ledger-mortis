@@ -35,7 +35,7 @@ export function certificateCountsFor(
   };
 }
 
-// Req 15.7, 13.9: --blood-text for red text, the surface pair only in Lights-On mode.
+// Req 15.7: --blood-text for red text.
 const BUTTON_STYLE: CSSProperties = {
   minHeight: '44px',
   padding: '0.5rem 1rem',
@@ -48,14 +48,13 @@ const BUTTON_STYLE: CSSProperties = {
   borderRadius: '0.5rem',
 };
 const ERROR_STYLE: CSSProperties = { margin: 0, color: 'var(--blood-text)', fontWeight: 700 };
-const ERROR_LIGHTS_ON_STYLE: CSSProperties = { ...ERROR_STYLE, color: 'var(--surface-text)' };
 
 export interface DeathCertificateProps {
   readonly state: AppState;
 }
 
-// Req 14.1, 14.2, 14.11, 13.11: the download button, shown once at least one Ghost is banished
-// (also in Lights-On mode), and the alert when the PNG could not be made.
+// Req 14.1, 14.2, 14.11: the download button, shown once at least one Ghost is banished, and
+// the alert when the PNG could not be made.
 export function DeathCertificate({ state }: DeathCertificateProps): ReactElement | null {
   const [failed, setFailed] = useState(false);
   const view = state.views.find((candidate) => candidate.currency === state.selectedCurrency);
@@ -81,7 +80,7 @@ export function DeathCertificate({ state }: DeathCertificateProps): ReactElement
         {CERTIFICATE_BUTTON_LABEL}
       </button>
       {failed ? (
-        <p role="alert" style={state.lightsOn ? ERROR_LIGHTS_ON_STYLE : ERROR_STYLE}>
+        <p role="alert" style={ERROR_STYLE}>
           {CERTIFICATE_ERROR_TEXT}
         </p>
       ) : null}

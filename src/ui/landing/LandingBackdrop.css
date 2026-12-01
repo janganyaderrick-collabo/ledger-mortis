@@ -1,0 +1,338 @@
+/*
+ * The landing scene. Colours come from Base_Tokens and Scene_Tokens only. Every loop lasts 3
+ * seconds or more, nothing flashes, and the reduced-motion block at the end stops every animation.
+ * All of it is decoration: the svg is aria-hidden and the hero text carries the meaning.
+ */
+.landing__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* Only the animated groups that scale or rotate get a centre origin. Elements with a transform
+   attribute keep the SVG default, so their placement does not move. */
+.landing__bat-tilt,
+.landing__eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Gradient stops. */
+.landing-stop--ink {
+  stop-color: var(--ink);
+}
+.landing-stop--sky-top {
+  stop-color: var(--scene-sky-top);
+}
+.landing-stop--sky-bottom {
+  stop-color: var(--scene-sky-bottom);
+}
+.landing-stop--moon-glow {
+  stop-color: var(--scene-moon-glow);
+}
+.landing-stop--stone-top {
+  stop-color: var(--scene-stone-top);
+}
+.landing-stop--stone-bottom {
+  stop-color: var(--scene-stone-bottom);
+}
+
+/* Sky. */
+.landing__star {
+  fill: var(--bone);
+  opacity: 0.75;
+}
+.landing__star--twinkle {
+  animation: landing-twinkle 6s ease-in-out infinite alternate;
+}
+@keyframes landing-twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.landing__halo {
+  animation: landing-breathe 11s ease-in-out infinite alternate;
+}
+.landing__halo-inner {
+  opacity: 0.9;
+}
+@keyframes landing-breathe {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.landing__moon {
+  fill: var(--scene-moon);
+}
+.landing__moon-craters {
+  fill: var(--scene-silhouette);
+  opacity: 0.22;
+}
+.landing__moon-shadow {
+  fill: var(--ink);
+  opacity: 0.1;
+}
+
+.landing__cloud {
+  fill: var(--scene-cloud);
+  opacity: 0.9;
+}
+.landing__cloud--0 {
+  animation: landing-cloud-right 90s ease-in-out infinite alternate;
+}
+.landing__cloud--1 {
+  animation: landing-cloud-left 70s ease-in-out infinite alternate;
+}
+@keyframes landing-cloud-right {
+  from {
+    transform: translateX(-140px);
+  }
+  to {
+    transform: translateX(140px);
+  }
+}
+@keyframes landing-cloud-left {
+  from {
+    transform: translateX(120px);
+  }
+  to {
+    transform: translateX(-120px);
+  }
+}
+
+/* Bats glide across the moon, each on its own period. */
+.landing__bat {
+  animation: landing-bat 30s linear infinite;
+}
+.landing__bat-tilt {
+  animation: landing-bat-bob 4s ease-in-out infinite alternate;
+}
+.landing__bat-body {
+  fill: var(--ink);
+}
+@keyframes landing-bat {
+  from {
+    transform: translateX(-80px);
+  }
+  to {
+    transform: translateX(1700px);
+  }
+}
+@keyframes landing-bat-bob {
+  from {
+    transform: translateY(-10px) rotate(-6deg);
+  }
+  to {
+    transform: translateY(12px) rotate(5deg);
+  }
+}
+
+/* Land and silhouettes. */
+.landing__hills {
+  fill: color-mix(in srgb, var(--scene-silhouette) 72%, var(--scene-sky-bottom));
+}
+.landing__silhouette,
+.landing__fence {
+  fill: var(--scene-silhouette);
+}
+.landing__branch {
+  fill: none;
+  stroke: var(--scene-silhouette);
+  stroke-linecap: round;
+}
+.landing__ground {
+  fill: var(--scene-ground);
+}
+.landing__foreground {
+  fill: var(--ink);
+}
+
+/* The bank-turned-crypt: light leaks between the columns and from the door. */
+.landing__bank-glow {
+  fill: var(--scene-window);
+  opacity: 0.5;
+  animation: landing-candle 7s ease-in-out infinite alternate;
+}
+.landing__door {
+  fill: var(--scene-window);
+  opacity: 0.85;
+}
+.landing__coin {
+  fill: var(--scene-firefly);
+}
+@keyframes landing-candle {
+  from {
+    opacity: 0.38;
+  }
+  to {
+    opacity: 0.62;
+  }
+}
+
+/* Tombstones. */
+.landing__stone-shade {
+  fill: var(--ink);
+  opacity: 0.3;
+}
+.landing__engrave {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.35;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.landing__crack {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.55;
+  stroke-width: 1.6;
+}
+.landing__moss {
+  fill: var(--scene-moss);
+  opacity: 0.6;
+}
+
+/* Jack-o'-lanterns: a dark rind and a carved face lit from inside. */
+.landing__pumpkin {
+  fill: color-mix(in srgb, var(--ember) 62%, var(--ink));
+}
+.landing__pumpkin--front {
+  fill: color-mix(in srgb, var(--ember) 74%, var(--ink));
+}
+.landing__pumpkin-stem {
+  fill: var(--scene-moss);
+}
+.landing__pumpkin-face {
+  fill: var(--scene-window);
+  animation: landing-candle 5s ease-in-out infinite alternate;
+}
+
+/* Watching eyes: they blink once every few seconds. */
+.landing__hollow {
+  fill: var(--ink);
+}
+.landing__eyes {
+  fill: var(--ghost);
+  animation: landing-blink 7s ease-in-out infinite;
+}
+.landing__eyes--late {
+  fill: var(--ember);
+  animation-delay: -3s;
+}
+@keyframes landing-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* Ghosts drift on their own slow paths; the figures sway and glow by themselves. */
+.landing__drift--far {
+  animation: landing-drift-far 19s ease-in-out infinite alternate;
+}
+.landing__drift--mid {
+  animation: landing-drift-mid 23s ease-in-out infinite alternate;
+}
+.landing__drift--rise {
+  animation: landing-rise 9s ease-in-out infinite alternate;
+}
+@keyframes landing-drift-far {
+  from {
+    transform: translate(-50px, 0);
+  }
+  to {
+    transform: translate(60px, -18px);
+  }
+}
+@keyframes landing-drift-mid {
+  from {
+    transform: translate(-40px, 6px);
+  }
+  to {
+    transform: translate(90px, -26px);
+  }
+}
+@keyframes landing-rise {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-44px);
+  }
+}
+
+/* Embers rise from the graves and fade. */
+.landing__ember {
+  fill: var(--ember);
+  opacity: 0;
+  animation: landing-ember-left 12s linear infinite;
+}
+@keyframes landing-ember-left {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-28px, -320px);
+    opacity: 0;
+  }
+}
+.landing__ember--right {
+  animation-name: landing-ember-right;
+}
+@keyframes landing-ember-right {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(30px, -380px);
+    opacity: 0;
+  }
+}
+
+/* Small screens: fewer bats, stones and embers. */
+@media (max-width: 640px) {
+  .landing__extra {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing__star--twinkle,
+  .landing__halo,
+  .landing__cloud--0,
+  .landing__cloud--1,
+  .landing__bat,
+  .landing__bat-tilt,
+  .landing__bank-glow,
+  .landing__pumpkin-face,
+  .landing__eyes,
+  .landing__drift--far,
+  .landing__drift--mid,
+  .landing__drift--rise,
+  .landing__ember {
+    animation: none;
+  }
+}

@@ -1,0 +1,80 @@
+/*
+ * Mist, ground fog, light shafts and the Module 2 fog rectangle. Colours come from Scene_Tokens.
+ * The sheets themselves (turbulence, drift of the five layers) are styled in FogSheet.css.
+ * Everything here is decoration, hidden from assistive technology in the markup.
+ */
+
+/* Req 4.11: the Module 2 fog rectangle keeps its opacity and its place in the drawing, and is
+   drawn with the mist colour. The extra class in front makes this rule win over GraveyardView.css. */
+.graveyard__svg .graveyard__fog {
+  fill: var(--scene-mist);
+  pointer-events: none;
+}
+
+/* A mist layer is a group whose fill-opacity comes from the Mist_Table. A layer that the calm
+   ending takes away carries data-calm-leaving and fades out over 3 seconds. */
+.graveyard__mist {
+  pointer-events: none;
+  transition: fill-opacity 3s linear;
+}
+
+.graveyard__mist[data-calm-leaving] {
+  fill-opacity: 0;
+}
+
+/* Req 4.13: the ground fog drifts as one sheet, 90 units sideways, and widens by 6 percent. */
+.graveyard__ground-fog {
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: graveyard-ground-drift 52s ease-in-out infinite alternate;
+}
+
+@keyframes graveyard-ground-drift {
+  from {
+    transform: translate(-45px, 0) scale(1, 1);
+  }
+  to {
+    transform: translate(45px, 0) scale(1.06, 1);
+  }
+}
+
+/* Req 4.15: light shafts breathe between 70 and 100 percent of their opacity (13, 17, 21 s). */
+.graveyard__shafts {
+  pointer-events: none;
+}
+
+.graveyard__shaft--0 {
+  animation: graveyard-shaft-breathe 13s ease-in-out infinite;
+}
+
+.graveyard__shaft--1 {
+  animation: graveyard-shaft-breathe 17s ease-in-out infinite;
+}
+
+.graveyard__shaft--2 {
+  animation: graveyard-shaft-breathe 21s ease-in-out infinite;
+}
+
+@keyframes graveyard-shaft-breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .graveyard__ground-fog,
+  .graveyard__shaft--0,
+  .graveyard__shaft--1,
+  .graveyard__shaft--2 {
+    animation: none;
+  }
+
+  .graveyard__mist {
+    transition: none;
+  }
+}

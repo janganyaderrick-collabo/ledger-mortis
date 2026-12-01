@@ -5,16 +5,9 @@ import { guideLine } from './guide-text';
 export interface GhostGuideProps {
   readonly guideState: GuideState;
   readonly ghostCount: number;
-  readonly lightsOn?: boolean;
 }
 
-// Req 15.8: in Lights-On mode only --surface-bg and --surface-text are used.
-const LIGHTS_ON_STYLE: CSSProperties = {
-  backgroundColor: 'var(--surface-bg)',
-  color: 'var(--surface-text)',
-};
-
-const DARK_STYLE: CSSProperties = {
+const COLOUR_STYLE: CSSProperties = {
   backgroundColor: 'var(--fog)',
   color: 'var(--bone)',
 };
@@ -52,12 +45,8 @@ function GhostIcon(): ReactElement {
 }
 
 // Req 11.1: exactly one line, in a live region with role="status".
-export function GhostGuide({
-  guideState,
-  ghostCount,
-  lightsOn = false,
-}: GhostGuideProps): ReactElement {
-  const style: CSSProperties = { ...ROW_STYLE, ...(lightsOn ? LIGHTS_ON_STYLE : DARK_STYLE) };
+export function GhostGuide({ guideState, ghostCount }: GhostGuideProps): ReactElement {
+  const style: CSSProperties = { ...ROW_STYLE, ...COLOUR_STYLE };
   return (
     <div style={style}>
       <GhostIcon />

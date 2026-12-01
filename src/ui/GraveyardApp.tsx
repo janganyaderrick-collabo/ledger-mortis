@@ -1,41 +1,42 @@
-import type { MouseEvent, ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { LandingScreen } from './LandingScreen';
+import { LandingDetails } from './landing/LandingDetails';
+import { RealmPage } from './RealmPage';
 import { AppStateProvider, useAppState } from './state/AppStateProvider';
-import { ImportScreen } from './import/ImportScreen';
-import { GraveyardView } from './graveyard/GraveyardView';
-import { DeathCertificate } from './exorcism/DeathCertificate';
+import { goTo, usePage } from './page-route';
 
-// Req 8.15: LandingScreen keeps its own toggle button unchanged. A click on that button also
-// reaches the reducer, so the Lights-On flag, the data-theme attribute and the table follow it.
-function isToggleClick(event: MouseEvent<HTMLDivElement>): boolean {
-  const target = event.target;
-  return target instanceof Element && target.closest('.lights-on-toggle') !== null;
-}
-
-function Flow(): ReactElement {
+// Two pages: the gate (the landing page with one entrance button) and the realm of expenditure,
+// where the Summon, Seance and Exorcism flow runs. The app state survives a trip to the gate.
+function Pages(): ReactElement {
   const { state, dispatch } = useAppState();
-  const inGraveyard = state.stage === 'seance' || state.stage === 'exorcism';
+  const page = usePage();
+  if (page === 'realm') {
+    return (
+      <RealmPage
+        state={state}
+        dispatch={dispatch}
+        onLeave={() => {
+          goTo('gate');
+        }}
+      />
+    );
+  }
   return (
     <>
-      <div
-        onClick={(event) => {
-          if (isToggleClick(event)) dispatch({ type: 'toggle-lights-on' });
+      <LandingScreen
+        onEnter={() => {
+          goTo('realm');
         }}
-      >
-        <LandingScreen />
-      </div>
-      <ImportScreen state={state} dispatch={dispatch} />
-      {inGraveyard ? <GraveyardView state={state} dispatch={dispatch} /> : null}
-      {inGraveyard ? <DeathCertificate state={state} /> : null}
+      />
+      <LandingDetails />
     </>
   );
 }
 
-// Req 8.15, 9.3, 13.1: the whole Summon, Seance and Exorcism flow in one page.
 export function GraveyardApp(): ReactElement {
   return (
     <AppStateProvider>
-      <Flow />
+      <Pages />
     </AppStateProvider>
   );
 }

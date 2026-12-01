@@ -15,8 +15,8 @@ vi.mock('./certificate-export', () => ({ downloadCertificatePng: vi.fn() }));
 
 const BUTTON = 'Download Death Certificate';
 
-function stateWith(banishCount: number, lightsOn = false): AppState {
-  let state = appStateReducer(initialState(lightsOn), { type: 'load-sample', sample: 'csv' });
+function stateWith(banishCount: number): AppState {
+  let state = appStateReducer(initialState(), { type: 'load-sample', sample: 'csv' });
   const ghosts = state.views[0]?.ghosts ?? [];
   for (const ghost of ghosts.slice(0, banishCount)) {
     state = appStateReducer(state, { type: 'banish', ghostId: ghost.id });
@@ -44,11 +44,8 @@ describe('DeathCertificate button', () => {
     expect(screen.queryByRole('button', { name: BUTTON })).toBeNull();
   });
 
-  it('Req 14.1: is shown after one banish, and in Lights-On mode (Req 13.11)', () => {
-    const { unmount } = render(<DeathCertificate state={stateWith(1)} />);
-    expect(screen.getByRole('button', { name: BUTTON })).toBeInTheDocument();
-    unmount();
-    render(<DeathCertificate state={stateWith(1, true)} />);
+  it('Req 14.1: is shown after one banish', () => {
+    render(<DeathCertificate state={stateWith(1)} />);
     expect(screen.getByRole('button', { name: BUTTON })).toBeInTheDocument();
   });
 

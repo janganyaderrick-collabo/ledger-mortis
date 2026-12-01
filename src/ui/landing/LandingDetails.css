@@ -1,0 +1,165 @@
+/*
+ * The section below the landing hero: the steps, the legend and the privacy pledge. The first
+ * rules set the layout and the surface pair; the moonlit colours follow. No motion.
+ */
+.landing-details {
+  padding: 1rem clamp(1rem, 4vw, 2.5rem) 4rem;
+  color: var(--surface-text);
+}
+
+.landing-details__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+.landing-details__heading {
+  margin: 1.5rem 0 0;
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  text-align: center;
+}
+
+.landing-steps,
+.landing-legend {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-steps {
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+.landing-legend {
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+}
+
+.landing-steps__item,
+.landing-legend__item {
+  padding: 1.25rem;
+  border: 1px solid var(--surface-text);
+  border-radius: 0.875rem;
+}
+
+.landing-steps__numeral {
+  display: block;
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.landing-steps__name {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 1.25rem;
+}
+
+.landing-steps__text,
+.landing-legend__item p {
+  margin: 0;
+}
+
+.landing-legend__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+}
+
+.landing-legend__item strong {
+  display: block;
+}
+
+.landing-icon {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+}
+
+.landing-icon__stone,
+.landing-icon__ghost {
+  fill: currentColor;
+}
+
+.landing-icon__eye {
+  fill: var(--surface-bg);
+}
+
+.landing-icon__line,
+.landing-icon__ground,
+.landing-icon__fog {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.landing-icon__flame {
+  fill: var(--surface-bg);
+}
+
+.landing-pledge {
+  padding: 0.5rem 1.5rem 1.5rem;
+  border: 1px dashed var(--surface-text);
+  border-radius: 0.875rem;
+  text-align: center;
+}
+
+.landing-pledge p {
+  max-width: 46rem;
+  margin: 0.75rem auto 0;
+}
+
+/* ---------- The moonlit colours ---------- */
+
+.landing-steps__item,
+.landing-legend__item {
+  background: var(--fog);
+  border-color: color-mix(in srgb, var(--ghost) 28%, transparent);
+}
+
+.landing-steps__numeral {
+  color: var(--ember);
+}
+
+.landing-legend__item strong {
+  color: var(--ghost);
+}
+
+.landing-icon__stone {
+  fill: var(--scene-stone-top);
+}
+
+.landing-icon__ghost {
+  fill: var(--scene-shroud-top);
+}
+
+.landing-icon__eye {
+  fill: var(--ink);
+}
+
+.landing-icon__line,
+.landing-icon__ground {
+  stroke: var(--bone);
+}
+
+.landing-icon__fog {
+  stroke: var(--scene-mist);
+}
+
+.landing-icon__flame {
+  fill: var(--ember);
+}
+
+.landing-pledge {
+  border-color: color-mix(in srgb, var(--ember) 55%, transparent);
+  background: color-mix(in srgb, var(--ember) 6%, var(--ink));
+}

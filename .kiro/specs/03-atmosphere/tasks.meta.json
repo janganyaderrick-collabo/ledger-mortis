@@ -1,0 +1,36 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Scene backdrop and tombstone art, with the pure helpers and tests": [
+      {
+        "executionId": "173eea83-1830-4838-bec3-9be2c82248d4",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1796048329768
+      },
+      {
+        "executionId": "c6e7267c-b2b1-4f6e-9a8e-6ce2b211e6b1",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1796053413408
+      },
+      {
+        "executionId": "5dd1509d-c5cb-41a6-ac54-e1cfe272a93a",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1796060914927
+      }
+    ],
+    "2. Real fog: turbulence mist, ground fog, light shafts and the effect budget": [
+      {
+        "executionId": "5dd1509d-c5cb-41a6-ac54-e1cfe272a93a",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1796060892792
+      }
+    ],
+    "3. Film-style roaming ghosts and banish effects": [
+      {
+        "executionId": "5dd1509d-c5cb-41a6-ac54-e1cfe272a93a",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1796063830928
+      }
+    ]
+  }
+}

@@ -4,6 +4,7 @@ import { detectFormat } from '../../core/index';
 import { GhostGuide } from '../guide/GhostGuide';
 import { guideStateFor } from '../state/app-state';
 import type { Action, AppState } from '../state/app-state';
+import './ImportScreen.css';
 
 export interface ImportScreenProps {
   readonly state: AppState;
@@ -11,45 +12,17 @@ export interface ImportScreenProps {
 }
 
 // Req 15.4: no style removes the outline, the global :focus-visible rule stays in force.
-// Req 13.9: only the surface pair is used for text and background.
-const SECTION_STYLE: CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '1rem',
-  padding: '1rem',
-  color: 'var(--surface-text)',
-  backgroundColor: 'var(--surface-bg)',
-};
+// Colours live in ImportScreen.css.
+// Req 9.2: the CSV sample button is the largest button, so the heights stay inline and testable.
+const BUTTON_HEIGHT: CSSProperties = { minHeight: '44px' };
+const SAMPLE_BUTTON_HEIGHT: CSSProperties = { minHeight: '64px' };
 
-const BUTTON_STYLE: CSSProperties = {
-  minHeight: '44px',
-  padding: '0.5rem 1.25rem',
-  font: 'inherit',
-  cursor: 'pointer',
-  backgroundColor: 'var(--surface-bg)',
-  color: 'var(--surface-text)',
-  border: '2px solid var(--surface-text)',
-  borderRadius: '0.5rem',
-};
-
-// Req 9.2: the CSV sample button is the largest button.
-const SAMPLE_BUTTON_STYLE: CSSProperties = {
-  ...BUTTON_STYLE,
-  minHeight: '64px',
-  padding: '1rem 2rem',
-  fontSize: '1.25rem',
-  fontWeight: 700,
-};
-
-const TEXTAREA_STYLE: CSSProperties = {
-  minHeight: '10rem',
-  padding: '0.75rem',
-  font: 'inherit',
-  backgroundColor: 'var(--surface-bg)',
-  color: 'var(--surface-text)',
-  border: '2px solid var(--surface-text)',
-  borderRadius: '0.5rem',
-};
+// A short fictional example, shown only while the box is empty.
+const PLACEHOLDER = [
+  'Date,Description,Amount',
+  '2026-01-05,Spectral Streaming,-15.99',
+  '2026-02-05,Spectral Streaming,-15.99',
+].join('\n');
 
 // Req 9.4, 9.5: format feedback only for text that is not only whitespace.
 function formatFeedback(text: string): string | null {
@@ -71,62 +44,81 @@ export function ImportScreen({ state, dispatch }: ImportScreenProps): ReactEleme
   const view = state.views.find((candidate) => candidate.currency === state.selectedCurrency);
   const ghostCount = view === undefined ? 0 : view.ghosts.length;
   const summoning = state.stage === 'summon';
-
   return (
-    <section aria-labelledby={`${textId}-heading`} style={SECTION_STYLE}>
-      <h2 id={`${textId}-heading`}>{summoning ? 'Summon' : 'Your import'}</h2>
-      <GhostGuide
-        guideState={guideStateFor(state)}
-        ghostCount={ghostCount}
-        lightsOn={state.lightsOn}
-      />
+    <section
+      aria-labelledby={`${textId}-heading`}
+      className={summoning ? 'import' : 'import import--done'}
+    >
+      <h2 id={`${textId}-heading`} className="import__title">
+        {summoning ? 'Summon' : 'Your import'}
+      </h2>
+      <div className="import__guide">
+        <GhostGuide guideState={guideStateFor(state)} ghostCount={ghostCount} />
+      </div>
       {summoning ? (
         <>
-          <button
-            type="button"
-            style={SAMPLE_BUTTON_STYLE}
-            onClick={() => {
-              dispatch({ type: 'load-sample', sample: 'csv' });
-            }}
-          >
-            Try with haunted sample data (CSV)
-          </button>
-          <button
-            type="button"
-            style={BUTTON_STYLE}
-            onClick={() => {
-              dispatch({ type: 'load-sample', sample: 'mobile-money-sms' });
-            }}
-          >
-            Try with haunted sample data (Mobile-money SMS)
-          </button>
-          <label htmlFor={textId}>Paste your transactions here</label>
+          <div className="import__samples">
+            <button
+              type="button"
+              className="import__btn import__btn--primary"
+              style={SAMPLE_BUTTON_HEIGHT}
+              onClick={() => {
+                dispatch({ type: 'load-sample', sample: 'csv' });
+              }}
+            >
+              Try with haunted sample data (CSV)
+            </button>
+            <button
+              type="button"
+              className="import__btn import__btn--quiet"
+              style={BUTTON_HEIGHT}
+              onClick={() => {
+                dispatch({ type: 'load-sample', sample: 'mobile-money-sms' });
+              }}
+            >
+              Try with haunted sample data (Mobile-money SMS)
+            </button>
+          </div>
+          <p className="import__divider">or paste your own</p>
+          <label htmlFor={textId} className="import__label">
+            Paste your transactions here
+          </label>
           <textarea
             id={textId}
+            className="import__textarea"
             value={state.pastedText}
-            style={TEXTAREA_STYLE}
+            placeholder={PLACEHOLDER}
+            aria-describedby={`${textId}-hint`}
             spellCheck={false}
             onChange={(event) => {
               dispatch({ type: 'set-text', text: event.target.value });
             }}
           />
-          <p aria-live="polite" style={{ margin: 0 }}>
-            {feedback}
+          <p id={`${textId}-hint`} className="import__hint">
+            A bank CSV with Date, Description and Amount columns, or mobile-money SMS messages, one
+            per line. It never leaves this page.
           </p>
-          <button
-            type="button"
-            style={BUTTON_STYLE}
-            onClick={() => {
-              dispatch({ type: 'summon', text: state.pastedText });
-            }}
-          >
-            Summon
-          </button>
+          <div className="import__footer">
+            <p aria-live="polite" className="import__feedback">
+              {feedback}
+            </p>
+            <button
+              type="button"
+              className="import__btn import__btn--summon"
+              style={BUTTON_HEIGHT}
+              onClick={() => {
+                dispatch({ type: 'summon', text: state.pastedText });
+              }}
+            >
+              Summon
+            </button>
+          </div>
         </>
       ) : (
         <button
           type="button"
-          style={BUTTON_STYLE}
+          className="import__btn import__btn--quiet import__btn--start-over"
+          style={BUTTON_HEIGHT}
           onClick={() => {
             dispatch({ type: 'start-over' });
           }}
@@ -135,11 +127,11 @@ export function ImportScreen({ state, dispatch }: ImportScreenProps): ReactEleme
         </button>
       )}
       {issues.length > 0 ? (
-        <div>
-          <h3>Lines I could not read</h3>
-          <ul>
+        <div className="import__issues">
+          <h3 className="import__issues-title">Lines I could not read</h3>
+          <ul className="import__issue-list">
             {issues.map((issue, index) => (
-              <li key={`${String(index)}-${String(issue.line)}`}>
+              <li key={`${String(index)}-${String(issue.line)}`} className="import__issue">
                 {`Line ${String(issue.line)}: ${issue.message}`}
                 {issue.excerpt.length > 0 ? <code>{` ${issue.excerpt}`}</code> : null}
               </li>

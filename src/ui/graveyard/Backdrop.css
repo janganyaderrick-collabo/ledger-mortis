@@ -1,0 +1,196 @@
+/*
+ * Backdrop and tombstone art of the Scene. Every colour comes from a Scene_Token or a Base_Token
+ * in tokens.css. Gradients and filters are referenced from the markup with url(#id) attributes.
+ * Everything here is decoration; the text equivalents live in the Scene markup.
+ */
+
+.graveyard__layer {
+  pointer-events: none;
+}
+
+/* Gradient stops and filter floods. */
+.graveyard__stop--sky-top {
+  stop-color: var(--scene-sky-top);
+}
+
+.graveyard__stop--sky-bottom {
+  stop-color: var(--scene-sky-bottom);
+}
+
+.graveyard__stop--glow {
+  stop-color: var(--scene-moon-glow);
+}
+
+.graveyard__stop--moon {
+  stop-color: var(--scene-moon);
+}
+
+.graveyard__stop--mist {
+  stop-color: var(--scene-mist);
+}
+
+.graveyard__stop--dark {
+  stop-color: var(--scene-silhouette);
+}
+
+.graveyard__stop--stone-top {
+  stop-color: var(--scene-stone-top);
+}
+
+.graveyard__stop--stone-bottom {
+  stop-color: var(--scene-stone-bottom);
+}
+
+.graveyard__flood--dark {
+  flood-color: var(--scene-silhouette);
+}
+
+.graveyard__flood--light {
+  flood-color: var(--scene-stone-top);
+  flood-opacity: 0.45;
+}
+
+/* Stars: 40 dots, 12 of them twinkle. The period of each star is set in the markup (4 to 9 s). */
+.graveyard__star {
+  fill: var(--bone);
+  fill-opacity: 0.85;
+}
+
+.graveyard__star--twinkle {
+  animation: graveyard-twinkle 6s ease-in-out infinite;
+}
+
+@keyframes graveyard-twinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Moon: the halo breathes slowly. */
+.graveyard__moon-halo {
+  animation: graveyard-moon-breathe 10s ease-in-out infinite;
+}
+
+@keyframes graveyard-moon-breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.graveyard__moon-bloom {
+  fill: var(--scene-moon-glow);
+  fill-opacity: 0.55;
+}
+
+.graveyard__crater {
+  fill: var(--scene-silhouette);
+  fill-opacity: 0.16;
+}
+
+/* Silhouettes: far hills and trees are fainter than the near ones. */
+.graveyard__hills,
+.graveyard__picket,
+.graveyard__rail {
+  fill: var(--scene-silhouette);
+}
+
+.graveyard__hills--far {
+  fill-opacity: 0.5;
+}
+
+.graveyard__hills--near {
+  fill-opacity: 0.85;
+}
+
+.graveyard__far-tree {
+  fill: none;
+  stroke: var(--scene-silhouette);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-opacity: 0.6;
+}
+
+.graveyard__branch {
+  fill: none;
+  stroke: var(--scene-silhouette);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Ground: dark earth, a moonlit sheen along the top edge, a mottled texture and dead grass. */
+.graveyard__ground {
+  fill: var(--scene-ground);
+}
+
+.graveyard__ground-texture {
+  opacity: 0.6;
+}
+
+.graveyard__tufts {
+  fill: var(--scene-silhouette);
+}
+
+/* Tombstones. The stone fill is a gradient set in the markup; the rest is drawn on top of it. */
+.graveyard__svg .graveyard__stone {
+  stroke: var(--bone);
+  stroke-opacity: 0.3;
+  stroke-width: 1.5;
+}
+
+.graveyard__svg .graveyard__tombstone:focus-visible .graveyard__stone {
+  stroke-opacity: 1;
+}
+
+.graveyard__stone-texture {
+  opacity: 0.55;
+}
+
+.graveyard__crack {
+  fill: none;
+  stroke: var(--scene-stone-bottom);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: brightness(0.4);
+}
+
+.graveyard__moss {
+  fill: var(--scene-moss);
+  fill-opacity: 0.8;
+}
+
+.graveyard__rip {
+  fill: var(--bone);
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  letter-spacing: 2px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--scene-silhouette);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+/* A dark outline keeps the epitaph readable on the textured stone. */
+.graveyard__svg .graveyard__epitaph {
+  paint-order: stroke;
+  stroke: var(--scene-silhouette);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .graveyard__star--twinkle,
+  .graveyard__moon-halo {
+    animation: none;
+  }
+}

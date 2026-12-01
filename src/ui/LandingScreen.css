@@ -1,41 +1,226 @@
+/*
+ * The landing page: the haunted scene, the name and one entrance button. Colours come from the
+ * design tokens only; no external font, no outline removal. Every loop lasts 3 seconds or more,
+ * and the reduced-motion block at the end stops every animation.
+ */
 .landing {
-  display: grid;
-  place-items: center;
-  text-align: center;
+  position: relative;
+  isolation: isolate;
+  color: var(--bone);
+}
+
+.landing--hero {
   min-height: 100vh;
-  padding: 2rem;
-  gap: 1.5rem;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
 }
 
-.landing h1 {
-  color: var(--surface-text);
+/* The scrim keeps the text readable over the scene. */
+.landing--hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 42rem 30rem at 50% 55%,
+    color-mix(in srgb, var(--ink) 86%, transparent) 0%,
+    color-mix(in srgb, var(--ink) 72%, transparent) 55%,
+    transparent 100%
+  );
+}
+
+.landing__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 9rem;
+  box-sizing: border-box;
+  text-align: center;
+  text-shadow:
+    0 1px 2px var(--ink),
+    0 0 18px var(--ink);
+}
+
+.landing__eyebrow {
   margin: 0;
-  font-size: clamp(2rem, 6vw, 3.5rem);
+  color: var(--ghost);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
 }
 
-.landing__tagline {
-  color: var(--surface-text);
+.landing__title {
   margin: 0;
-  max-width: 32rem;
-}
-
-.lights-on-toggle {
-  min-height: 44px;
-  padding: 0.5rem 1.25rem;
-  font: inherit;
-  cursor: pointer;
-  background: transparent;
-  color: var(--surface-text);
-  border: 2px solid var(--surface-text);
-  border-radius: 0.5rem;
-}
-
-.lights-on-toggle[aria-pressed='true'] {
-  background: var(--surface-text);
-  color: var(--surface-bg);
-}
-
-.lights-on-toggle__state {
-  margin-left: 0.5rem;
+  color: var(--bone);
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  font-size: clamp(3.25rem, 10vw, 7.5rem);
   font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--ghost) 40%, transparent))
+    drop-shadow(0 4px 0 var(--ink));
+  animation: landing-title-breathe 8s ease-in-out infinite alternate;
+}
+
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .landing--hero .landing__title {
+    color: transparent;
+    background-image: linear-gradient(
+      180deg,
+      var(--bone) 25%,
+      color-mix(in srgb, var(--bone) 70%, var(--ghost)) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    text-shadow: none;
+  }
+}
+
+@keyframes landing-title-breathe {
+  from {
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--ghost) 25%, transparent))
+      drop-shadow(0 4px 0 var(--ink));
+  }
+  to {
+    filter: drop-shadow(0 0 30px color-mix(in srgb, var(--ghost) 50%, transparent))
+      drop-shadow(0 4px 0 var(--ink));
+  }
+}
+
+/*
+ * The entrance: a crypt-door plaque. A dark stone body, a double ember frame (two box-shadow
+ * rings, so the focus outline stays free), a candle glow that breathes, carved serif capitals and
+ * a bat on each side. On hover and focus the door warms up and the bats spread out.
+ */
+.landing__enter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 64px;
+  margin-top: 1.5rem;
+  padding: 1.1rem 2.25rem;
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  font-size: clamp(1rem, 2.2vw, 1.3rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bone);
+  text-shadow:
+    0 1px 0 var(--ink),
+    0 0 12px color-mix(in srgb, var(--ember) 55%, transparent);
+  cursor: pointer;
+  background:
+    radial-gradient(
+      ellipse 80% 120% at 50% 120%,
+      color-mix(in srgb, var(--ember) 30%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--fog), var(--ink));
+  border: 2px solid var(--ember);
+  border-radius: 999px 999px 1.25rem 1.25rem;
+  box-shadow:
+    0 0 0 5px var(--ink),
+    0 0 0 7px color-mix(in srgb, var(--ember) 55%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--bone) 18%, transparent),
+    inset 0 -6px 18px color-mix(in srgb, var(--ink) 80%, transparent),
+    0 0 40px color-mix(in srgb, var(--ember) 45%, transparent);
+  animation: landing-door-glow 4s ease-in-out infinite alternate;
+  transition:
+    transform 180ms ease-out,
+    background-color 180ms ease-out;
+}
+
+.landing__enter:hover,
+.landing__enter:focus-visible {
+  transform: translateY(-2px) scale(1.02);
+  background:
+    radial-gradient(
+      ellipse 90% 140% at 50% 110%,
+      color-mix(in srgb, var(--ember) 55%, transparent),
+      transparent 75%
+    ),
+    linear-gradient(180deg, var(--fog), var(--ink));
+}
+
+.landing__enter:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.landing__enter-bat {
+  flex: none;
+  fill: var(--ember);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ember) 70%, transparent));
+  transition: transform 180ms ease-out;
+}
+
+.landing__enter-bat--right {
+  transform: scaleX(-1);
+}
+
+.landing__enter:hover .landing__enter-bat,
+.landing__enter:focus-visible .landing__enter-bat {
+  transform: translateX(-4px) rotate(-8deg);
+}
+
+.landing__enter:hover .landing__enter-bat--right,
+.landing__enter:focus-visible .landing__enter-bat--right {
+  transform: scaleX(-1) translateX(-4px) rotate(-8deg);
+}
+
+@keyframes landing-door-glow {
+  from {
+    box-shadow:
+      0 0 0 5px var(--ink),
+      0 0 0 7px color-mix(in srgb, var(--ember) 40%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--bone) 18%, transparent),
+      inset 0 -6px 18px color-mix(in srgb, var(--ink) 80%, transparent),
+      0 0 24px color-mix(in srgb, var(--ember) 30%, transparent);
+  }
+  to {
+    box-shadow:
+      0 0 0 5px var(--ink),
+      0 0 0 7px color-mix(in srgb, var(--ember) 70%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--bone) 18%, transparent),
+      inset 0 -6px 18px color-mix(in srgb, var(--ink) 80%, transparent),
+      0 0 56px color-mix(in srgb, var(--ember) 60%, transparent);
+  }
+}
+
+@media (max-width: 640px) {
+  .landing__copy {
+    padding-bottom: 6rem;
+  }
+  .landing__enter {
+    gap: 0.5rem;
+    padding: 1rem 1.25rem;
+    letter-spacing: 0.1em;
+  }
+  .landing__enter-bat {
+    width: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing__title,
+  .landing__enter {
+    animation: none;
+  }
+  .landing__enter,
+  .landing__enter-bat {
+    transition: none;
+  }
 }
