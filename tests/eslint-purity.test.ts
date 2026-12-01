@@ -269,7 +269,7 @@ describe('ESLint purity: randomness, clock and float parsing in src/core', () =>
       'no-restricted-properties',
     ],
     ['Req 18.3, 18.7, 18.8: bans global Date', 'Date', 'no-restricted-globals'],
-    ['Req 18.3, 18.7, 18.8: bans global crypto', 'crypto', 'no-restricted-globals'],
+    ['Req 18.3, 18.7, 18.8, 6.9: bans global crypto', 'crypto', 'no-restricted-globals'],
     ['Req 18.3, 18.7, 18.8: bans global performance', 'performance', 'no-restricted-globals'],
     ['Req 18.3, 18.7, 18.8: bans global parseFloat', 'parseFloat', 'no-restricted-globals'],
   ])(

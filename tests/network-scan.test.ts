@@ -59,7 +59,7 @@ describe('network and storage scan', () => {
     expect(files.some((file) => file.endsWith('.test.tsx'))).toBe(false);
   });
 
-  it('Req 16.1, 16.2, 16.3, 16.4: no network, storage, cookie or external URL in src/ui and src/core/analysis', () => {
+  it('Req 16.1, 16.2, 16.3, 16.4, 16.9: no network, storage, cookie or external URL in src/ui and src/core/analysis', () => {
     for (const file of files) {
       expect(violations(readFileSync(file, 'utf8')), file).toStrictEqual([]);
     }

@@ -57,6 +57,7 @@ describe('importText examples', () => {
   });
 
   it('Req 8.5: forced formats skip detection', () => {
+    // Req 12.9: the SMS parser reports the format mobile-money-sms.
     const forcedSms = importText(CSV_TEXT, { format: 'mobile-money-sms' });
     expect(forcedSms.format).toBe('mobile-money-sms');
     expect(forcedSms.issues.map((i) => i.message)).toEqual([

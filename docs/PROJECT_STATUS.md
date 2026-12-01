@@ -4,7 +4,7 @@ Living document. After each commit, tick the box by hand and update the Snapshot
 
 \## Snapshot
 
-\- Updated: 1 Dec 2026. Branch: module/3-atmosphere. Tests passing: 1098.
+\- Updated: 2 Dec 2026. Branch: main (module/3-atmosphere fast-forwards into it). Tests passing: see the last commit.
 
 \- Goal: Kiroween 2026 hackathon, Costume Contest category.
 
@@ -14,13 +14,13 @@ Living document. After each commit, tick the box by hand and update the Snapshot
 
 \- Kiro credits: 313 of 4000 used on 26 Nov. The chat allowance is the limited resource, so keep replies and pastes short.
 
-\- Next action: owner reviews the new landing page and Summon panel in the browser (npm run dev), then Module 3 tasks 3 to 8 and deployment.
+\- Next action: deploy to Vercel from main, test on a phone, then the video script. Optional polish: guide ghost (spec 03 task 6), calm ending (task 7), banish sound.
 
 \## Product idea
 
 \- Paste transactions, then see a graveyard: tombstone size is the amount, ghosts are recurring charges, fog is budget used.
 
-\- Banish a ghost and see the yearly savings. Lights-On mode shows the same data as a plain, accessible view.
+\- Banish a ghost and see the yearly savings. Lights-On mode was removed by the owner; the legend, summary and ghost list carry the same data in text.
 
 \- Data never leaves the browser. No backend, no analytics, no network calls.
 
@@ -82,7 +82,7 @@ Living document. After each commit, tick the box by hand and update the Snapshot
 
 \## After Module 1
 
-\- \[ ] Spec 02, one vertical slice: analysis (recurring charges, totals, budget fog), graveyard screen (SVG), banish action with yearly savings, Lights-On table view. Same process: steering, requirements, design, coarse tasks.
+\- \[x] Spec 02, one vertical slice: analysis (recurring charges, totals, budget fog), graveyard screen (SVG), banish action with yearly savings, Lights-On table view. Same process: steering, requirements, design, coarse tasks.
 
 \- \[ ] Deploy as a static site. Free and public until 29 Jan 2027. GitHub Pages needs the Vite base setting.
 
@@ -157,7 +157,7 @@ Report in at most 15 lines: files created or modified; deviations from the task 
 
 \## Watch list
 
-\- \[ ] README "Built with Kiro" must mention the hooks and parsing.md (Requirement 21.9).
+\- \[x] README "Built with Kiro" must mention the hooks and parsing.md (Requirement 21.9).
 
 \- \[ ] Before submitting, run npm audit --omit=dev. Last result: 0 vulnerabilities. Nine moderate findings are in dev tools only.
 

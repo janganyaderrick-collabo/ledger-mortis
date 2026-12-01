@@ -13,7 +13,7 @@ const ENTER = 'Enter the realm of expenditure';
 
 // Feature: 03-atmosphere, landing redesign amendment: two pages, the gate and the realm.
 describe('03-atmosphere landing page and realm page', () => {
-  it('Req 14.1, 14.26: the gate shows the scene, the name, one button and the explanation, and no workflow', () => {
+  it('Req 14.1, 14.22, 14.26: the gate shows the scene, the name, one button and the explanation, and no workflow', () => {
     const { container } = render(<App />);
     expect(container.querySelector('div.landing__backdrop')).not.toBeNull();
     expect(screen.getByRole('heading', { level: 1, name: 'Ledger Mortis' })).toBeInTheDocument();

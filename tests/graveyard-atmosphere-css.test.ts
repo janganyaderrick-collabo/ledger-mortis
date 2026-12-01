@@ -259,6 +259,15 @@ describe('03-atmosphere mist, ground fog and light shaft sheets', () => {
     expect(blockAfter(mistCss, REDUCED_MOTION)).toContain('.graveyard-layer--ground-fog');
   });
 
+  it('Req 16.11, 19.11: under reduced motion the sample glows are still and no Summon button runs a transition', () => {
+    const importReduced = blockAfter(read('src/ui/import/ImportScreen.css'), REDUCED_MOTION);
+    expect(importReduced).toMatch(/\.import__btn--primary\s*\{[^}]*animation:\s*none;/);
+    expect(importReduced).toMatch(/\.import__btn\s*\{\s*transition:\s*none;/);
+    const tableReduced = blockAfter(read('src/ui/realm/SeanceTable.css'), REDUCED_MOTION);
+    expect(tableReduced).toContain('.seance-plaque--primary::after');
+    expect(tableReduced).toMatch(/\.seance-plaque,\s*\.seance-seal\s*\{\s*transition:\s*none;/);
+  });
+
   it('Req 19.14, 20.3: the stage layers of the graveyard and the room animate only transform and opacity', () => {
     for (const sheet of [
       'src/ui/graveyard/Mist.css',

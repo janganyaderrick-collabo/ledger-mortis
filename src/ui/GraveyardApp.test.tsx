@@ -61,7 +61,7 @@ async function tabTo(user: User, label: RegExp): Promise<HTMLElement> {
 // The realm page is heavy to render in jsdom; under a full parallel run these flows need more
 // than the default 5 seconds.
 describe('GraveyardApp end to end', { timeout: 20000 }, () => {
-  it('Req 9.3, 13.1, 17.8: the landing page leads to the realm, which starts with the Summon import', async () => {
+  it('Req 9.3, 13.1, 15.11, 17.8: the landing page leads to the realm, which starts with the Summon import', async () => {
     const user = userEvent.setup();
     render(<App />);
     expect(screen.getByRole('heading', { level: 1, name: 'Ledger Mortis' })).toBeInTheDocument();
@@ -72,6 +72,7 @@ describe('GraveyardApp end to end', { timeout: 20000 }, () => {
     expect(guideLine()).toBe(GUIDE_LINES.summon);
     expect(document.documentElement).not.toHaveAttribute('data-theme');
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
     expect(screen.getAllByRole('status')).toHaveLength(1);
   });
   it('Req 9.3, 11.7, 12.1, 12.5, 12.6, 12.7, 14.1, 14.2, 18.2: CSV sample, banish, bring back, banish all, Start over', async () => {

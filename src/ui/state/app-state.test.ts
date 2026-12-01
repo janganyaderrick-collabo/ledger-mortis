@@ -183,3 +183,27 @@ describe('appStateReducer', () => {
     expect(guideStateFor(all)).toBe('all-banished');
   });
 });
+
+describe('02-graveyard import defaults and Start over', () => {
+  it('Req 9.13: Summon imports with the default currency USD and day-first dates', () => {
+    const state = appStateReducer(initialState(), {
+      type: 'summon',
+      text: 'Date,Description,Amount\n05/01/2026,Crypt Cafe,-5.00',
+    });
+    const [first] = state.importResult?.transactions ?? [];
+    expect(first?.occurredOn).toBe('2026-01-05');
+    expect(first?.amount).toEqual({ minor: -500, currency: 'USD' });
+  });
+
+  it('Req 16.8: Start over forgets the pasted text, the import and the Banished_Set', () => {
+    let state = appStateReducer(initialState(), { type: 'load-sample', sample: 'csv' });
+    const ghost = state.views[0]?.ghosts[0];
+    state = appStateReducer(state, { type: 'banish', ghostId: ghost?.id ?? '' });
+    expect(state.banishedSet.size).toBe(1);
+    const fresh = appStateReducer(state, { type: 'start-over' });
+    expect(fresh.pastedText).toBe('');
+    expect(fresh.importResult).toBeNull();
+    expect(fresh.banishedSet.size).toBe(0);
+    expect(fresh.stage).toBe('summon');
+  });
+});

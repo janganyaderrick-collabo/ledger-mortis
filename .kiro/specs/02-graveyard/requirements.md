@@ -223,7 +223,7 @@ Scope boundary: files outside `src/core/analysis`, `src/ui`, `src/core/index.ts`
 12. WHEN the action "banish" is dispatched with the Ghost_Id of a Ghost of the Selected_Currency, THE Reducer SHALL add the Ghost_Id to the Banished_Set and SHALL set the Stage to "exorcism".
 13. WHEN the action "bring back" is dispatched with a Ghost_Id in the Banished_Set, THE Reducer SHALL remove the Ghost_Id from the Banished_Set, and WHEN the Banished_Set becomes empty THE Reducer SHALL set the Stage to "seance".
 14. IF the action "banish" is dispatched with an unknown Ghost_Id or a Ghost_Id that is already banished, THEN THE Reducer SHALL return the state unchanged.
-15. WHEN the action "toggle Lights-On" is dispatched, THE Reducer SHALL flip the Lights-On flag, and THE App_State SHALL use the `Theme` type and `nextTheme` function of `src/ui/theme.ts` to set the attribute `data-theme` on the document element.
+15. (Superseded by 03-atmosphere Requirement 18: Lights-On mode is removed.) WHEN the action "toggle Lights-On" is dispatched, THE Reducer SHALL flip the Lights-On flag, and THE App_State SHALL use the `Theme` type and `nextTheme` function of `src/ui/theme.ts` to set the attribute `data-theme` on the document element.
 16. WHEN the action "start over" is dispatched, THE Reducer SHALL return the initial state but SHALL keep the Lights-On flag.
 17. FOR ALL sequences of actions, THE Reducer SHALL NOT throw and SHALL return a state in which the Banished_Set contains only Ghost_Ids of the Selected_Currency (invariant).
 18. FOR ALL states, banishing a Ghost and then bringing the same Ghost back SHALL return the Banished_Set that existed before (round trip property).
@@ -315,17 +315,17 @@ Scope boundary: files outside `src/core/analysis`, `src/ui`, `src/core/index.ts`
 
 #### Acceptance Criteria
 
-1. WHEN the user activates the existing "Lights-On mode" toggle, THE App_State SHALL flip the Lights-On flag, set `data-theme` to "lights-on" or "dark" using `nextTheme`, and keep the pressed state in `aria-pressed`.
-2. WHILE the Lights-On flag is on and the Stage is "seance" or "exorcism", THE Graveyard_View SHALL show the Lights_On_Table instead of the SVG.
-3. THE Lights_On_Table SHALL be an HTML `table` with a `caption`, header cells with `scope="col"`, and one row for every Tombstone of the Selected_Currency, without the limit of 12 Tombstones.
-4. THE Lights_On_Table SHALL have the columns "Tombstone", "Months seen", "Total spent", "Ghost" and "Action".
-5. WHERE a Tombstone has a Ghost, THE Lights_On_Table SHALL show in the "Ghost" cell the text "Yes, X CODE a month" and SHALL show in the "Action" cell the same Banish_Button or Bring_Back_Button as Requirement 12.
-6. WHERE a Tombstone has no Ghost, THE Lights_On_Table SHALL show the text "No" in the "Ghost" cell and an empty "Action" cell.
-7. THE Lights_On_Table SHALL show the Budget_Input, the Fog_Level, the Soul_Score and the Savings_Total with the same texts as Requirement 10.13 and Requirement 12.5.
-8. THE Lights_On_Table SHALL use only `--surface-bg` and `--surface-text` for text and background, and SHALL add no new colour pair.
-9. WHILE the Lights-On flag is on, THE Import_Screen and the Ghost_Guide SHALL use only `--surface-bg` and `--surface-text` for text and background.
-10. FOR ALL Currency_Views, the set of Tombstone_Names and Tombstone_Totals shown in the Lights_On_Table SHALL include every Tombstone, and the set of Ghosts with Banish_Buttons in the table SHALL equal the set of Ghosts with Banish_Buttons in the Graveyard_View (same data property, tested with example data).
-11. WHEN the Lights-On flag is on, THE Death_Certificate download button SHALL stay available.
+1. (Superseded by 03-atmosphere Requirement 18: Lights-On mode is removed.) WHEN the user activates the existing "Lights-On mode" toggle, THE App_State SHALL flip the Lights-On flag, set `data-theme` to "lights-on" or "dark" using `nextTheme`, and keep the pressed state in `aria-pressed`.
+2. (Superseded by 03-atmosphere Requirement 18: Lights-On mode is removed.) WHILE the Lights-On flag is on and the Stage is "seance" or "exorcism", THE Graveyard_View SHALL show the Lights_On_Table instead of the SVG.
+3. (Superseded by 03-atmosphere Requirement 18: Lights-On mode is removed.) THE Lights_On_Table SHALL be an HTML `table` with a `caption`, header cells with `scope="col"`, and one row for every Tombstone of the Selected_Currency, without the limit of 12 Tombstones.
+4. (Superseded by 03-atmosphere Requirement 18: Lights-On mode is removed.) THE Lights_On_Table SHALL have the columns "Tombstone", "Months seen", "Total spent", "Ghost" and "Action".
+5. (Superseded by 03-atmosphere Requirement 18: Lights-On mode is removed.) WHERE a Tombstone has a Ghost, THE Lights_On_Table SHALL show in the "Ghost" cell the text "Yes, X CODE a month" and SHALL show in the "Action" cell the same Banish_Button or Bring_Back_Button as Requirement 12.
+6. (Superseded by 03-atmosphere Requirement 18: Lights-On mode is removed.) WHERE a Tombstone has no Ghost, THE Lights_On_Table SHALL show the text "No" in the "Ghost" cell and an empty "Action" cell.
+7. (Superseded by 03-atmosphere Requirement 18: Lights-On mode is removed.) THE Lights_On_Table SHALL show the Budget_Input, the Fog_Level, the Soul_Score and the Savings_Total with the same texts as Requirement 10.13 and Requirement 12.5.
+8. (Superseded by 03-atmosphere Requirement 18: Lights-On mode is removed.) THE Lights_On_Table SHALL use only `--surface-bg` and `--surface-text` for text and background, and SHALL add no new colour pair.
+9. (Superseded by 03-atmosphere Requirement 18: Lights-On mode is removed.) WHILE the Lights-On flag is on, THE Import_Screen and the Ghost_Guide SHALL use only `--surface-bg` and `--surface-text` for text and background.
+10. (Superseded by 03-atmosphere Requirement 18: Lights-On mode is removed.) FOR ALL Currency_Views, the set of Tombstone_Names and Tombstone_Totals shown in the Lights_On_Table SHALL include every Tombstone, and the set of Ghosts with Banish_Buttons in the table SHALL equal the set of Ghosts with Banish_Buttons in the Graveyard_View (same data property, tested with example data).
+11. (Superseded by 03-atmosphere Requirement 18: Lights-On mode is removed.) WHEN the Lights-On flag is on, THE Death_Certificate download button SHALL stay available.
 
 ### Requirement 14: Death Certificate
 
@@ -360,7 +360,7 @@ Scope boundary: files outside `src/core/analysis`, `src/ui`, `src/core/index.ts`
 5. WHILE the user prefers reduced motion (`prefers-reduced-motion: reduce`), THE App SHALL show no animation, and every style sheet of Module_2 that declares an animation or a transition SHALL contain a `prefers-reduced-motion: reduce` block that disables it.
 6. THE App SHALL use for every text a Token_Pair whose contrast ratio is at least 4.5:1 as computed by the Contrast_Module, and a test SHALL check each of these pairs using the token values of `tokens.css`: bone on ink, bone on fog, ghost on ink, ghost on fog, ember on ink, ember on fog, blood-text on ink, blood-text on fog, and ink on bone for Lights_On_Mode.
 7. THE App SHALL use `--blood` only for fills, borders and large text, and SHALL use `--blood-text` for every red text of normal size.
-8. THE App SHALL use only the Token_Pair `--surface-text` on `--surface-bg` for text while Lights_On_Mode is on.
+8. (Superseded by 03-atmosphere Requirement 18: Lights-On mode is removed.) THE App SHALL use only the Token_Pair `--surface-text` on `--surface-bg` for text while Lights_On_Mode is on.
 9. THE App SHALL provide a visible label for the paste box, the Budget_Input and the currency select, and SHALL NOT use placeholder text as the only label.
 10. THE App SHALL announce changes of the Ghost_Guide line, the Savings_Total and the Soul_Score through live regions (`role="status"` or `aria-live="polite"`), and SHALL announce the budget error and the certificate error through `role="alert"`.
 11. THE App SHALL use one `h1` ("Ledger Mortis") and headings in a logical order, with the landmark `main`.

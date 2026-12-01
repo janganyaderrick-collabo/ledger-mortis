@@ -121,7 +121,7 @@ function allowedDigitRuns(counts: CertificateCounts): Set<string> {
 
 describe('certificate text properties', () => {
   // Feature: 02-graveyard, Property 11: Certificate text never leaks a description or an exact amount
-  it('Req 14.4, 14.7, 14.8, 16.5: P1 no description, name, amount text or stray digit run', () => {
+  it('Req 14.4, 14.7, 14.8, 16.5, 18.5: P1 no description, name, amount text or stray digit run', () => {
     fc.assert(
       fc.property(scenarioArb, (input) => {
         const scenario = scenarioFrom(input);

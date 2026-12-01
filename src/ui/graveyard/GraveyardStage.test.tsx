@@ -163,6 +163,47 @@ describe('03-atmosphere haunted graveyard stage', { timeout: 20000 }, () => {
     );
   });
 
+  it('Req 5.10: with more than 8 Ghosts only the first 8 roam; the others stay home with their bob', () => {
+    const names = ['Ash', 'Bone', 'Crow', 'Dusk', 'Elm', 'Fang', 'Grim', 'Hex', 'Iron', 'Jinx'];
+    const text = [
+      'Date,Description,Amount',
+      ...['01', '02', '03'].flatMap((month) =>
+        names.map(
+          (name, index) =>
+            `2026-${month}-0${String((index % 9) + 1)},${name} Club,-${String(10 + index)}.00`,
+        ),
+      ),
+    ].join('\n');
+    const state = appStateReducer(initialState(), { type: 'summon', text });
+    const { container } = render(<Harness start={state} />);
+    expect(screen.getByText('Ghosts haunting you: 10')).toBeInTheDocument();
+    expect(container.querySelectorAll('div.graveyard-spirit')).toHaveLength(10);
+    expect(container.querySelectorAll('.ghost-roam[data-motion="roam"]')).toHaveLength(8);
+    expect(container.querySelectorAll('.graveyard__ghost[data-motion="bob"]')).toHaveLength(10);
+    expect(container.querySelectorAll('.ghost-sway')).toHaveLength(8);
+  });
+
+  it('Req 6.9: under reduced motion a banished Ghost disappears at once, with no dissolve copy', async () => {
+    mockReducedMotion(true);
+    const user = userEvent.setup();
+    const { container } = render(<Harness />);
+    await user.click(screen.getByRole('button', { name: /^Banish Gloom Gym,/ }));
+    expect(container.querySelectorAll('div.graveyard-spirit')).toHaveLength(2);
+    expect(container.querySelectorAll('.ghost-dissolve-copy')).toHaveLength(0);
+    await user.click(screen.getByRole('button', { name: /^Bring back Gloom Gym,/ }));
+    expect(container.querySelectorAll('.ghost-fade-in')).toHaveLength(0);
+  });
+
+  it('Req 6.1, 6.3: without reduced motion a banished Ghost leaves an aria-hidden dissolve copy with 6 particles', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Harness />);
+    await user.click(screen.getByRole('button', { name: /^Banish Gloom Gym,/ }));
+    const copy = must(container.querySelector('.ghost-dissolve-copy'));
+    expect(copy).toHaveAttribute('aria-hidden', 'true');
+    expect(copy.querySelectorAll('.ghost-particle')).toHaveLength(6);
+    expect(copy.closest('svg')).toBeNull();
+  });
+
   it('Req 20.3, 11.4: under reduced motion nothing on the stage carries data-motion and no Ghost rises', () => {
     mockReducedMotion(true);
     const { container } = render(<Harness />);

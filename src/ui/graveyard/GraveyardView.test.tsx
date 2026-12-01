@@ -145,7 +145,7 @@ describe('GraveyardView SVG', () => {
     expect(screen.getByLabelText(/^Moonlight Cloud Storage, seen/)).toBeInTheDocument();
   });
 
-  it('Req 10.8, 15.1, 15.12: draws one named ghost per unbanished Ghost, and none once banished', async () => {
+  it('Req 10.8, 15.1, 15.12, 5.12: draws one named ghost per unbanished Ghost, and none once banished', async () => {
     const user = userEvent.setup();
     const { container } = render(<Harness />);
     expect(container.querySelectorAll('.graveyard__ghost')).toHaveLength(3);
