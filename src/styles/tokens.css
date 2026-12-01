@@ -48,6 +48,13 @@
   --scene-scrim: color-mix(in srgb, var(--ink) 78%, transparent);
   --scene-paper-edge: color-mix(in srgb, var(--bone) 40%, var(--fog));
   --scene-paper-stain: color-mix(in srgb, var(--ember) 10%, transparent);
+  /* Owner revision 6: the haunted graveyard. A cold, sickly grave mist; a moon and a horizon that
+     bleed when the month is over budget; the soft glow of an open, haunted grave. */
+  --scene-grave-mist: color-mix(in srgb, var(--ghost) 50%, var(--fog));
+  --scene-blood-moon: color-mix(in srgb, var(--blood) 72%, var(--bone));
+  --scene-blood-glow: color-mix(in srgb, var(--blood) 80%, var(--ember));
+  --scene-blood-sky: color-mix(in srgb, var(--blood) 30%, var(--fog));
+  --scene-grave-glow: color-mix(in srgb, var(--ghost) 70%, var(--bone));
   color-scheme: dark;
 }
 

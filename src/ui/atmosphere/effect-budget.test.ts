@@ -32,21 +32,18 @@ describe('effectTier', () => {
   it('Req 4.17: the caps of the three tiers', () => {
     expect(EFFECT_BUDGET.full).toEqual({
       layerCap: 5,
-      churnCap: 2,
       shaftCap: 3,
       echoGhostCap: 4,
       displaceShroud: true,
     });
     expect(EFFECT_BUDGET.reduced).toEqual({
       layerCap: 4,
-      churnCap: 1,
       shaftCap: 3,
       echoGhostCap: 2,
       displaceShroud: true,
     });
     expect(EFFECT_BUDGET.minimal).toEqual({
       layerCap: 3,
-      churnCap: 0,
       shaftCap: 1,
       echoGhostCap: 0,
       displaceShroud: false,

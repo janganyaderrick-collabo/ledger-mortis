@@ -50,13 +50,41 @@
   flood-opacity: 0.45;
 }
 
-/* Stars: 40 dots, 12 of them twinkle. The period of each star is set in the markup (4 to 9 s). */
+.graveyard__stop--grave-glow {
+  stop-color: var(--scene-grave-glow);
+}
+
+/* Req 20.6: when this month is over budget the moon, its glow and the horizon bleed. */
+.graveyard__stage--blood .graveyard__stop--moon {
+  stop-color: var(--scene-blood-moon);
+}
+
+.graveyard__stage--blood .graveyard__stop--glow {
+  stop-color: var(--scene-blood-glow);
+}
+
+.graveyard__stage--blood .graveyard__stop--sky-bottom {
+  stop-color: var(--scene-blood-sky);
+}
+
+.graveyard__stage--blood .graveyard__moon-bloom {
+  fill: var(--scene-blood-glow);
+}
+
+/* Stars: 40 dots, all still in the Scene. 12 of them twinkle through a glint in a stage layer of
+   its own (Req 20.3); the period of each glint is set in the markup (4 to 9 s). */
 .graveyard__star {
   fill: var(--bone);
   fill-opacity: 0.85;
 }
 
-.graveyard__star--twinkle {
+.graveyard__twinkle {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle closest-side, var(--bone), transparent);
+  translate: -50% -50%;
   animation: graveyard-twinkle 6s ease-in-out infinite;
 }
 
@@ -70,9 +98,27 @@
   }
 }
 
-/* Moon: the halo breathes slowly. */
-.graveyard__moon-halo {
+/* Moon: the halo breathes slowly, in a stage layer over the still moon. */
+.graveyard__moon-breath {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  translate: -50% -50%;
+  background: radial-gradient(
+    circle closest-side,
+    color-mix(in srgb, var(--scene-moon-glow) 45%, transparent),
+    transparent
+  );
   animation: graveyard-moon-breathe 10s ease-in-out infinite;
+}
+
+.graveyard__stage--blood .graveyard__moon-breath {
+  background: radial-gradient(
+    circle closest-side,
+    color-mix(in srgb, var(--scene-blood-glow) 55%, transparent),
+    transparent
+  );
 }
 
 @keyframes graveyard-moon-breathe {
@@ -139,13 +185,13 @@
 }
 
 /* Tombstones. The stone fill is a gradient set in the markup; the rest is drawn on top of it. */
-.graveyard__svg .graveyard__stone {
+.graveyard__stones .graveyard__stone {
   stroke: var(--bone);
   stroke-opacity: 0.3;
   stroke-width: 1.5;
 }
 
-.graveyard__svg .graveyard__tombstone:focus-visible .graveyard__stone {
+.graveyard__stones .graveyard__tombstone:focus-visible .graveyard__stone {
   stroke-opacity: 1;
 }
 
@@ -181,7 +227,7 @@
 }
 
 /* A dark outline keeps the epitaph readable on the textured stone. */
-.graveyard__svg .graveyard__epitaph {
+.graveyard__stones .graveyard__epitaph {
   paint-order: stroke;
   stroke: var(--scene-silhouette);
   stroke-width: 2.5;
@@ -189,8 +235,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .graveyard__star--twinkle,
-  .graveyard__moon-halo {
+  .graveyard__twinkle,
+  .graveyard__moon-breath {
     animation: none;
   }
 }

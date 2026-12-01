@@ -22,6 +22,11 @@ const MODULE_3_SHEETS = [
   'src/ui/realm/GateEntrance.css',
   'src/ui/realm/SpiritBoard.css',
   'src/ui/realm/SeanceTable.css',
+  'src/ui/graveyard/GraveyardStage.css',
+  'src/ui/graveyard/ExorcismAltar.css',
+  'src/ui/graveyard/RoamingGhost.css',
+  'src/ui/graveyard/FadeInGhost.css',
+  'src/ui/exorcism/DeathCertificate.css',
 ] as const;
 
 const BASE_TOKENS = [
@@ -34,6 +39,20 @@ const BASE_TOKENS = [
   '--blood-text',
 ] as const;
 const SURFACE_TOKENS = ['--surface-bg', '--surface-text'] as const;
+// Custom properties that the markup sets for timing, distance and fill level. They carry no colour.
+const MARKUP_VARIABLES = [
+  '--roam-period',
+  '--roam-delay',
+  '--roam-lag',
+  '--roam-distance',
+  '--roam-lift',
+  '--rise-delay',
+  '--dx',
+  '--dy',
+  '--eyes-open',
+  '--eyes-blink',
+  '--soul',
+] as const;
 
 function read(path: string): string {
   return readFileSync(resolve(repoRoot, path), 'utf8');
@@ -123,7 +142,12 @@ describe('03-atmosphere Module 3 style sheets', () => {
 
     it(`Req 13.8: ${sheet} uses only Base_Tokens, Scene_Tokens and surface tokens`, () => {
       const names = Array.from(css.matchAll(/var\((--[a-z-]+)/g), (match) => match[1] ?? '');
-      const allowed: readonly string[] = [...BASE_TOKENS, ...SURFACE_TOKENS, ...sceneTokens];
+      const allowed: readonly string[] = [
+        ...BASE_TOKENS,
+        ...SURFACE_TOKENS,
+        ...sceneTokens,
+        ...MARKUP_VARIABLES,
+      ];
       for (const name of names) expect(allowed, name).toContain(name);
     });
 
@@ -133,14 +157,18 @@ describe('03-atmosphere Module 3 style sheets', () => {
     });
   }
 
-  it('Req 2.4, 2.6: the star twinkle default is 4 to 9 seconds and the moon halo breathes in at least 8 seconds', () => {
+  it('Req 2.4, 2.6, 20.3: the star glints twinkle in 4 to 9 seconds and the moon halo layer breathes in at least 8 seconds', () => {
     const css = read('src/ui/graveyard/Backdrop.css');
-    const twinkle =
-      /\.graveyard__star--twinkle\s*\{[^}]*animation:\s*graveyard-twinkle\s+(\d+)s/.exec(css);
+    const twinkle = /\.graveyard__twinkle\s*\{[^}]*animation:\s*graveyard-twinkle\s+(\d+)s/.exec(
+      css,
+    );
     expect(Number(twinkle?.[1])).toBeGreaterThanOrEqual(4);
     expect(Number(twinkle?.[1])).toBeLessThanOrEqual(9);
+    // The stars and the halo of the still Scene do not animate themselves.
+    expect(css).not.toMatch(/\.graveyard__star--twinkle\s*\{[^}]*animation/);
+    expect(css).not.toMatch(/\.graveyard__moon-halo\s*\{[^}]*animation/);
     const halo =
-      /\.graveyard__moon-halo\s*\{[^}]*animation:\s*graveyard-moon-breathe\s+(\d+)s/.exec(css);
+      /\.graveyard__moon-breath\s*\{[^}]*animation:\s*graveyard-moon-breathe\s+(\d+)s/.exec(css);
     expect(Number(halo?.[1])).toBeGreaterThanOrEqual(8);
     // Opacity range from 0.3 to 1 for stars and 0.7 to 1 for the halo.
     expect(blockAfter(css, '@keyframes graveyard-twinkle')).toMatch(/opacity:\s*0\.3/);
@@ -187,31 +215,30 @@ describe('03-atmosphere mist, ground fog and light shaft sheets', () => {
     }
   });
 
-  it('Req 4.11: the Module 2 fog rectangle is recoloured with --scene-mist from Mist.css, not from GraveyardView.css', () => {
+  it('Req 4.11, 20.7: the fog and the mist of the graveyard take the grave mist colour from Mist.css, and GraveyardView.css paints no fog', () => {
     expect(mistCss).toMatch(
-      /\.graveyard__svg \.graveyard__fog\s*\{[^}]*fill:\s*var\(--scene-mist\)/,
+      /\.graveyard__stop--grave-mist\s*\{[^}]*stop-color:\s*var\(--scene-grave-mist\)/,
     );
-    expect(read('src/ui/graveyard/GraveyardView.css')).not.toMatch(/--scene-/);
+    expect(mistCss).toMatch(
+      /\.graveyard__stage \.fog-sheet\s*\{[^}]*fill:\s*var\(--scene-grave-mist\)/,
+    );
+    const graveyardCss = read('src/ui/graveyard/GraveyardView.css');
+    expect(graveyardCss).not.toMatch(/--scene-/);
+    expect(graveyardCss).not.toMatch(/\.graveyard__fog\b/);
   });
 
-  it('Req 4.13: the ground fog drifts as one sheet with a period of 52 seconds', () => {
+  it('Req 4.13, 20.3: the ground fog layer drifts as one sheet with a period of 52 seconds', () => {
     expect(mistCss).toMatch(
-      /\.graveyard__ground-fog\s*\{[^}]*animation:\s*graveyard-ground-drift\s+52s\s+ease-in-out\s+infinite\s+alternate;/,
+      /\.graveyard-layer--ground-fog\s*\{[^}]*animation:\s*graveyard-ground-drift\s+52s\s+ease-in-out\s+infinite\s+alternate;/,
     );
+    expect(mistCss).not.toMatch(/\.graveyard__ground-fog\s*\{[^}]*animation/);
   });
 
-  it('Req 4.15: the three light shafts breathe between 0.7 and 1 with the periods 13, 17 and 21 seconds', () => {
-    for (const [index, seconds] of [
-      [0, 13],
-      [1, 17],
-      [2, 21],
-    ] as const) {
-      expect(mistCss).toMatch(
-        new RegExp(
-          `\\.graveyard__shaft--${String(index)}\\s*\\{[^}]*animation:\\s*graveyard-shaft-breathe\\s+${String(seconds)}s`,
-        ),
-      );
-    }
+  it('Req 4.15, 20.3: the light shafts breathe together between 0.7 and 1, as one layer, in 17 seconds', () => {
+    expect(mistCss).toMatch(
+      /\.graveyard-layer--shafts\s*\{[^}]*animation:\s*graveyard-shaft-breathe\s+17s/,
+    );
+    expect(mistCss).not.toMatch(/\.graveyard__shaft--\d/);
     const frames = blockAfter(mistCss, '@keyframes graveyard-shaft-breathe');
     expect(frames).toMatch(/opacity:\s*0\.7/);
     expect(frames).toMatch(/opacity:\s*1;/);
@@ -229,6 +256,28 @@ describe('03-atmosphere mist, ground fog and light shaft sheets', () => {
     for (let layer = 0; layer <= 4; layer += 1) {
       expect(reduced).toContain(`.fog-sheet--layer-${String(layer)}`);
     }
-    expect(blockAfter(mistCss, REDUCED_MOTION)).toContain('.graveyard__ground-fog');
+    expect(blockAfter(mistCss, REDUCED_MOTION)).toContain('.graveyard-layer--ground-fog');
+  });
+
+  it('Req 19.14, 20.3: the stage layers of the graveyard and the room animate only transform and opacity', () => {
+    for (const sheet of [
+      'src/ui/graveyard/Mist.css',
+      'src/ui/graveyard/RoamingGhost.css',
+      'src/ui/graveyard/GraveyardStage.css',
+      'src/ui/graveyard/ExorcismAltar.css',
+      'src/ui/atmosphere/FogSheet.css',
+      'src/ui/realm/RealmRoom.css',
+      'src/ui/realm/SpiritBoard.css',
+    ]) {
+      const css = read(sheet).replace(/\/\*[\s\S]*?\*\//g, '');
+      for (const frames of css.matchAll(/@keyframes[^{]+\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)) {
+        const properties = Array.from(
+          (frames[1] ?? '').matchAll(/([a-z-]+)\s*:/g),
+          (match) => match[1] ?? '',
+        );
+        for (const property of properties)
+          expect(['transform', 'opacity'], sheet).toContain(property);
+      }
+    }
   });
 });

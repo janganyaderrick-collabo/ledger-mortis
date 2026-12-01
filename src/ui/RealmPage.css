@@ -99,9 +99,9 @@
     0 0 14px var(--ink);
 }
 
-/* The summary of the import above the graveyard. */
+/* The verdict of the import above the graveyard. */
 .realm__import {
-  width: min(100% - 2rem, 64rem);
+  width: min(100% - 2rem, 72rem);
   margin: 0 auto 1.5rem;
   border: 1px solid color-mix(in srgb, var(--ghost) 30%, transparent);
   border-radius: 1rem;

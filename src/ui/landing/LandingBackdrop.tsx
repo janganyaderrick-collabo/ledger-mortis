@@ -343,7 +343,6 @@ function MistLayer({
       <g fillOpacity={opacity}>
         <FogSheet
           recipe={recipe}
-          churnSeconds={null}
           filterId={`${base}-${name}`}
           maskId={maskId}
           className=""
@@ -374,7 +373,7 @@ function CloudLayer({
   return (
     <Layer className={`landing__cloud-layer ${drift}`} motion="drift">
       <defs>
-        <FogFilter id={filterId} recipe={LAYER_RECIPES[0] ?? GROUND_RECIPE} churnSeconds={null} />
+        <FogFilter id={filterId} recipe={LAYER_RECIPES[0] ?? GROUND_RECIPE} />
       </defs>
       <rect
         className="landing__cloud"

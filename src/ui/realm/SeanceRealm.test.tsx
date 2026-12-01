@@ -125,7 +125,7 @@ describe('03-atmosphere seance table', () => {
 });
 
 describe('03-atmosphere seance room', () => {
-  it('Req 19.6, 19.7: one aria-hidden fixed room with the chalk circle, five candles and four pairs of eyes', () => {
+  it('Req 19.6, 19.7, 19.14: one aria-hidden fixed room with the chalk circle, five candles and four pairs of eyes', () => {
     const { container } = render(<RealmRoom possessed={false} />);
     const room = container.querySelector('.realm-room');
     expect(room).toHaveAttribute('aria-hidden', 'true');
@@ -134,8 +134,19 @@ describe('03-atmosphere seance room', () => {
     expect(room?.querySelectorAll('.realm-eye__pupil')).toHaveLength(8);
     expect(room?.querySelectorAll('.realm-room__rune')).toHaveLength(28);
     expect(room?.querySelectorAll('text, title, desc, button, a, input')).toHaveLength(0);
-    for (const layer of room?.querySelectorAll('svg') ?? []) {
+    // Every full-room layer shares the view box of the room. Owner revision 6: the flames and the
+    // pairs of eyes are small boxes of their own, placed in percent of a frame of that shape.
+    for (const layer of room?.querySelectorAll('svg.realm-room__svg') ?? []) {
       expect(layer).toHaveAttribute('viewBox', '0 0 1600 900');
+    }
+    for (const flame of room?.querySelectorAll<HTMLElement>('.realm-room__flame') ?? []) {
+      expect(flame.tagName.toLowerCase()).toBe('span');
+      expect(flame.parentElement).toHaveClass('realm-room__frame');
+      expect(flame.style.left).toMatch(/%$/);
+    }
+    for (const pair of room?.querySelectorAll<HTMLElement>('[data-eye]') ?? []) {
+      expect(pair.parentElement).toHaveClass('realm-room__frame');
+      expect(pair.querySelectorAll('svg')).toHaveLength(1);
     }
     // Candles light one after another, and the eyes open one after another, after the gates.
     const ignites = Array.from(

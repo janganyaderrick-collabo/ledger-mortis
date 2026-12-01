@@ -1,39 +1,17 @@
+/*
+ * Module 2 base rules of the graveyard: the surface pair, the stone and epitaph fallbacks, the
+ * ghost bob and the focus change of a tombstone. The haunted look of owner revision 6 lives in
+ * GraveyardStage.css and ExorcismAltar.css.
+ */
 .graveyard {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  padding: 1rem;
   color: var(--surface-text);
-  background: var(--surface-bg);
-}
-
-.graveyard__layout {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
-  align-items: start;
-}
-
-@media (max-width: 52rem) {
-  .graveyard__layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.graveyard__svg {
-  width: 100%;
-  height: auto;
-  display: block;
-  border: 2px solid var(--bone);
-  border-radius: 0.5rem;
 }
 
 .graveyard__sky {
   fill: var(--ink);
-}
-
-.graveyard__fog {
-  fill: var(--bone);
 }
 
 .graveyard__stone {
@@ -51,12 +29,6 @@
   font-size: 12px;
   font-family: inherit;
   text-anchor: middle;
-}
-
-.graveyard__ghost-shape {
-  fill: var(--ghost);
-  stroke: var(--ink);
-  stroke-width: 2;
 }
 
 .graveyard__ghost-eye {
@@ -83,12 +55,6 @@
   }
 }
 
-.graveyard__panel {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
 .graveyard__summary,
 .graveyard__ghost-list {
   margin: 0;
@@ -98,13 +64,6 @@
 .graveyard__live {
   margin: 0;
   font-weight: 700;
-}
-
-.graveyard__ghost-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin-bottom: 0.5rem;
 }
 
 .graveyard__banish {

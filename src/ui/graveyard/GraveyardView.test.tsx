@@ -184,11 +184,11 @@ describe('GraveyardView SVG', () => {
     );
   });
 
-  it('Req 10.10: the fog layer comes before the stones and epitaphs in the drawing', () => {
+  it('Req 10.10, 20.2: the fog layer comes before the stones and epitaphs in the drawing', () => {
     const { container } = render(<Harness />);
-    const nodes = Array.from(
-      svgOf(container).querySelectorAll('.graveyard__fog, .graveyard__epitaph'),
-    );
+    // Owner revision 6: the stones are a stage layer above the Scene svg, so the order is the
+    // document order of the stage.
+    const nodes = Array.from(container.querySelectorAll('.graveyard__fog, .graveyard__epitaph'));
     expect(nodes[0]?.classList.contains('graveyard__fog')).toBe(true);
     expect(nodes.length).toBeGreaterThan(1);
   });
@@ -331,21 +331,27 @@ describe('03-atmosphere backdrop and tombstone art', () => {
     for (const stop of stops) expect(stop).not.toHaveAttribute('stop-color');
   });
 
-  it('Req 2.3, 2.4: draws exactly 40 stars and exactly 12 of them twinkle, each marked with data-motion', () => {
+  it('Req 2.3, 2.4, 20.3: draws exactly 40 still stars, and 12 of them twinkle through a glint layer marked with data-motion', () => {
     const { container } = render(<Harness />);
     const stars = Array.from(container.querySelectorAll('.graveyard__layer--stars circle'));
     expect(stars).toHaveLength(40);
     for (const star of stars) {
       expect([1, 2]).toContain(numbers(star, 'r'));
       expect(numbers(star, 'cy')).toBeLessThan(196);
+      expect(star).not.toHaveAttribute('data-motion');
     }
     const twinkling = stars.filter((star) => star.classList.contains('graveyard__star--twinkle'));
     expect(twinkling).toHaveLength(12);
-    for (const star of twinkling) expect(star).toHaveAttribute('data-motion');
-    expect(stars.filter((star) => star.hasAttribute('data-motion'))).toHaveLength(12);
+    const glints = Array.from(container.querySelectorAll('.graveyard__twinkle'));
+    expect(glints).toHaveLength(12);
+    for (const glint of glints) {
+      expect(glint).toHaveAttribute('data-motion', 'star');
+      expect(glint.closest('svg')).toBeNull();
+      expect(glint.closest('[aria-hidden="true"]')).not.toBeNull();
+    }
   });
 
-  it('Req 2.5, 2.6: draws one moon with a core of 44 or more, a glow of 120 or more in the upper right and an animated halo', () => {
+  it('Req 2.5, 2.6, 20.3: draws one moon with a core of 44 or more, a glow of 120 or more in the upper right and a breathing halo layer', () => {
     const { container } = render(<Harness />);
     const moon = must(container.querySelector('.graveyard__moon'));
     const core = must(
@@ -357,7 +363,11 @@ describe('03-atmosphere backdrop and tombstone art', () => {
     expect(numbers(core, 'cx')).toBeGreaterThanOrEqual(360);
     expect(numbers(core, 'cy')).toBeLessThanOrEqual(110);
     const halo = must(moon.querySelector('.graveyard__moon-halo'));
-    expect(halo).toHaveAttribute('data-motion');
+    // The halo in the Scene is still; a stage layer over it breathes.
+    expect(halo).not.toHaveAttribute('data-motion');
+    const breath = must(container.querySelector('.graveyard__moon-breath'));
+    expect(breath).toHaveAttribute('data-motion', 'moon-halo');
+    expect(breath.closest('svg')).toBeNull();
     const glow = must(halo.querySelector('circle'));
     expect(numbers(glow, 'r')).toBeGreaterThanOrEqual(120);
     expect(referenced(container, glow.getAttribute('fill')).tagName.toLowerCase()).toBe(
@@ -608,16 +618,22 @@ describe('03-atmosphere real fog', () => {
     return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
   }
 
+  function referenced(container: HTMLElement, value: string | null): Element {
+    const id = /^url\(#([^)]+)\)$/.exec(value ?? '')?.[1];
+    return must(container.querySelector(`[id="${String(id)}"]`));
+  }
+
+  // Owner revision 6: every mist sheet is a stage layer of its own, outside the Scene svg.
   function mistLayers(container: HTMLElement): Element[] {
-    return Array.from(svgOf(container).querySelectorAll('g.graveyard__mist'));
+    return Array.from(container.querySelectorAll('g.graveyard__mist'));
   }
 
   function shafts(container: HTMLElement): Element[] {
-    return Array.from(svgOf(container).querySelectorAll('.graveyard__shaft'));
+    return Array.from(container.querySelectorAll('.graveyard__shaft'));
   }
 
-  function animates(container: HTMLElement): Element[] {
-    return Array.from(svgOf(container).querySelectorAll('animate'));
+  function smil(container: HTMLElement): Element[] {
+    return Array.from(container.querySelectorAll('animate, animateTransform, animateMotion'));
   }
 
   // The budget text (major units, two decimals) that gives about this Fog_Level for the state.
@@ -713,56 +729,52 @@ describe('03-atmosphere real fog', () => {
       expect(numberAttr(last, 'stdDeviation')).toBeLessThanOrEqual(4);
     });
     expect(filterIds.size).toBe(5);
-    const fogFilters = svgOf(container).querySelectorAll(
+    const fogFilters = container.querySelectorAll(
       '.graveyard__mist filter, .graveyard__ground-fog filter, .graveyard__shafts filter',
     );
     expect(fogFilters.length).toBeLessThanOrEqual(7);
     expect(svgOf(container).querySelectorAll('filter').length).toBeLessThanOrEqual(12);
   });
 
-  it('Req 4.16, 4.18: Churn animates baseFrequency on the two highest layers only, at most 15 percent, and no animate runs under reduced motion', async () => {
+  it('Req 4.18, 20.3: no turbulence ever animates (no Churn, no SMIL); each mist sheet drifts as a stage layer of its own, and holds still under reduced motion', async () => {
     const user = userEvent.setup();
     const { container, unmount } = render(<Harness />);
     await setBudget(user, '0.01');
-    const found = animates(container);
-    expect(found).toHaveLength(2);
-    const durations = found.map((element) => element.getAttribute('dur')).sort();
-    expect(durations).toEqual(['37s', '47s']);
-    for (const element of found) {
-      expect(element).toHaveAttribute('attributeName', 'baseFrequency');
-      expect(element).toHaveAttribute('repeatCount', 'indefinite');
-      expect(element.parentElement?.tagName.toLowerCase()).toBe('feturbulence');
-      const steps = (element.getAttribute('values') ?? '')
-        .split(';')
-        .map((step) => step.trim().split(' ').map(Number));
-      expect(steps).toHaveLength(3);
-      expect(steps[2]).toEqual(steps[0]);
-      steps[1]?.forEach((value, axis) => {
-        const start = must(steps[0]?.[axis]);
-        expect(value).toBeGreaterThan(start);
-        expect(value / start).toBeLessThanOrEqual(1.15);
-      });
-    }
-    const churning = found.map((element) => element.closest('.graveyard__mist'));
-    expect(churning.map((layer) => layer?.getAttribute('data-layer')).sort()).toEqual(['3', '4']);
+    expect(smil(container)).toHaveLength(0);
+    mistLayers(container).forEach((layer, index) => {
+      const box = must(layer.closest('div.graveyard-layer'));
+      expect(box).toHaveClass(`fog-sheet--layer-${String(index)}`);
+      expect(box).toHaveAttribute('data-motion', 'mist');
+      expect(box).toHaveAttribute('aria-hidden', 'true');
+      expect(box.querySelectorAll('svg')).toHaveLength(1);
+      // The sheet itself never moves: only its layer box does.
+      expect(must(layer.querySelector('rect.fog-sheet'))).not.toHaveAttribute('data-motion');
+    });
+    expect(svgOf(container).contains(must(mistLayers(container)[0]))).toBe(false);
     unmount();
 
     mockReducedMotion(true);
     const reduced = render(<Harness />);
     await setBudget(user, '0.01');
     expect(mistLayers(reduced.container)).toHaveLength(5);
-    expect(
-      svgOf(reduced.container).querySelectorAll('animate, animateTransform, animateMotion'),
-    ).toHaveLength(0);
+    expect(smil(reduced.container)).toHaveLength(0);
+    expect(reduced.container.querySelectorAll('.graveyard__stage [data-motion]')).toHaveLength(0);
   });
 
-  it('Req 4.11: the Module 2 fog rectangle keeps its attributes and its place before the epitaphs, with the mist colour from a class', () => {
+  it('Req 4.11, 20.7: the Module 2 fog rectangle keeps its attributes and its place before the epitaphs, and its mist rises from the ground', () => {
     const { container } = render(<Harness />);
     const fog = must(container.querySelector('rect.graveyard__fog'));
     expect(fog).toHaveAttribute('fill-opacity');
     expect(fog).toHaveAttribute('data-fog-level');
-    expect(fog).not.toHaveAttribute('fill');
     expect(fog.getAttribute('style')).toBeNull();
+    const gradient = referenced(container, fog.getAttribute('fill'));
+    expect(gradient.tagName.toLowerCase()).toBe('lineargradient');
+    const stops = Array.from(gradient.querySelectorAll('stop'));
+    expect(stops.length).toBeGreaterThanOrEqual(2);
+    for (const stop of stops) expect(stop).toHaveClass('graveyard__stop--grave-mist');
+    // Clear in the sky, thickest at the ground.
+    expect(stops[0]).toHaveAttribute('stop-opacity', '0');
+    expect(stops[stops.length - 1]).toHaveAttribute('stop-opacity', '1');
     for (const epitaph of Array.from(container.querySelectorAll('.graveyard__epitaph'))) {
       expect(follows(fog, epitaph)).toBe(true);
     }
@@ -840,9 +852,14 @@ describe('03-atmosphere real fog', () => {
     await setBudget(user, '0.01');
     const found = shafts(container);
     expect(found).toHaveLength(3);
+    // Req 20.3: the shafts breathe together, as one stage layer.
+    expect(must(container.querySelector('.graveyard-layer--shafts'))).toHaveAttribute(
+      'data-motion',
+      'shafts',
+    );
     for (const shaft of found) {
       expect(shaft).toHaveAttribute('aria-hidden', 'true');
-      expect(shaft).toHaveAttribute('data-motion');
+      expect(shaft).not.toHaveAttribute('data-motion');
       expect(Number(shaft.getAttribute('fill-opacity'))).toBe(mistTable(100).shaftOpacity);
       expect(shaft.getAttribute('fill')).toMatch(/^url\(#.+\)$/);
       expect(shaft.getAttribute('filter')).toMatch(/^url\(#.+\)$/);
@@ -854,7 +871,7 @@ describe('03-atmosphere real fog', () => {
     expect(container.querySelectorAll('.graveyard__shafts filter')).toHaveLength(1);
   });
 
-  it('Req 4.17: three rows with five or more roaming Ghosts use the "minimal" tier: 3 layers, 1 shaft, no Churn', async () => {
+  it('Req 4.17: three rows with five or more roaming Ghosts use the "minimal" tier: 3 layers, 1 shaft, no echo', async () => {
     const user = userEvent.setup();
     const { container } = render(<Harness start={BIG_STATE} />);
     expect(screen.getByText('Ghosts haunting you: 5')).toBeInTheDocument();
@@ -862,17 +879,16 @@ describe('03-atmosphere real fog', () => {
     expect(fogLevelOf(container)).toBe(100);
     expect(mistLayers(container)).toHaveLength(3);
     expect(shafts(container)).toHaveLength(1);
-    expect(animates(container)).toHaveLength(0);
+    expect(container.querySelectorAll('[data-motion="echo"]')).toHaveLength(0);
   });
 
-  it('Req 4.17: three rows with no Ghost use the "reduced" tier: 4 layers and one Churn', async () => {
+  it('Req 4.17: three rows with no Ghost use the "reduced" tier: 4 layers and 3 shafts', async () => {
     const user = userEvent.setup();
     const { container } = render(<Harness start={MANY_STATE} />);
     expect(screen.getByText('Ghosts haunting you: 0')).toBeInTheDocument();
     await setBudget(user, '0.01');
     expect(mistLayers(container)).toHaveLength(4);
     expect(shafts(container)).toHaveLength(3);
-    expect(animates(container)).toHaveLength(1);
   });
 
   it('Req 4.18, 11.4: under reduced motion the mist is drawn static at its table opacity, with no SMIL element', () => {
@@ -883,21 +899,23 @@ describe('03-atmosphere real fog', () => {
     expect(Number(must(layers[0]).getAttribute('fill-opacity'))).toBe(
       mistTable(fogLevelOf(container)).layerOpacity,
     );
-    expect(
-      svgOf(container).querySelectorAll('animate, animateTransform, animateMotion'),
-    ).toHaveLength(0);
+    expect(smil(container)).toHaveLength(0);
   });
 
-  it('Req 12.2, 12.12: the fog adds at most 9 animated elements (5 layers, ground fog, 3 shafts) and its ids stay unique', async () => {
+  it('Req 12.2, 12.12, 20.3, 20.14: the fog moves at most 7 stage layers (5 mist, ground fog, shafts) and every id of the stage is unique', async () => {
     const user = userEvent.setup();
     const { container } = render(<Harness />);
     await setBudget(user, '0.01');
-    const fogMotion = svgOf(container).querySelectorAll(
-      '.graveyard__mist [data-motion], .graveyard__ground-fog[data-motion], .graveyard__shaft[data-motion]',
+    const fogMotion = container.querySelectorAll(
+      '.graveyard-layer--mist[data-motion], .graveyard-layer--ground-fog[data-motion], .graveyard-layer--shafts[data-motion]',
     );
-    expect(fogMotion).toHaveLength(5 + 1 + 3);
-    expect(svgOf(container).querySelectorAll('[data-motion]').length).toBeLessThanOrEqual(100);
-    const ids = Array.from(svgOf(container).querySelectorAll('[id]'), (element) => element.id);
+    expect(fogMotion).toHaveLength(5 + 1 + 1);
+    // The Scene svg itself holds no moving element at all.
+    expect(svgOf(container).querySelectorAll('[data-motion]')).toHaveLength(0);
+    const ids = Array.from(
+      must(container.querySelector('.graveyard__stage')).querySelectorAll('[id]'),
+      (element) => element.id,
+    );
     expect(new Set(ids).size).toBe(ids.length);
   });
 
@@ -910,7 +928,7 @@ describe('03-atmosphere real fog', () => {
       'aria-label',
       expect.stringContaining('fog 100% of budget'),
     );
-    const decoration = svgOf(container).querySelectorAll(
+    const decoration = container.querySelectorAll(
       '.graveyard__mist, .graveyard__ground-fog, .graveyard__shafts',
     );
     for (const group of Array.from(decoration)) {

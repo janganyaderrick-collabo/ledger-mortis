@@ -1,0 +1,353 @@
+/*
+ * Owner revision 6: the haunted graveyard. The Scene is a stage of layers that share one box (the
+ * aspect ratio of the view box): the still Scene svg, the sky effects, the ground fog, the far
+ * Ghosts, the mist, the tombstones, the near Ghosts and the vignette. Moving layers change only
+ * transform and opacity (Req 20.3). Tokens only, no outline removal; text pairs are checked in
+ * tests/graveyard-contrast.test.ts.
+ */
+
+.graveyard {
+  width: min(100% - 2rem, 72rem);
+  margin: 0 auto;
+  gap: 1.25rem;
+  color: var(--bone);
+}
+
+/* ---------- Heading and the steps of the ritual ---------- */
+
+.graveyard__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+}
+
+.graveyard__title {
+  margin: 0;
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  letter-spacing: 0.02em;
+  color: var(--bone);
+  text-shadow:
+    0 2px 3px var(--ink),
+    0 0 22px color-mix(in srgb, var(--blood) 70%, transparent);
+}
+
+.graveyard-rite {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.graveyard-rite__step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.9rem 0.35rem 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--bone);
+  background: color-mix(in srgb, var(--fog) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ghost) 30%, transparent);
+  border-radius: 999px;
+}
+
+.graveyard-rite__number {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--ghost);
+  border-radius: 50%;
+}
+
+/* The step to do now glows like a candle. */
+.graveyard-rite__step--now {
+  color: var(--ink);
+  background: var(--ember);
+  border-color: var(--ember);
+}
+
+.graveyard-rite__step--now .graveyard-rite__number {
+  color: var(--ember);
+  background: var(--ink);
+}
+
+/* ---------- The stage ---------- */
+
+.graveyard__stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ghost) 22%, transparent);
+  box-shadow: 0 28px 48px -24px var(--ink);
+}
+
+.graveyard__stage--blood {
+  border-color: color-mix(in srgb, var(--blood) 55%, transparent);
+}
+
+.graveyard__stage > .graveyard__svg,
+.graveyard__stones {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.graveyard__stones {
+  overflow: visible;
+}
+
+/* The shared ghost gradients and filter: drawn nowhere, referenced by every Ghost layer. */
+.graveyard__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.graveyard-sky-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Req 20.8: a haunted grave leaks cold light at its foot. */
+.graveyard__grave-glow {
+  pointer-events: none;
+}
+
+/* Req 20.9: eyes in the dead trees open late and blink now and then. */
+.graveyard-eyes {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  aspect-ratio: 3 / 1;
+  pointer-events: none;
+  animation: graveyard-eyes-blink 8s ease-in-out infinite;
+  animation-duration: var(--eyes-blink, 8s);
+  animation-delay: var(--eyes-open, 4s);
+  animation-fill-mode: backwards;
+}
+
+.graveyard-eyes__eye {
+  width: 38%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 14% 46% at 50% 50%, var(--ink) 85%, transparent 100%),
+    radial-gradient(ellipse closest-side, var(--scene-window), var(--ember) 60%, transparent);
+  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--ember) 45%, transparent);
+}
+
+.graveyard-eyes--ghost .graveyard-eyes__eye {
+  background:
+    radial-gradient(ellipse 14% 46% at 50% 50%, var(--ink) 85%, transparent 100%),
+    radial-gradient(ellipse closest-side, var(--scene-grave-glow), var(--ghost) 60%, transparent);
+  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--ghost) 40%, transparent);
+}
+
+@keyframes graveyard-eyes-blink {
+  0% {
+    transform: scaleY(0.06);
+  }
+  8%,
+  88%,
+  100% {
+    transform: scaleY(1);
+  }
+  93% {
+    transform: scaleY(0.08);
+  }
+}
+
+/* Req 20.9: the dark closes in from the edges of the stage. */
+.graveyard-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 75% 70% at 50% 46%,
+      transparent 55%,
+      color-mix(in srgb, var(--ink) 88%, transparent) 100%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ink) 50%, transparent),
+      transparent 18%,
+      transparent 82%,
+      color-mix(in srgb, var(--ink) 60%, transparent)
+    );
+}
+
+.graveyard__stage--blood .graveyard-vignette {
+  background:
+    radial-gradient(
+      ellipse 75% 70% at 50% 46%,
+      transparent 50%,
+      color-mix(in srgb, var(--blood) 22%, var(--ink)) 100%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ink) 50%, transparent),
+      transparent 18%,
+      transparent 82%,
+      color-mix(in srgb, var(--ink) 60%, transparent)
+    );
+}
+
+.graveyard__omitted {
+  margin: -0.5rem 0 0;
+  font-size: 0.95rem;
+  color: var(--bone);
+}
+
+/* ---------- Reading the graveyard: the legend and the ward ---------- */
+
+.graveyard__reading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 52rem) {
+  .graveyard__reading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.graveyard-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.25rem;
+  margin: 0;
+  padding: 1.1rem 1.25rem;
+  background: color-mix(in srgb, var(--fog) 85%, var(--ink));
+  border: 1px solid color-mix(in srgb, var(--ghost) 20%, transparent);
+  border-radius: 0.9rem;
+}
+
+@media (max-width: 36rem) {
+  .graveyard-legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.graveyard-legend__item {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 0.75rem;
+}
+
+.graveyard-legend__icon {
+  grid-row: 1 / span 2;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.graveyard-legend__item dt {
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--bone);
+}
+
+.graveyard-legend__item dd {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--bone);
+}
+
+.graveyard-legend__stone {
+  fill: var(--scene-stone-top);
+  stroke: var(--bone);
+  stroke-opacity: 0.4;
+}
+
+.graveyard-legend__stone--small {
+  fill: var(--scene-stone-bottom);
+}
+
+.graveyard-legend__ghost {
+  fill: var(--scene-shroud-top);
+  fill-opacity: 0.85;
+}
+
+.graveyard-legend__socket {
+  fill: var(--ink);
+}
+
+.graveyard-legend__fog {
+  fill: var(--scene-grave-mist);
+}
+
+.graveyard-legend__fog--thin {
+  fill-opacity: 0.55;
+}
+
+.graveyard-legend__moon {
+  fill: var(--scene-moon);
+}
+
+.graveyard-legend__moon--blood {
+  fill: var(--scene-blood-moon);
+}
+
+/* The ward: the budget that thickens the fog, and the counts in plain words. */
+.graveyard__ward {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.1rem 1.25rem;
+  background: color-mix(in srgb, var(--fog) 85%, var(--ink));
+  border: 1px solid color-mix(in srgb, var(--ember) 30%, transparent);
+  border-radius: 0.9rem;
+}
+
+.graveyard__ward-title {
+  margin: 0;
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  font-size: 1.3rem;
+  color: var(--bone);
+}
+
+.graveyard__ward .graveyard__summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem 1rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+}
+
+.graveyard__ward .graveyard__summary li {
+  padding-left: 0.75rem;
+  border-left: 2px solid color-mix(in srgb, var(--ghost) 50%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .graveyard-eyes {
+    animation: none;
+  }
+}

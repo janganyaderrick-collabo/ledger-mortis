@@ -255,3 +255,37 @@
     transition: none;
   }
 }
+
+/* Owner revision 6: once the spirits have answered, the import shrinks to one verdict bar above
+   the graveyard: a small label, the line of the guide and Start over, side by side. */
+.import--done {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 0.85rem 1.25rem;
+}
+
+.import--done .import__title {
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ghost);
+  text-shadow: none;
+}
+
+.import--done .import__btn--start-over {
+  align-self: center;
+}
+
+.import--done .import__issues {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 40rem) {
+  .import--done {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

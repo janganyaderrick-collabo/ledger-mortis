@@ -129,7 +129,8 @@
   opacity: 0.32;
 }
 
-/* The message burns into the top of the board, letter by letter. */
+/* The message burns into the top of the board, letter by letter. Each letter changes only its
+   opacity and scale, so the board is never repainted while it spells. */
 .spirit-board__message {
   position: absolute;
   left: 30%;
@@ -169,7 +170,6 @@
   0% {
     opacity: 0;
     transform: scale(1.6);
-    filter: blur(4px);
   }
   40% {
     opacity: 1;
@@ -177,7 +177,6 @@
   100% {
     opacity: 1;
     transform: scale(1);
-    filter: blur(0);
   }
 }
 

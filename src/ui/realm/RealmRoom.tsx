@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
-import type { ReactElement, ReactNode, RefObject } from 'react';
+import type { CSSProperties, ReactElement, ReactNode, RefObject } from 'react';
 import { FadeMask, FogSheet, GROUND_RECIPE, LAYER_RECIPES } from '../atmosphere/FogSheet';
 import { useReducedMotion } from '../atmosphere/use-reduced-motion';
 import {
@@ -47,6 +47,26 @@ const EYES: readonly EyePair[] = [
 
 const EYE_MAX_X = 4.5;
 const EYE_MAX_Y = 2.2;
+// The box of one pair of eyes with its glow, and the radius of a flame halo, in room units.
+const EYE_BOX_WIDTH = 140;
+const EYE_BOX_HEIGHT = 44;
+const FLAME_RADIUS = 30;
+
+// A box of the room in percent of the frame, which has the shape of the view box and covers the
+// viewport the way the svg layers do (preserveAspectRatio slice).
+function framePlace(x: number, y: number, width: number): CSSProperties {
+  const percent = (value: number, of: number): string =>
+    `${String(Math.round((value * 10000) / of) / 100)}%`;
+  return { left: percent(x, WIDTH), top: percent(y, HEIGHT), width: percent(width, WIDTH) };
+}
+
+function Frame({ children }: { readonly children: ReactNode }): ReactElement {
+  return (
+    <div className="realm-room__layer">
+      <div className="realm-room__frame">{children}</div>
+    </div>
+  );
+}
 
 function Layer({
   className,
@@ -143,7 +163,6 @@ export function RealmRoom({ possessed }: RealmRoomProps): ReactElement {
     floor: `${base}-floor`,
     stain: `${base}-stain`,
     pool: `${base}-pool`,
-    flame: `${base}-flame`,
     eyeEmber: `${base}-eye-ember`,
     eyeGhost: `${base}-eye-ghost`,
     vignette: `${base}-vignette`,
@@ -219,16 +238,9 @@ export function RealmRoom({ possessed }: RealmRoomProps): ReactElement {
           ))}
         </Layer>
 
-        {/* The candles, seen from above: a wax disc with drips, a wick and a flame halo. */}
+        {/* The candles, seen from above: a wax disc with drips and a wick, painted once. */}
         <Layer>
-          <defs>
-            <radialGradient id={ids.flame}>
-              <stop offset="0" className="room-stop--flame-core" stopOpacity="1" />
-              <stop offset="0.25" className="room-stop--flame" stopOpacity="0.9" />
-              <stop offset="1" className="room-stop--flame" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          {CANDLES.map((candle, index) => (
+          {CANDLES.map((candle) => (
             <g
               key={`${String(candle.x)}`}
               transform={`translate(${String(candle.x)} ${String(candle.y)})`}
@@ -237,21 +249,27 @@ export function RealmRoom({ possessed }: RealmRoomProps): ReactElement {
               <circle className="realm-room__wax" r="26" />
               <circle className="realm-room__wax-top" r="19" />
               <circle className="realm-room__wick" r="2.5" />
-              <g
-                className="realm-room__flame"
-                data-motion="flicker"
-                style={{
-                  animationDuration: `${String(3.3 + (index % 3) * 0.45)}s, 0.7s`,
-                  animationDelay: `${String(2.7 + index * 0.24)}s, ${String(2.1 + index * 0.24)}s`,
-                }}
-              >
-                <g className="realm-room__gust">
-                  <circle r="30" fill={`url(#${ids.flame})`} />
-                </g>
-              </g>
             </g>
           ))}
         </Layer>
+
+        {/* The flames: one small box each, so a flicker never repaints the room. */}
+        <Frame>
+          {CANDLES.map((candle, index) => (
+            <span
+              key={`${String(candle.x)}`}
+              className="realm-room__flame"
+              data-motion="flicker"
+              style={{
+                ...framePlace(candle.x - FLAME_RADIUS, candle.y - FLAME_RADIUS, 2 * FLAME_RADIUS),
+                animationDuration: `${String(3.3 + (index % 3) * 0.45)}s, 0.7s`,
+                animationDelay: `${String(2.7 + index * 0.24)}s, ${String(2.1 + index * 0.24)}s`,
+              }}
+            >
+              <span className="realm-room__gust" />
+            </span>
+          ))}
+        </Frame>
 
         {/* Cobwebs in the four corners. */}
         <Layer>
@@ -275,7 +293,6 @@ export function RealmRoom({ possessed }: RealmRoomProps): ReactElement {
             <g fillOpacity="0.22">
               <FogSheet
                 recipe={LAYER_RECIPES[2] ?? GROUND_RECIPE}
-                churnSeconds={null}
                 filterId={`${base}-mist-a`}
                 maskId={ids.mistMask}
                 className=""
@@ -304,7 +321,6 @@ export function RealmRoom({ possessed }: RealmRoomProps): ReactElement {
             <g fillOpacity="0.16">
               <FogSheet
                 recipe={GROUND_RECIPE}
-                churnSeconds={null}
                 filterId={`${base}-mist-b`}
                 maskId={`${ids.mistMask}-b`}
                 className=""
@@ -328,8 +344,9 @@ export function RealmRoom({ possessed }: RealmRoomProps): ReactElement {
           <rect width={WIDTH} height={HEIGHT} fill={`url(#${ids.vignette})`} />
         </Layer>
 
-        {/* Something watches from the dark. */}
-        <Layer>
+        {/* Something watches from the dark. Each pair is a small box of its own: a blink moves
+            the box, and a glance repaints only that pair. */}
+        <svg className="realm-room__defs" focusable="false">
           <defs>
             <radialGradient id={ids.eyeEmber}>
               <stop offset="0" className="room-stop--eye-ember" stopOpacity="0.55" />
@@ -340,13 +357,23 @@ export function RealmRoom({ possessed }: RealmRoomProps): ReactElement {
               <stop offset="1" className="room-stop--eye-ghost" stopOpacity="0" />
             </radialGradient>
           </defs>
+        </svg>
+        <Frame>
           {EYES.map((pair) => (
-            <g
+            <span
               key={pair.x}
+              className="realm-room__eye-pair"
               data-eye=""
-              transform={`translate(${String(pair.x)} ${String(pair.y)}) scale(${String(pair.scale)})`}
+              style={{
+                ...framePlace(
+                  pair.x - (EYE_BOX_WIDTH / 2) * pair.scale,
+                  pair.y - (EYE_BOX_HEIGHT / 2) * pair.scale,
+                  EYE_BOX_WIDTH * pair.scale,
+                ),
+                aspectRatio: `${String(EYE_BOX_WIDTH)} / ${String(EYE_BOX_HEIGHT)}`,
+              }}
             >
-              <g
+              <span
                 className={`realm-eye realm-eye--${pair.tone}`}
                 data-motion="blink"
                 style={{
@@ -354,12 +381,18 @@ export function RealmRoom({ possessed }: RealmRoomProps): ReactElement {
                   animationDuration: `${String(pair.blink)}s, 0.7s`,
                 }}
               >
-                <Eye cx={-24} gradient={pair.tone === 'ember' ? ids.eyeEmber : ids.eyeGhost} />
-                <Eye cx={24} gradient={pair.tone === 'ember' ? ids.eyeEmber : ids.eyeGhost} />
-              </g>
-            </g>
+                <svg
+                  className="realm-room__eye-svg"
+                  focusable="false"
+                  viewBox={`${String(-EYE_BOX_WIDTH / 2)} ${String(-EYE_BOX_HEIGHT / 2)} ${String(EYE_BOX_WIDTH)} ${String(EYE_BOX_HEIGHT)}`}
+                >
+                  <Eye cx={-24} gradient={pair.tone === 'ember' ? ids.eyeEmber : ids.eyeGhost} />
+                  <Eye cx={24} gradient={pair.tone === 'ember' ? ids.eyeEmber : ids.eyeGhost} />
+                </svg>
+              </span>
+            </span>
           ))}
-        </Layer>
+        </Frame>
       </div>
     </div>
   );

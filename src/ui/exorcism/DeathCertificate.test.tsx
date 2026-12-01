@@ -49,6 +49,16 @@ describe('DeathCertificate button', () => {
     expect(screen.getByRole('button', { name: BUTTON })).toBeInTheDocument();
   });
 
+  it('Req 20.12: sits on a strip that says the certificate holds no amount and no name', () => {
+    render(<DeathCertificate state={stateWith(1)} />);
+    const button = screen.getByRole('button', { name: BUTTON });
+    expect(button).toHaveClass('death-certificate__button');
+    expect(button.parentElement).toHaveClass('death-certificate');
+    expect(
+      screen.getByText(/shows only counts, ranges and your Soul Score, never an amount or a name/),
+    ).toBeInTheDocument();
+  });
+
   it('Req 14.2, 14.3, 14.4: click calls the PNG function with a private certificate SVG', async () => {
     const user = userEvent.setup();
     render(<DeathCertificate state={stateWith(2)} />);

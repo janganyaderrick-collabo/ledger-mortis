@@ -4,9 +4,18 @@
  * over one second. Both play once. The real Ghost group appears and disappears at once.
  */
 
-/* Req 6.2: the copy rises 48 units and turns 160 degrees while its opacity falls from 1 to 0. */
+/* Req 20.4: the copy is a layer of its own over the stage. */
+.ghost-dissolve-copy {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Req 6.2: the copy rises 48 units and turns 160 degrees while its opacity falls from 1 to 0. It
+   turns around the middle of the figure. */
 .ghost-dissolve {
-  transform-origin: 0 32px;
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 36%;
   animation: ghost-dissolve 1s ease-in forwards;
 }
 

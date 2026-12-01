@@ -47,6 +47,19 @@ recipe table (`voice-recipes.ts`) of layers (sample, rate, gain, delay, pan) per
 replaces the waiting cue, fades a running voice out on a new cue or on mute, and falls back to the synthesised
 laugh. The graph per voice: buffer sources at the slowed rate -> gain -> stereo panner -> bus -> low shelf ->
 dry, echo and seeded reverb -> limiter, plus a 55 Hz drone and a silent keeper whose end marks the voice as over.
+**Owner revision 6.** The haunted graveyard (Requirement 20). The Scene becomes a stage: a `div` with the aspect
+ratio of the view box that stacks layers sharing one box. The still Scene svg (sky, stars, moon, trees, fence,
+ground, the rising grave-mist fog rectangle) is painted once; each moving part is an HTML layer box placed in
+percent by `scene-geometry.ts` and moved only by `transform` or `opacity`: star glints, the moon halo, eyes in the
+trees, the ground fog, one box per mist sheet (the turbulence never animates; Churn is removed), the shafts as one
+breathing box, every Ghost (a still svg of its figure inside rise, echo, roam, bob and sway wrappers, with shared
+defs), the Dissolve_Copies, and a vignette below the stones. The stones are a second still svg above the mist, so
+the epitaphs stay sharp. Over budget the moon, horizon and vignette bleed (`isBloodMoon`), and a haunted grave
+leaks cold light. Around the stage: the steps of the ritual, the legend "How to read the graveyard", the ward
+(budget and summary), the Exorcism (`ExorcismAltar.tsx`: a coffin card per Ghost with one Banish button, a soul
+lantern for the Soul_Score) and the Death_Certificate strip. The realm room draws its flames and eyes as small
+boxes in a cover frame (Criterion 19.14). Where the sections below place mist, ghosts or the twinkle inside the
+Scene svg, or describe the Churn, Requirement 20 wins.
 ## Architecture
 
 ```mermaid
@@ -995,6 +1008,17 @@ most 2 seconds for a Sound_Cue and at most 6 seconds for an Ambient_Event; and t
 0.25.
 
 **Validates: Requirements 9.10, 9.11**
+
+### Property 27: [P1] Stage geometry places layers in percent, keeps signs and order, and bleeds only over budget
+
+_For any_ Scene size from 1 to 4000 units, a box that fills the Scene is 0, 0, 100 and 100 percent and every box
+scales linearly; a Scene size of zero or a non-number never divides by zero. _For any_ home, the Ghost box is
+centred on it with a fixed size of 160 by 170 units. _For any_ distance and layer size, `layerPercent` keeps the
+sign and converts back within 0.1 percent of the layer. `riseDelaySeconds` starts at 1.2 seconds, never shrinks
+with the order and stays within 4.8 seconds. `isBloodMoon(spent, budget)` is exactly `spent > budget` (a budget
+below 1 counts as 1), and more spending never heals the moon.
+
+**Validates: Requirements 20.2, 20.4, 20.5, 20.6**
 
 ### Redundancy check across properties
 

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import type { GhostIds } from '../atmosphere/GhostDefs';
-import { GhostFigure, cssVars } from '../atmosphere/GhostFigure';
-import type { GhostPlacement } from './RoamingGhost';
+import { cssVars } from '../atmosphere/GhostFigure';
+import { FigureLayer, boxStyle, viewBoxOf } from './RoamingGhost';
+import type { GhostPlacement, SceneSize } from './RoamingGhost';
+import { ghostBox } from './scene-geometry';
 import './FadeInGhost.css';
 
 // Req 6.5: at most 3 copies play at the same time; a fourth banish removes the oldest copy.
@@ -111,47 +113,46 @@ export function useGhostTransitions(
 export interface DissolveCopyProps {
   readonly entry: DissolveEntry;
   readonly ids: GhostIds;
+  readonly scene: SceneSize;
   readonly onEnd: (key: number) => void;
 }
 
-// Req 6.1 to 6.4: a decorative copy of a banished Ghost at its home position. The figure swirls
-// upward and fades in one second while 6 particles rise; the copy leaves the Scene when the
-// animation ends (the animationend event, no timer).
-export function DissolveCopy({ entry, ids, onEnd }: DissolveCopyProps): ReactElement {
+// Req 6.1 to 6.4, 20.4: a decorative copy of a banished Ghost at its home position, in a layer of
+// its own. The figure swirls upward and fades in one second while 6 particles rise; the copy leaves
+// the stage when the animation ends (the animationend event, no timer).
+export function DissolveCopy({ entry, ids, scene, onEnd }: DissolveCopyProps): ReactElement {
   const { placement } = entry;
+  const box = ghostBox(placement.x, placement.y);
   return (
-    <g
+    <div
       className="ghost-dissolve-copy"
       aria-hidden="true"
-      transform={`translate(${String(placement.x)} ${String(placement.y)})`}
+      style={boxStyle(box, scene)}
       onAnimationEnd={(event) => {
         const fromParticle =
           event.target instanceof Element && event.target.classList.contains('ghost-particle');
         if (!fromParticle) onEnd(entry.key);
       }}
     >
-      <g className="ghost-dissolve" data-motion="dissolve">
-        <GhostFigure
-          ids={ids}
-          variant={placement.variant}
-          depth={placement.depth}
-          scalePercent={placement.scalePercent}
-        />
-      </g>
-      {PARTICLES.map((particle) => (
-        <circle
-          key={particle.dx}
-          className="ghost-particle"
-          data-motion="particle"
-          cx="0"
-          cy={PARTICLE_START_Y}
-          r={particle.r}
-          style={cssVars({
-            '--dx': `${String(particle.dx)}px`,
-            '--dy': `${String(particle.dy)}px`,
-          })}
-        />
-      ))}
-    </g>
+      <div className="ghost-dissolve" data-motion="dissolve">
+        <FigureLayer placement={placement} ids={ids} box={box} />
+      </div>
+      <svg className="graveyard-spirit__svg" viewBox={viewBoxOf(box)} focusable="false">
+        {PARTICLES.map((particle) => (
+          <circle
+            key={particle.dx}
+            className="ghost-particle"
+            data-motion="particle"
+            cx={placement.x}
+            cy={placement.y + PARTICLE_START_Y}
+            r={particle.r}
+            style={cssVars({
+              '--dx': `${String(particle.dx)}px`,
+              '--dy': `${String(particle.dy)}px`,
+            })}
+          />
+        ))}
+      </svg>
+    </div>
   );
 }

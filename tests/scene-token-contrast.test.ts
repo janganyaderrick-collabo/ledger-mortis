@@ -36,6 +36,11 @@ const SCENE_TOKENS = [
   'scene-scrim',
   'scene-paper-edge',
   'scene-paper-stain',
+  'scene-grave-mist',
+  'scene-blood-moon',
+  'scene-blood-glow',
+  'scene-blood-sky',
+  'scene-grave-glow',
 ] as const;
 
 interface Rgba {

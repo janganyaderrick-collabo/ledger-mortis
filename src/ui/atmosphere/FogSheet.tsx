@@ -7,7 +7,6 @@ import './FogSheet.css';
 // softens the edges.
 export interface FogRecipe {
   readonly frequency: string; // baseFrequency "x y"
-  readonly churnPeak: string; // baseFrequency at the middle of the Churn, at most 15 percent higher
   readonly octaves: number;
   readonly seed: number;
   readonly slope: string;
@@ -19,7 +18,6 @@ export interface FogRecipe {
 export const LAYER_RECIPES: readonly FogRecipe[] = [
   {
     frequency: '0.0060 0.0180',
-    churnPeak: '0.00672 0.0198',
     octaves: 4,
     seed: 3,
     slope: '2.2',
@@ -28,7 +26,6 @@ export const LAYER_RECIPES: readonly FogRecipe[] = [
   },
   {
     frequency: '0.0075 0.0210',
-    churnPeak: '0.0084 0.0231',
     octaves: 4,
     seed: 11,
     slope: '2.3',
@@ -37,7 +34,6 @@ export const LAYER_RECIPES: readonly FogRecipe[] = [
   },
   {
     frequency: '0.0090 0.0240',
-    churnPeak: '0.01008 0.0264',
     octaves: 4,
     seed: 19,
     slope: '2.4',
@@ -46,7 +42,6 @@ export const LAYER_RECIPES: readonly FogRecipe[] = [
   },
   {
     frequency: '0.0110 0.0280',
-    churnPeak: '0.01232 0.0308',
     octaves: 3,
     seed: 27,
     slope: '2.6',
@@ -55,7 +50,6 @@ export const LAYER_RECIPES: readonly FogRecipe[] = [
   },
   {
     frequency: '0.0130 0.0320',
-    churnPeak: '0.01456 0.0352',
     octaves: 3,
     seed: 35,
     slope: '2.8',
@@ -67,7 +61,6 @@ export const LAYER_RECIPES: readonly FogRecipe[] = [
 // Req 4.13: the vertical frequency is more than 3 times the horizontal one, so the fog streaks.
 export const GROUND_RECIPE: FogRecipe = {
   frequency: '0.012 0.05',
-  churnPeak: '0.012 0.05',
   octaves: 4,
   seed: 43,
   slope: '3.0',
@@ -78,12 +71,11 @@ export const GROUND_RECIPE: FogRecipe = {
 export interface FogFilterProps {
   readonly id: string;
   readonly recipe: FogRecipe;
-  // Req 4.16: seconds of one Churn cycle, or null for a still turbulence.
-  readonly churnSeconds: number | null;
 }
 
-// Req 4.8, 4.9: turbulence, alpha matrix, composite "in" and a blur of 2 to 4 units.
-export function FogFilter({ id, recipe, churnSeconds }: FogFilterProps): ReactElement {
+// Req 4.8, 4.9: turbulence, alpha matrix, composite "in" and a blur of 2 to 4 units. Req 20.3:
+// the turbulence never animates (no Churn), so the browser paints each sheet once and moves it.
+export function FogFilter({ id, recipe }: FogFilterProps): ReactElement {
   return (
     <filter id={id} x="-5%" y="-20%" width="110%" height="140%" colorInterpolationFilters="sRGB">
       <feTurbulence
@@ -92,19 +84,7 @@ export function FogFilter({ id, recipe, churnSeconds }: FogFilterProps): ReactEl
         numOctaves={recipe.octaves}
         seed={recipe.seed}
         result="noise"
-      >
-        {churnSeconds === null ? null : (
-          <animate
-            attributeName="baseFrequency"
-            values={`${recipe.frequency}; ${recipe.churnPeak}; ${recipe.frequency}`}
-            keyTimes="0;0.5;1"
-            calcMode="spline"
-            keySplines="0.4 0 0.6 1;0.4 0 0.6 1"
-            dur={`${String(churnSeconds)}s`}
-            repeatCount="indefinite"
-          />
-        )}
-      </feTurbulence>
+      />
       <feColorMatrix
         in="noise"
         type="matrix"
@@ -158,8 +138,6 @@ export interface FogRectProps {
   readonly y: number;
   readonly width: number;
   readonly height: number;
-  // The value of data-motion when the rectangle itself is animated.
-  readonly motion?: string;
 }
 
 export function FogRect({
@@ -170,12 +148,10 @@ export function FogRect({
   y,
   width,
   height,
-  motion,
 }: FogRectProps): ReactElement {
   return (
     <rect
       className={`fog-sheet ${className}`}
-      data-motion={motion}
       x={x}
       y={y}
       width={width}
@@ -188,15 +164,14 @@ export function FogRect({
 
 export interface FogSheetProps extends FogRectProps {
   readonly recipe: FogRecipe;
-  readonly churnSeconds: number | null;
 }
 
 // Req 4.8, 4.9: one Fog_Sheet is one rectangle with its own filter.
-export function FogSheet({ recipe, churnSeconds, ...rect }: FogSheetProps): ReactElement {
+export function FogSheet({ recipe, ...rect }: FogSheetProps): ReactElement {
   return (
     <>
       <defs>
-        <FogFilter id={rect.filterId} recipe={recipe} churnSeconds={churnSeconds} />
+        <FogFilter id={rect.filterId} recipe={recipe} />
       </defs>
       <FogRect {...rect} />
     </>

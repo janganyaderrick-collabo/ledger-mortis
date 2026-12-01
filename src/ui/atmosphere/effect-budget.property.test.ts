@@ -27,7 +27,6 @@ describe('effect budget properties', () => {
       const better = EFFECT_BUDGET[ORDER[index - 1] ?? 'full'];
       const worse = EFFECT_BUDGET[ORDER[index] ?? 'minimal'];
       expect(worse.layerCap).toBeLessThanOrEqual(better.layerCap);
-      expect(worse.churnCap).toBeLessThanOrEqual(better.churnCap);
       expect(worse.shaftCap).toBeLessThanOrEqual(better.shaftCap);
       expect(worse.echoGhostCap).toBeLessThanOrEqual(better.echoGhostCap);
     }

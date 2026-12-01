@@ -25,6 +25,23 @@
   height: 100%;
 }
 
+/* A frame with the shape of the view box that covers the viewport like the svg layers do, so
+   small boxes placed in percent of it line up with the drawing. */
+.realm-room__frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 100vh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+}
+
+.realm-room__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
 .realm-room__chalk,
 .realm-room__pools,
 .realm-room__mist {
@@ -43,12 +60,6 @@
 }
 .room-stop--candle {
   stop-color: var(--ember);
-}
-.room-stop--flame-core {
-  stop-color: color-mix(in srgb, var(--scene-window) 50%, var(--bone));
-}
-.room-stop--flame {
-  stop-color: var(--scene-window);
 }
 .room-stop--ink {
   stop-color: var(--ink);
@@ -146,8 +157,8 @@
 
 /* Each flame lights after the gate opens, then flickers by scale (never by brightness). */
 .realm-room__flame {
-  transform-box: fill-box;
-  transform-origin: center;
+  position: absolute;
+  aspect-ratio: 1;
   animation:
     room-flame-flicker 3.3s ease-in-out infinite,
     room-flame-ignite 0.7s ease-out backwards;
@@ -183,8 +194,15 @@
 }
 
 .realm-room__gust {
-  transform-box: fill-box;
-  transform-origin: center;
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    color-mix(in srgb, var(--scene-window) 50%, var(--bone)),
+    color-mix(in srgb, var(--scene-window) 90%, transparent) 25%,
+    transparent
+  );
 }
 
 /* Cobwebs. */
@@ -220,9 +238,18 @@
 }
 
 /* The watching eyes: they open one by one, then blink now and then. */
+.realm-room__eye-pair {
+  position: absolute;
+}
+.realm-room__eye-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
 .realm-eye {
-  transform-box: fill-box;
-  transform-origin: center;
+  position: absolute;
+  inset: 0;
   animation:
     room-eye-blink 8s ease-in-out infinite,
     room-eye-open 0.7s ease-out backwards;

@@ -5,17 +5,17 @@ export type EffectTier = 'full' | 'reduced' | 'minimal';
 
 export interface EffectBudget {
   readonly layerCap: number;
-  readonly churnCap: number;
   readonly shaftCap: number;
   readonly echoGhostCap: number;
   readonly displaceShroud: boolean;
 }
 
-// Req 4.17: the caps of the three tiers, from the best look to the cheapest.
+// Req 4.17, 20.3: the caps of the three tiers, from the best look to the cheapest. The Churn of
+// Requirement 4.16 is gone (owner revision 6), so no tier has a Churn cap.
 export const EFFECT_BUDGET: Readonly<Record<EffectTier, EffectBudget>> = {
-  full: { layerCap: 5, churnCap: 2, shaftCap: 3, echoGhostCap: 4, displaceShroud: true },
-  reduced: { layerCap: 4, churnCap: 1, shaftCap: 3, echoGhostCap: 2, displaceShroud: true },
-  minimal: { layerCap: 3, churnCap: 0, shaftCap: 1, echoGhostCap: 0, displaceShroud: false },
+  full: { layerCap: 5, shaftCap: 3, echoGhostCap: 4, displaceShroud: true },
+  reduced: { layerCap: 4, shaftCap: 3, echoGhostCap: 2, displaceShroud: true },
+  minimal: { layerCap: 3, shaftCap: 1, echoGhostCap: 0, displaceShroud: false },
 };
 
 // Req 5.10: at most 8 Ghosts roam. The Scene counts this many at most.

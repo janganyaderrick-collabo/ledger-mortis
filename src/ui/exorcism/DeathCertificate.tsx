@@ -12,6 +12,7 @@ import { buildCertificateSvgText } from '../../core/analysis/certificate-text';
 import type { CertificateCounts } from '../../core/analysis/certificate-text';
 import type { AppState } from '../state/app-state';
 import { downloadCertificatePng } from './certificate-export';
+import './DeathCertificate.css';
 
 export const CERTIFICATE_BUTTON_LABEL = 'Download Death Certificate';
 
@@ -35,18 +36,7 @@ export function certificateCountsFor(
   };
 }
 
-// Req 15.7: --blood-text for red text.
-const BUTTON_STYLE: CSSProperties = {
-  minHeight: '44px',
-  padding: '0.5rem 1rem',
-  font: 'inherit',
-  fontWeight: 700,
-  cursor: 'pointer',
-  backgroundColor: 'var(--surface-bg)',
-  color: 'var(--surface-text)',
-  border: '2px solid var(--surface-text)',
-  borderRadius: '0.5rem',
-};
+// Req 15.7: --blood-text for red text. The button look lives in DeathCertificate.css.
 const ERROR_STYLE: CSSProperties = { margin: 0, color: 'var(--blood-text)', fontWeight: 700 };
 
 export interface DeathCertificateProps {
@@ -75,8 +65,12 @@ export function DeathCertificate({ state }: DeathCertificateProps): ReactElement
   };
 
   return (
-    <div>
-      <button type="button" style={BUTTON_STYLE} onClick={download}>
+    <div className="death-certificate">
+      <p className="death-certificate__note">
+        The exorcism is written down. The certificate shows only counts, ranges and your Soul Score,
+        never an amount or a name.
+      </p>
+      <button type="button" className="death-certificate__button" onClick={download}>
         {CERTIFICATE_BUTTON_LABEL}
       </button>
       {failed ? (

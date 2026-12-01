@@ -24,6 +24,8 @@ export interface SceneIds {
   readonly stoneShade: string;
   readonly stoneShadow: string;
   readonly stoneTexture: string;
+  readonly fogRise: string;
+  readonly graveGlow: string;
 }
 
 // Req 12.12: every id of the Scene starts with one id built from useId, so two Scenes never clash.
@@ -41,6 +43,8 @@ export function sceneIds(base: string): SceneIds {
     stoneShade: `${base}-stone-shade`,
     stoneShadow: `${base}-stone-shadow`,
     stoneTexture: `${base}-stone-texture`,
+    fogRise: `${base}-fog-rise`,
+    graveGlow: `${base}-grave-glow`,
   };
 }
 
@@ -209,6 +213,25 @@ function BackdropDefs({ ids }: DefsProps): ReactElement {
         <stop offset="0" className="graveyard__stop graveyard__stop--dark" stopOpacity="0" />
         <stop offset="1" className="graveyard__stop graveyard__stop--dark" stopOpacity="0.7" />
       </linearGradient>
+      {/* Req 20.7: the Module 2 fog rises from the ground: clear in the sky, thickest below. */}
+      <linearGradient id={ids.fogRise} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" className="graveyard__stop graveyard__stop--grave-mist" stopOpacity="0" />
+        <stop
+          offset="0.45"
+          className="graveyard__stop graveyard__stop--grave-mist"
+          stopOpacity="0.35"
+        />
+        <stop offset="1" className="graveyard__stop graveyard__stop--grave-mist" stopOpacity="1" />
+      </linearGradient>
+      {/* Req 20.8: the cold light that leaks out of a haunted grave. */}
+      <radialGradient id={ids.graveGlow}>
+        <stop
+          offset="0"
+          className="graveyard__stop graveyard__stop--grave-glow"
+          stopOpacity="0.7"
+        />
+        <stop offset="1" className="graveyard__stop graveyard__stop--grave-glow" stopOpacity="0" />
+      </radialGradient>
       <filter id={ids.moonBlur} x="-50%" y="-50%" width="200%" height="200%">
         <feGaussianBlur stdDeviation="7" />
       </filter>
@@ -288,11 +311,12 @@ const CRATERS = [
   { dx: 0, dy: 2, r: 5 },
 ];
 
-// Req 2.5, 2.6: a moon with a core of 46 units, a glow of 140 and a halo that breathes every 10 s.
+// Req 2.5, 2.6, 20.3: a moon with a core of 46 units and a glow of 140. The Scene is still; the
+// halo breathes in a stage layer of its own (GraveyardStage), so the Scene is painted once.
 function Moon({ ids, x, y }: MoonProps): ReactElement {
   return (
     <g className="graveyard__layer graveyard__layer--moon graveyard__moon" aria-hidden="true">
-      <g className="graveyard__moon-halo" data-motion="moon-halo">
+      <g className="graveyard__moon-halo">
         <circle cx={x} cy={y} r={MOON_GLOW_RADIUS} fill={urlRef(ids.halo)} />
         <circle
           className="graveyard__moon-bloom"
@@ -302,7 +326,13 @@ function Moon({ ids, x, y }: MoonProps): ReactElement {
           filter={urlRef(ids.moonBlur)}
         />
       </g>
-      <circle cx={x} cy={y} r={MOON_RADIUS} fill={urlRef(ids.moonBody)} />
+      <circle
+        className="graveyard__moon-core"
+        cx={x}
+        cy={y}
+        r={MOON_RADIUS}
+        fill={urlRef(ids.moonBody)}
+      />
       {CRATERS.map((crater) => (
         <circle
           key={`${String(crater.dx)}-${String(crater.dy)}`}
@@ -339,7 +369,8 @@ export interface BackdropProps {
   readonly rows: number;
 }
 
-// Req 2.1, 2.12: sky, stars, moon, trees, fence and ground, back to front. Every group is
+// Req 2.1, 2.12, 20.3: sky, stars, moon, trees, fence and ground, back to front, all still (the
+// twinkle of 12 stars is a stage layer above). Every group is
 // decoration, so every group carries aria-hidden="true".
 export function Backdrop({ ids, width, height, rows }: BackdropProps): ReactElement {
   const stars = useMemo(() => starField(width, HORIZON_Y), [width]);
@@ -366,30 +397,17 @@ export function Backdrop({ ids, width, height, rows }: BackdropProps): ReactElem
         />
       </g>
       <g className="graveyard__layer graveyard__layer--stars" aria-hidden="true">
-        {stars.map((star, index) =>
-          star.twinkle ? (
-            <circle
-              key={`star-${String(index)}`}
-              className="graveyard__star graveyard__star--twinkle"
-              data-motion="star"
-              cx={star.x}
-              cy={star.y}
-              r={star.radius}
-              style={{
-                animationDuration: `${String(star.periodSeconds)}s`,
-                animationDelay: `-${String((index * 3) % star.periodSeconds)}s`,
-              }}
-            />
-          ) : (
-            <circle
-              key={`star-${String(index)}`}
-              className="graveyard__star"
-              cx={star.x}
-              cy={star.y}
-              r={star.radius}
-            />
-          ),
-        )}
+        {stars.map((star, index) => (
+          <circle
+            key={`star-${String(index)}`}
+            className={
+              star.twinkle ? 'graveyard__star graveyard__star--twinkle' : 'graveyard__star'
+            }
+            cx={star.x}
+            cy={star.y}
+            r={star.radius}
+          />
+        ))}
       </g>
       <Moon ids={ids} x={Math.round(width * 0.84)} y={58} />
       <g className="graveyard__layer graveyard__layer--trees" aria-hidden="true">

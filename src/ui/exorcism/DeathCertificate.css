@@ -1,0 +1,50 @@
+/*
+ * Owner revision 6: the Death Certificate is the last step of the ritual, a sealed strip under the
+ * Exorcism. Tokens only, no outline removal. Ink on bone and bone on the panel are checked in
+ * tests/graveyard-contrast.test.ts.
+ */
+.death-certificate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  box-sizing: border-box;
+  width: min(100% - 2rem, 72rem);
+  margin: 1.25rem auto 0;
+  padding: 1rem 1.4rem;
+  color: var(--bone);
+  background: color-mix(in srgb, var(--fog) 85%, var(--ink));
+  border: 1px solid color-mix(in srgb, var(--ember) 45%, transparent);
+  border-radius: 0.9rem;
+}
+
+.death-certificate__note {
+  flex: 1 1 20rem;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.death-certificate__button {
+  min-height: 44px;
+  padding: 0.6rem 1.4rem;
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--ink);
+  background: var(--bone);
+  border: 2px solid var(--bone);
+  border-radius: 0.5rem;
+}
+
+.death-certificate__button:hover {
+  background: color-mix(in srgb, var(--bone) 85%, var(--ember));
+}
+
+.death-certificate > [role='alert'] {
+  flex-basis: 100%;
+}

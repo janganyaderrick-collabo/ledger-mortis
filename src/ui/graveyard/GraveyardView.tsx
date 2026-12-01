@@ -1,10 +1,9 @@
 import { useId } from 'react';
-import type { Dispatch, ReactElement } from 'react';
+import type { CSSProperties, Dispatch, ReactElement } from 'react';
 import {
   MAX_TOMBSTONE_SIZE,
   MIN_TOMBSTONE_SIZE,
   fogLevel,
-  formatMoney,
   ghostShare,
   savingsTotal,
   soulScore,
@@ -23,15 +22,18 @@ import { CurrencySelect } from '../import/CurrencySelect';
 import type { Action, AppState } from '../state/app-state';
 import { Backdrop, sceneIds, urlRef } from './Backdrop';
 import type { SceneIds } from './Backdrop';
-import { BanishButton } from './BanishButton';
 import { BudgetInput } from './BudgetInput';
 import { DissolveCopy, useGhostTransitions } from './DissolveCopy';
+import { ExorcismAltar, moneyText, monthsText } from './ExorcismAltar';
+import { GraveyardLegend } from './GraveyardLegend';
 import { GroundFog } from './GroundFog';
 import { Mist } from './Mist';
 import { mistTable } from './mist-table';
 import { RoamingGhost } from './RoamingGhost';
-import type { GhostPlacement } from './RoamingGhost';
+import type { GhostPlacement, SceneSize } from './RoamingGhost';
 import { roamDistance, roamPlan } from './roam-plan';
+import { isBloodMoon, riseDelaySeconds } from './scene-geometry';
+import { SkyEffects, Vignette } from './StageEffects';
 import {
   RIP_MIN_SIZE,
   crackPaths,
@@ -50,30 +52,25 @@ import {
 } from './tombstone-layout';
 import type { GraveyardLayout } from './tombstone-layout';
 import './GraveyardView.css';
+import './GraveyardStage.css';
 
 export interface GraveyardViewProps {
   readonly state: AppState;
   readonly dispatch: Dispatch<Action>;
 }
 
-function monthsText(count: number): string {
-  return `seen ${String(count)} ${count === 1 ? 'month' : 'months'}`;
-}
-
-function moneyText(minor: number, currency: string): string {
-  return `${formatMoney({ minor, currency })} ${currency}`;
-}
-
 interface StoneArtProps {
   readonly ids: SceneIds;
   readonly description: string;
   readonly box: StoneBox;
+  readonly haunted: boolean;
 }
 
-// Req 3.1 to 3.6, 3.10: one stone path (rounded, cross or obelisk, inside its slot) with a stone
-// gradient, then decoration on top of it: shade, grain texture, cracks, moss and an engraved RIP.
-// The decoration sits inside the labelled Tombstone group and is hidden from assistive technology.
-function StoneArt({ ids, description, box }: StoneArtProps): ReactElement {
+// Req 3.1 to 3.6, 3.10, 20.8: one stone path (rounded, cross or obelisk, inside its slot) with a
+// stone gradient, then decoration on top of it: shade, grain texture, cracks, moss and an engraved
+// RIP. A haunted grave leaks a cold light at its foot. The decoration sits inside the labelled
+// Tombstone group and is hidden from assistive technology.
+function StoneArt({ ids, description, box, haunted }: StoneArtProps): ReactElement {
   const shape = tombstoneShape(description);
   const outline = stoneOutline(shape, box);
   const rip = box.height >= RIP_MIN_SIZE ? ripPosition(shape, box) : null;
@@ -87,6 +84,17 @@ function StoneArt({ ids, description, box }: StoneArtProps): ReactElement {
         ry="8"
         fill={urlRef(ids.stoneShadow)}
       />
+      {haunted ? (
+        <ellipse
+          className="graveyard__grave-glow"
+          aria-hidden="true"
+          cx={box.x + box.width / 2}
+          cy={box.y + box.height - 2}
+          rx={box.width / 2 + 22}
+          ry="20"
+          fill={urlRef(ids.graveGlow)}
+        />
+      ) : null}
       <path
         className="graveyard__stone"
         data-size={box.height}
@@ -125,9 +133,10 @@ interface PlacementInput {
   readonly tier: EffectTier;
 }
 
-// Req 5.1, 5.5 to 5.7, 5.10, 5.13, 5.17, 5.20, 5.21: where and how each unbanished Ghost is drawn.
-// The order is the drawing order of the Module 2 Scene: tombstone by tombstone, ghost by ghost, so
-// the first Ghost is always near and always roams the whole Scene. No clock and no randomness.
+// Req 5.1, 5.5 to 5.7, 5.10, 5.13, 5.17, 5.20, 5.21, 20.5: where and how each unbanished Ghost is
+// drawn. The order is the drawing order of the Module 2 Scene: tombstone by tombstone, ghost by
+// ghost, so the first Ghost is always near and always roams the whole Scene. No clock and no
+// randomness.
 function placeGhosts({ layout, drawn, haunts, currency, tier }: PlacementInput): GhostPlacement[] {
   const echoGhosts = Math.min(ECHO_GHOSTS, EFFECT_BUDGET[tier].echoGhostCap);
   const placements: GhostPlacement[] = [];
@@ -159,30 +168,11 @@ function placeGhosts({ layout, drawn, haunts, currency, tier }: PlacementInput):
           layout.width,
           DEPTH_TABLE[depth].travelFraction,
         ),
+        riseDelay: riseDelaySeconds(order),
       });
     }
   });
   return placements;
-}
-
-interface BanishItemProps {
-  readonly ghost: Ghost;
-  readonly banished: boolean;
-  readonly dispatch: Dispatch<Action>;
-}
-
-// Req 12.1, 12.3, 12.6, 12.7: one button element per Ghost. Banish turns into Bring back in the
-// same place, so keyboard focus stays on the button of that Ghost.
-function BanishItem({ ghost, banished, dispatch }: BanishItemProps): ReactElement {
-  return (
-    <li className="graveyard__ghost-item">
-      <span>
-        {`${ghost.name}, ${monthsText(ghost.monthsSeen)}: `}
-        <strong>{banished ? 'Banished' : 'Haunting'}</strong>
-      </span>
-      <BanishButton ghost={ghost} banished={banished} dispatch={dispatch} />
-    </li>
-  );
 }
 
 function ghostsOf(view: CurrencyView, stone: Tombstone, banished: ReadonlySet<string>): Ghost[] {
@@ -192,7 +182,8 @@ function ghostsOf(view: CurrencyView, stone: Tombstone, banished: ReadonlySet<st
   );
 }
 
-// Req 10.1 to 10.17, 12.1 to 12.8, 15.1, 15.2, 15.12: SVG graveyard, text summary, banish list.
+// Req 10.1 to 10.17, 12.1 to 12.8, 15.1, 15.2, 15.12, 20.1 to 20.14: the graveyard (Seance) and the
+// Exorcism: the layered Scene, its legend, the budget ward and the banish altar.
 export function GraveyardView({ state, dispatch }: GraveyardViewProps): ReactElement | null {
   // Req 12.12: the ids of gradients and filters come from useId, so two Scenes never share one.
   const base = `gy${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -217,6 +208,41 @@ interface GraveyardSceneProps {
   readonly ghostIdSet: GhostIds;
 }
 
+interface RiteStep {
+  readonly label: string;
+  readonly done: boolean;
+}
+
+// Req 20.1: the three steps of the ritual, so the visitor always sees where they are.
+function RiteSteps({ haunting }: { readonly haunting: number }): ReactElement {
+  const steps: readonly RiteStep[] = [
+    { label: 'Summoned', done: true },
+    { label: 'Read the graves', done: true },
+    { label: 'Banish the ghosts', done: haunting === 0 },
+  ];
+  return (
+    <ol className="graveyard-rite" aria-label="The ritual">
+      {steps.map((step, index) => {
+        const current = !step.done;
+        return (
+          <li
+            key={step.label}
+            className={
+              current ? 'graveyard-rite__step graveyard-rite__step--now' : 'graveyard-rite__step'
+            }
+            aria-current={current ? 'step' : undefined}
+          >
+            <span className="graveyard-rite__number" aria-hidden="true">
+              {String(index + 1)}
+            </span>
+            {step.label}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 // The Scene and the panel for one currency. Its banish and bring-back effects start fresh each
 // time it mounts.
 function GraveyardScene({
@@ -231,6 +257,7 @@ function GraveyardScene({
   const banished = state.banishedSet;
 
   const fog = fogLevel(view.latestMonthTotal, state.budgetMinor);
+  const bloodMoon = isBloodMoon(view.latestMonthTotal, state.budgetMinor);
   const score = soulScore(ghostShare(view.ghosts, banished, view.averageMonthlyOutflow));
   const saved = savingsTotal(view.ghosts, banished);
   const haunting = view.ghosts.filter((ghost) => !banished.has(ghost.id)).length;
@@ -243,9 +270,10 @@ function GraveyardScene({
     drawn.map((stone) => tombstoneSize(stone.total, largest)),
     haunts.map((list) => list.length),
   );
+  const scene: SceneSize = { width: layout.width, height: layout.height };
 
-  // Req 4.2, 4.7, 4.13, 4.15, 4.17: the mist follows the Fog_Level; the tier follows the size of
-  // the scene (rows and roaming Ghosts) and caps the layers, the Churn and the shafts.
+  // Req 4.2, 4.7, 4.15, 4.17: the mist follows the Fog_Level; the tier follows the size of the
+  // scene (rows and roaming Ghosts) and caps the layers, the shafts and the echoes.
   const rows = Math.round(layout.height / CELL_HEIGHT);
   const mist = mistTable(fog);
   const roaming = Math.min(
@@ -255,14 +283,15 @@ function GraveyardScene({
   const tier = effectTier(rows, roaming);
 
   // Req 5.1 to 5.21, 6.1 to 6.9: the Ghosts that are drawn, and the effects of Banish and Bring back.
-  // The real Ghost groups follow the Banished_Set at once; the effects are decoration on top.
+  // The real Ghost layers follow the Banished_Set at once; the effects are decoration on top.
   const placements = placeGhosts({ layout, drawn, haunts, currency, tier });
   const transitions = useGhostTransitions(placements, banished, reducedMotion);
-  const ghostGroup = (placement: GhostPlacement): ReactElement => (
+  const ghostLayer = (placement: GhostPlacement): ReactElement => (
     <RoamingGhost
       key={placement.id}
       placement={placement}
       ids={ghostIdSet}
+      scene={scene}
       reducedMotion={reducedMotion}
       fadeIn={transitions.fadingIn.has(placement.id)}
       onFadeEnd={transitions.endFade}
@@ -270,12 +299,23 @@ function GraveyardScene({
   );
 
   const label = `Graveyard with ${String(view.tombstones.length)} tombstones, ${String(haunting)} ghosts, fog ${String(fog)}% of budget`;
-  const description = `Each tombstone is one place your money went in ${currency}. Taller means more spent. A floating ghost marks a charge that repeats every month. Fog thickens as this month uses more of your budget.`;
+  const description = `Each tombstone is one place your money went in ${currency}. Taller means more spent. A floating ghost marks a charge that repeats every month. Fog thickens as this month uses more of your budget. The moon turns red when this month is over budget.`;
+  const stageStyle: CSSProperties = {
+    aspectRatio: `${String(layout.width)} / ${String(layout.height)}`,
+  };
 
   return (
     <section className="graveyard" aria-labelledby="graveyard-heading">
-      <h2 id="graveyard-heading">The graveyard</h2>
-      <div className="graveyard__layout">
+      <div className="graveyard__head">
+        <h2 id="graveyard-heading" className="graveyard__title">
+          The graveyard
+        </h2>
+        <RiteSteps haunting={haunting} />
+      </div>
+      <div
+        className={bloodMoon ? 'graveyard__stage graveyard__stage--blood' : 'graveyard__stage'}
+        style={stageStyle}
+      >
         <svg
           className="graveyard__svg"
           viewBox={`0 0 ${String(layout.width)} ${String(layout.height)}`}
@@ -299,15 +339,34 @@ function GraveyardScene({
             y="0"
             width={layout.width}
             height={layout.height}
+            fill={urlRef(ids.fogRise)}
             fillOpacity={fogOpacity(fog)}
             data-fog-level={fog}
           />
-          <GroundFog sceneWidth={layout.width} rows={rows} opacity={mist.groundOpacity} />
-          {placements.length > 0 || transitions.copies.length > 0 ? (
+        </svg>
+        {view.ghosts.length > 0 ? (
+          <svg className="graveyard__defs" aria-hidden="true" focusable="false">
             <GhostDefs ids={ghostIdSet} displace={EFFECT_BUDGET[tier].displaceShroud} />
-          ) : null}
-          {placements.filter((placement) => placement.depth === 'far').map(ghostGroup)}
-          <Mist sceneWidth={layout.width} sceneHeight={layout.height} level={mist} tier={tier} />
+          </svg>
+        ) : null}
+        <SkyEffects
+          sceneWidth={layout.width}
+          sceneHeight={layout.height}
+          reducedMotion={reducedMotion}
+        />
+        <GroundFog
+          sceneWidth={layout.width}
+          sceneHeight={layout.height}
+          rows={rows}
+          opacity={mist.groundOpacity}
+        />
+        {placements.filter((placement) => placement.depth === 'far').map(ghostLayer)}
+        <Mist sceneWidth={layout.width} sceneHeight={layout.height} level={mist} tier={tier} />
+        <Vignette />
+        <svg
+          className="graveyard__stones"
+          viewBox={`0 0 ${String(layout.width)} ${String(layout.height)}`}
+        >
           {layout.slots.map((slot, index) => {
             const stone = drawn[index];
             const ghosts = haunts[index];
@@ -326,6 +385,7 @@ function GraveyardScene({
                   ids={ids}
                   description={stone.normalisedDescription}
                   box={{ x: slot.x, y: slot.y, width: slot.width, height: slot.height }}
+                  haunted={ghosts.length > 0}
                 />
                 <text
                   className="graveyard__epitaph"
@@ -344,17 +404,25 @@ function GraveyardScene({
               </g>
             );
           })}
-          {placements.filter((placement) => placement.depth !== 'far').map(ghostGroup)}
-          {transitions.copies.map((entry) => (
-            <DissolveCopy
-              key={entry.key}
-              entry={entry}
-              ids={ghostIdSet}
-              onEnd={transitions.endDissolve}
-            />
-          ))}
         </svg>
-        <div className="graveyard__panel">
+        {placements.filter((placement) => placement.depth !== 'far').map(ghostLayer)}
+        {transitions.copies.map((entry) => (
+          <DissolveCopy
+            key={entry.key}
+            entry={entry}
+            ids={ghostIdSet}
+            scene={scene}
+            onEnd={transitions.endDissolve}
+          />
+        ))}
+      </div>
+      {omitted > 0 ? (
+        <p className="graveyard__omitted">{`and ${String(omitted)} smaller tombstones not drawn`}</p>
+      ) : null}
+      <div className="graveyard__reading">
+        <GraveyardLegend fog={fog} bloodMoon={bloodMoon} />
+        <div className="graveyard__ward">
+          <h3 className="graveyard__ward-title">The ward</h3>
           <CurrencySelect
             currencies={state.views.map((candidate) => candidate.currency)}
             selected={currency}
@@ -376,30 +444,17 @@ function GraveyardScene({
             <li>{`Fog ${String(fog)}% of budget`}</li>
             <li>{`Soul Score ${String(score)}`}</li>
           </ul>
-          {omitted > 0 ? <p>{`and ${String(omitted)} smaller tombstones not drawn`}</p> : null}
-          <p className="graveyard__live" aria-live="polite">
-            {`Saved per year: ${moneyText(saved, currency)}`}
-          </p>
-          <p className="graveyard__live" aria-live="polite">
-            {`Soul Score: ${String(score)}`}
-          </p>
-          <h3>Ghosts</h3>
-          {view.ghosts.length === 0 ? (
-            <p>No ghosts haunt this graveyard. Tap Start over to paste more.</p>
-          ) : (
-            <ul className="graveyard__ghost-list" aria-label="Ghosts">
-              {view.ghosts.map((ghost) => (
-                <BanishItem
-                  key={ghost.id}
-                  ghost={ghost}
-                  banished={banished.has(ghost.id)}
-                  dispatch={dispatch}
-                />
-              ))}
-            </ul>
-          )}
         </div>
       </div>
+      <ExorcismAltar
+        ghosts={view.ghosts}
+        banished={banished}
+        ids={ghostIdSet}
+        dispatch={dispatch}
+        currency={currency}
+        saved={saved}
+        score={score}
+      />
     </section>
   );
 }
