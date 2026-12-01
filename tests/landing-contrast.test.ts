@@ -121,6 +121,43 @@ describe('Summon panel contrast', () => {
     }
   });
 
+  it('Req 14.31: ink text in a carved pumpkin mouth reaches 4.5:1 from the edge (ember) to the candle centre', () => {
+    // The mouth runs from --scene-window at the cut edge to --scene-window mixed with 45 percent
+    // --bone at the centre; the flickering candle over it adds at most 40 percent of --bone.
+    // Each of those is a background for ink text.
+    const edge = token('scene-window');
+    const centre = blend(edge, 0.55, token('bone'));
+    for (const background of [
+      edge,
+      centre,
+      blend(token('bone'), 0.4, edge),
+      blend(token('bone'), 0.4, centre),
+    ]) {
+      expect(contrastRatio(hex(ink), hex(background))).toBeGreaterThanOrEqual(AA_NORMAL);
+    }
+  });
+
+  it('Req 14.32, 14.33: text on the ghost, the cauldron, the lantern and the coffin reaches 4.5:1', () => {
+    const bone = hex(token('bone'));
+    // Ghost: ink on the shroud, from its top to its bottom colour.
+    for (const name of ['scene-shroud-top', 'scene-shroud-bottom']) {
+      expect(contrastRatio(hex(ink), hex(token(name))), name).toBeGreaterThanOrEqual(AA_NORMAL);
+    }
+    // Cauldron: bone and ghost text on the lightest pot colour.
+    const pot = blend(token('scene-silhouette'), 0.7, token('fog'));
+    expect(contrastRatio(bone, hex(pot))).toBeGreaterThanOrEqual(AA_NORMAL);
+    expect(contrastRatio(hex(token('ghost')), hex(pot))).toBeGreaterThanOrEqual(AA_NORMAL);
+    // Lantern: bone and ghost text on the brightest glass colour under the text.
+    const glass = blend(token('ghost'), 0.3, ink);
+    expect(contrastRatio(bone, hex(glass))).toBeGreaterThanOrEqual(AA_NORMAL);
+    expect(
+      contrastRatio(hex(token('ghost')), hex(blend(token('ghost'), 0.12, ink))),
+    ).toBeGreaterThanOrEqual(AA_NORMAL);
+    // Coffin: bone on the lighter wood colour.
+    const wood = blend(token('ember'), 0.22, ink);
+    expect(contrastRatio(bone, hex(wood))).toBeGreaterThanOrEqual(AA_NORMAL);
+  });
+
   it('Req 14.3: the entrance button text reaches 4.5:1 on its warmest stone colour', () => {
     // The ember glow inside the button is at most 30 percent at the text line (it is strongest
     // at the bottom edge), over the fog at the top of the stone gradient.

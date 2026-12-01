@@ -1,165 +1,631 @@
 /*
- * The section below the landing hero: the steps, the legend and the privacy pledge. The first
- * rules set the layout and the surface pair; the moonlit colours follow. No motion.
+ * The section below the landing hero: three jack-o'-lanterns, four legend vessels (tombstone,
+ * ghost, cauldron, lantern) and a coffin lid. Tokens only, no outline removal. The drawn vessels
+ * keep a fixed aspect ratio, so the text box lines up with the carved mouth, the cauldron body
+ * or the lantern glass; text sizes follow the width of each vessel (container query units).
+ * Motion is slow opacity and transform only, and stops under reduced motion.
  */
 .landing-details {
-  padding: 1rem clamp(1rem, 4vw, 2.5rem) 4rem;
-  color: var(--surface-text);
+  padding: 2rem clamp(1rem, 4vw, 2.5rem) 5rem;
+  color: var(--bone);
+  background:
+    radial-gradient(
+      ellipse 70% 30% at 50% 0%,
+      color-mix(in srgb, var(--scene-mist) 7%, transparent),
+      transparent 70%
+    ),
+    var(--ink);
 }
 
 .landing-details__inner {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  max-width: 64rem;
+  gap: 2rem;
+  max-width: 70rem;
   margin: 0 auto;
 }
 
 .landing-details__heading {
-  margin: 1.5rem 0 0;
+  margin: 2rem 0 0;
   font-family:
     'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
     serif;
-  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
   text-align: center;
+  color: var(--bone);
+  text-shadow: 0 0 22px color-mix(in srgb, var(--ghost) 35%, transparent);
 }
 
 .landing-steps,
 .landing-legend {
   display: grid;
-  gap: 1rem;
+  gap: 2rem 1.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  align-items: center;
 }
 
 .landing-steps {
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
 }
 
 .landing-legend {
-  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.landing-steps__item,
-.landing-legend__item {
-  padding: 1.25rem;
-  border: 1px solid var(--surface-text);
-  border-radius: 0.875rem;
+/* Two by two on wider screens: the tombstone and the ghost, then the cauldron and the lantern. */
+@media (min-width: 46rem) {
+  .landing-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.landing-steps__numeral {
+/* ---------- The shared vessel ---------- */
+
+.vessel {
+  position: relative;
+  container-type: inline-size;
+  justify-self: center;
+  width: 100%;
+  font-size: clamp(0.75rem, 4.1cqi, 1.02rem);
+  line-height: 1.38;
+}
+
+.vessel__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.vessel__light {
+  position: absolute;
+  pointer-events: none;
+}
+
+.vessel__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35em;
+  text-align: center;
+}
+
+.vessel__body p {
+  margin: 0;
+}
+
+.vessel__body strong {
   display: block;
+  margin-bottom: 0.2em;
   font-family:
     'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
     serif;
-  font-size: 2rem;
+  font-size: 1.3em;
+  letter-spacing: 0.02em;
+}
+
+/* Drawn vessels: the text box sits on the drawing, by percentages of the vessel box. */
+.vessel--pumpkin,
+.vessel--cauldron,
+.vessel--lantern {
+  isolation: isolate;
+}
+
+.vessel--pumpkin .vessel__body,
+.vessel--cauldron .vessel__body,
+.vessel--lantern .vessel__body {
+  position: absolute;
+}
+
+/* ---------- Jack-o'-lanterns: the steps glow in their carved mouths ---------- */
+
+.vessel--pumpkin {
+  max-width: 24rem;
+  aspect-ratio: 400 / 340;
+  filter: drop-shadow(0 18px 24px color-mix(in srgb, var(--ink) 80%, transparent));
+}
+
+.pumpkin-stop--light {
+  stop-color: color-mix(in srgb, var(--ember) 82%, var(--ink));
+}
+.pumpkin-stop--mid {
+  stop-color: color-mix(in srgb, var(--ember) 64%, var(--ink));
+}
+.pumpkin-stop--dark {
+  stop-color: color-mix(in srgb, var(--ember) 36%, var(--ink));
+}
+/* The candlelight inside: bright yellow at the centre, warm amber at the cut edge. */
+.pumpkin-stop--flame {
+  stop-color: color-mix(in srgb, var(--scene-window) 55%, var(--bone));
+}
+.pumpkin-stop--ember {
+  stop-color: var(--scene-window);
+}
+
+.pumpkin__stem {
+  fill: var(--scene-moss);
+}
+.pumpkin__vine {
+  fill: none;
+  stroke: var(--scene-moss);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.pumpkin__lobe {
+  stroke: color-mix(in srgb, var(--ember) 40%, var(--ink));
+  stroke-width: 2;
+}
+.pumpkin__rib {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ember) 45%, var(--ink));
+  stroke-width: 3;
+  stroke-opacity: 0.5;
+}
+/* The cut edge of the carving: a dark rim of rind around the candlelight. */
+.pumpkin__carve {
+  stroke: color-mix(in srgb, var(--ember) 22%, var(--ink));
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
+/* The candlelight spills out of the carvings. */
+.vessel--pumpkin .vessel__art {
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--scene-window) 35%, transparent));
+}
+
+/* The candle flickers behind the text. */
+.vessel--pumpkin .vessel__light {
+  left: 18%;
+  right: 18%;
+  top: 40%;
+  bottom: 12%;
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--bone) 40%, transparent),
+    transparent
+  );
+  animation: vessel-candle 5s ease-in-out infinite alternate;
+}
+
+.vessel--pumpkin:nth-child(2) .vessel__light {
+  animation-duration: 6.5s;
+}
+.vessel--pumpkin:nth-child(3) .vessel__light {
+  animation-duration: 4.5s;
+}
+
+.vessel--pumpkin .vessel__body {
+  left: 21%;
+  right: 21%;
+  top: 42%;
+  bottom: 13%;
+  color: var(--ink);
+}
+
+.vessel__title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.45em;
+}
+
+.landing-steps__numeral {
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  font-size: 1.5em;
   font-weight: 700;
   line-height: 1;
 }
 
 .landing-steps__name {
-  margin: 0.5rem 0 0.25rem;
-  font-size: 1.25rem;
-}
-
-.landing-steps__text,
-.landing-legend__item p {
   margin: 0;
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  font-size: 1.3em;
+  line-height: 1.1;
 }
 
-.landing-legend__item {
+.landing-steps__text {
+  font-weight: 600;
+}
+
+/* ---------- Tombstone: size is spending ---------- */
+
+.vessel--tomb {
+  max-width: 21rem;
+  min-height: 21rem;
+  padding: 4.6rem 1.9rem 2.6rem;
+  box-sizing: border-box;
   display: flex;
-  align-items: flex-start;
-  gap: 0.875rem;
+  flex-direction: column;
+  justify-content: center;
+  color: var(--bone);
+  background:
+    radial-gradient(
+      ellipse 60% 30% at 30% 18%,
+      color-mix(in srgb, var(--bone) 7%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--scene-stone-top), var(--scene-stone-bottom));
+  border-radius: 50% 50% 0.6rem 0.6rem / 30% 30% 0.6rem 0.6rem;
+  box-shadow:
+    inset 0 0 0 6px color-mix(in srgb, var(--ink) 25%, transparent),
+    inset 0 2px 0 8px color-mix(in srgb, var(--bone) 6%, transparent),
+    0 24px 28px -10px color-mix(in srgb, var(--ink) 90%, transparent);
+  text-shadow: 0 1px 0 var(--ink);
 }
 
-.landing-legend__item strong {
-  display: block;
+/* Moss at the foot of the stone. */
+.vessel--tomb::after {
+  content: '';
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: -0.6rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--scene-moss) 90%, transparent),
+    transparent
+  );
 }
 
-.landing-icon {
-  flex: none;
-  width: 3rem;
-  height: 3rem;
-}
-
-.landing-icon__stone,
-.landing-icon__ghost {
-  fill: currentColor;
-}
-
-.landing-icon__eye {
-  fill: var(--surface-bg);
-}
-
-.landing-icon__line,
-.landing-icon__ground,
-.landing-icon__fog {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-
-.landing-icon__flame {
-  fill: var(--surface-bg);
-}
-
-.landing-pledge {
-  padding: 0.5rem 1.5rem 1.5rem;
-  border: 1px dashed var(--surface-text);
-  border-radius: 0.875rem;
+.vessel__rip {
+  position: absolute;
+  top: 2.1rem;
+  left: 0;
+  right: 0;
   text-align: center;
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  font-size: 1.35em;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: color-mix(in srgb, var(--bone) 75%, var(--scene-stone-top));
+  text-shadow:
+    0 -1px 0 var(--ink),
+    0 1px 0 color-mix(in srgb, var(--bone) 20%, transparent);
 }
 
-.landing-pledge p {
-  max-width: 46rem;
-  margin: 0.75rem auto 0;
+.vessel__sizes {
+  display: block;
+  width: 7rem;
+  height: auto;
+  margin: 1rem auto 0;
 }
 
-/* ---------- The moonlit colours ---------- */
-
-.landing-steps__item,
-.landing-legend__item {
-  background: var(--fog);
-  border-color: color-mix(in srgb, var(--ghost) 28%, transparent);
+.vessel__size-stone {
+  fill: color-mix(in srgb, var(--ink) 55%, transparent);
 }
 
-.landing-steps__numeral {
-  color: var(--ember);
+/* ---------- Ghost: a charge that keeps coming back ---------- */
+
+.vessel--ghost {
+  max-width: 20rem;
+  min-height: 22rem;
+  padding: 7rem 2rem 4rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: var(--ink);
+  animation: vessel-float 6s ease-in-out infinite alternate;
 }
 
-.landing-legend__item strong {
-  color: var(--ghost);
+/* The cold glow around the sheet. */
+.vessel--ghost::before {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--ghost) 26%, transparent),
+    transparent
+  );
 }
 
-.landing-icon__stone {
-  fill: var(--scene-stone-top);
+/* The sheet itself: a rounded head and a wavy hem cut by a mask. */
+.vessel--ghost {
+  isolation: isolate;
 }
 
-.landing-icon__ghost {
-  fill: var(--scene-shroud-top);
+.vessel--ghost .vessel__light {
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, var(--scene-shroud-top), var(--scene-shroud-bottom));
+  border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+  -webkit-mask:
+    linear-gradient(var(--ink), var(--ink)) top / 100% calc(100% - 1.1rem) no-repeat,
+    radial-gradient(circle at 50% 0, var(--ink) 1.1rem, transparent 1.15rem) bottom / 2.2rem 1.1rem
+      repeat-x;
+  mask:
+    linear-gradient(var(--ink), var(--ink)) top / 100% calc(100% - 1.1rem) no-repeat,
+    radial-gradient(circle at 50% 0, var(--ink) 1.1rem, transparent 1.15rem) bottom / 2.2rem 1.1rem
+      repeat-x;
 }
 
-.landing-icon__eye {
-  fill: var(--ink);
+/* The face and the R.I.P. are placed on the whole vessel, not on the text box. */
+.vessel--ghost .vessel__body,
+.vessel--tomb .vessel__body {
+  position: static;
 }
 
-.landing-icon__line,
-.landing-icon__ground {
-  stroke: var(--bone);
+.vessel__face {
+  position: absolute;
+  top: 2.4rem;
+  left: 50%;
+  z-index: 1;
+  width: 5.5rem;
+  height: 3.6rem;
+  transform: translateX(-50%);
 }
 
-.landing-icon__fog {
-  stroke: var(--scene-mist);
+.vessel__eye {
+  position: absolute;
+  top: 0;
+  width: 1.5rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: inset 0 -0.4rem 0.5rem color-mix(in srgb, var(--ghost) 45%, transparent);
 }
 
-.landing-icon__flame {
+.vessel__eye:first-child {
+  left: 0.4rem;
+}
+
+.vessel__eye:nth-child(2) {
+  right: 0.4rem;
+}
+
+.vessel__mouth {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 1.4rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: translateX(-50%);
+}
+
+/* ---------- Cauldron: fog is the budget used ---------- */
+
+.vessel--cauldron {
+  max-width: 24rem;
+  aspect-ratio: 400 / 380;
+}
+
+.cauldron-stop--light {
+  stop-color: color-mix(in srgb, var(--scene-silhouette) 70%, var(--fog));
+}
+.cauldron-stop--dark {
+  stop-color: var(--ink);
+}
+.cauldron__pot {
+  stroke: color-mix(in srgb, var(--ghost) 18%, var(--ink));
+  stroke-width: 3;
+}
+.cauldron__rim {
+  fill: var(--scene-silhouette);
+  stroke: color-mix(in srgb, var(--bone) 18%, var(--ink));
+  stroke-width: 6;
+}
+.cauldron__brew {
+  fill: color-mix(in srgb, var(--ghost) 55%, var(--ink));
+}
+.cauldron__bubble {
+  fill: color-mix(in srgb, var(--ghost) 70%, var(--bone));
+  opacity: 0.85;
+}
+.cauldron__fog {
+  fill: var(--scene-mist);
+  opacity: 0.55;
+}
+.cauldron__leg {
+  fill: var(--scene-silhouette);
+}
+.cauldron__flame {
   fill: var(--ember);
 }
 
+/* Fog keeps rising from the brew. */
+.vessel--cauldron .vessel__light {
+  left: 8%;
+  right: 8%;
+  top: -8%;
+  height: 34%;
+  background:
+    radial-gradient(
+      ellipse 30% 45% at 30% 60%,
+      color-mix(in srgb, var(--scene-mist) 45%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 35% 50% at 68% 50%,
+      color-mix(in srgb, var(--scene-mist) 40%, transparent),
+      transparent
+    );
+  animation: vessel-steam 7s ease-in-out infinite;
+}
+
+.vessel--cauldron .vessel__body {
+  left: 17%;
+  right: 17%;
+  top: 44%;
+  bottom: 17%;
+  color: var(--bone);
+  text-shadow: 0 1px 2px var(--ink);
+}
+
+.vessel--cauldron strong {
+  color: var(--ghost);
+}
+
+/* ---------- Lantern: the Soul Score is a cold flame ---------- */
+
+.vessel--lantern {
+  max-width: 19rem;
+  aspect-ratio: 320 / 420;
+}
+
+.lantern-stop--glow {
+  stop-color: color-mix(in srgb, var(--ghost) 30%, var(--ink));
+}
+.lantern-stop--glass {
+  stop-color: color-mix(in srgb, var(--ghost) 12%, var(--ink));
+}
+.lantern-stop--deep {
+  stop-color: var(--ink);
+}
+.lantern__ring {
+  fill: none;
+  stroke: var(--scene-silhouette);
+  stroke-width: 7;
+}
+.lantern__metal {
+  fill: color-mix(in srgb, var(--scene-silhouette) 70%, var(--fog));
+  stroke: color-mix(in srgb, var(--bone) 14%, var(--ink));
+  stroke-width: 2;
+}
+.lantern__frame {
+  fill: none;
+  stroke: color-mix(in srgb, var(--scene-silhouette) 70%, var(--fog));
+  stroke-width: 10;
+}
+.lantern__soul {
+  fill: var(--ghost);
+}
+
+.vessel--lantern .vessel__light {
+  left: 30%;
+  right: 30%;
+  top: 18%;
+  height: 20%;
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--ghost) 50%, transparent),
+    transparent
+  );
+  animation: vessel-candle 4s ease-in-out infinite alternate;
+}
+
+.vessel--lantern .vessel__body {
+  left: 21%;
+  right: 21%;
+  top: 40%;
+  bottom: 16%;
+  color: var(--bone);
+}
+
+.vessel--lantern strong {
+  color: var(--ghost);
+}
+
+/* ---------- Coffin: the privacy pledge ---------- */
+
 .landing-pledge {
-  border-color: color-mix(in srgb, var(--ember) 55%, transparent);
-  background: color-mix(in srgb, var(--ember) 6%, var(--ink));
+  position: relative;
+  margin-top: 1.5rem;
+  padding: 2.5rem 9% 2.5rem 17%;
+  color: var(--bone);
+  text-align: center;
+  background:
+    radial-gradient(circle 4px at 14% 22%, var(--scene-paper-edge) 60%, transparent 70%),
+    radial-gradient(circle 4px at 14% 78%, var(--scene-paper-edge) 60%, transparent 70%),
+    radial-gradient(circle 4px at 95% 25%, var(--scene-paper-edge) 60%, transparent 70%),
+    radial-gradient(circle 4px at 95% 75%, var(--scene-paper-edge) 60%, transparent 70%),
+    repeating-linear-gradient(
+      178deg,
+      color-mix(in srgb, var(--bone) 5%, transparent) 0 2px,
+      transparent 2px 26px
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ember) 22%, var(--ink)),
+      color-mix(in srgb, var(--ember) 12%, var(--ink))
+    );
+  clip-path: polygon(0 40%, 11% 0, 100% 12%, 100% 88%, 11% 100%, 0 60%);
+}
+
+/* The coffin rests in its own shadow; the clip-path would cut a box-shadow, so the shadow is a
+   wrapper-free gradient on the section behind it. */
+.landing-pledge-grave {
+  padding-bottom: 1.5rem;
+  background: radial-gradient(
+    ellipse 50% 22% at 52% 92%,
+    color-mix(in srgb, var(--ink) 95%, transparent),
+    transparent
+  );
+}
+
+.landing-pledge__heading {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.8vw, 2rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 0 var(--ink);
+}
+
+.landing-pledge p {
+  max-width: 44rem;
+  margin: 0.75rem auto 0;
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes vessel-candle {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vessel-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes vessel-steam {
+  0% {
+    transform: translateY(12%) scale(0.95);
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-14%) scale(1.08);
+    opacity: 0.4;
+  }
+}
+
+@media (max-width: 640px) {
+  .landing-pledge {
+    padding: 2rem 8% 2rem 15%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vessel--pumpkin .vessel__light,
+  .vessel--ghost,
+  .vessel--cauldron .vessel__light,
+  .vessel--lantern .vessel__light {
+    animation: none;
+  }
 }
