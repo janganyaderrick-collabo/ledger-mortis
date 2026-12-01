@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import type { CSSProperties, Dispatch, ReactElement } from 'react';
 import {
   MAX_TOMBSTONE_SIZE,
@@ -17,9 +17,13 @@ import { ghostVariant } from '../atmosphere/ghost-variant';
 import { GhostDefs, ghostIds } from '../atmosphere/GhostDefs';
 import type { GhostIds } from '../atmosphere/GhostDefs';
 import { figureHalfWidth } from '../atmosphere/GhostFigure';
+import { useNarrowScreen } from '../atmosphere/use-narrow-screen';
 import { useReducedMotion } from '../atmosphere/use-reduced-motion';
+import { useVoice } from '../audio/voice';
 import { CurrencySelect } from '../import/CurrencySelect';
+import { guideStateFor } from '../state/app-state';
 import type { Action, AppState } from '../state/app-state';
+import { isCalm } from './calm-plan';
 import { Backdrop, sceneIds, urlRef } from './Backdrop';
 import type { SceneIds } from './Backdrop';
 import { BudgetInput } from './BudgetInput';
@@ -33,7 +37,7 @@ import { RoamingGhost } from './RoamingGhost';
 import type { GhostPlacement, SceneSize } from './RoamingGhost';
 import { roamDistance, roamPlan } from './roam-plan';
 import { isBloodMoon, riseDelaySeconds } from './scene-geometry';
-import { SkyEffects, Vignette } from './StageEffects';
+import { Fireflies, SkyEffects, Vignette } from './StageEffects';
 import {
   RIP_MIN_SIZE,
   crackPaths,
@@ -45,7 +49,9 @@ import {
 import type { StoneBox } from './tombstone-shape';
 import {
   CELL_HEIGHT,
+  COLUMNS,
   MAX_DRAWN_TOMBSTONES,
+  NARROW_COLUMNS,
   epitaphName,
   fogOpacity,
   layoutTombstones,
@@ -253,8 +259,20 @@ function GraveyardScene({
   ghostIdSet,
 }: GraveyardSceneProps): ReactElement {
   const reducedMotion = useReducedMotion();
+  const narrow = useNarrowScreen();
+  const voice = useVoice();
   const currency = view.currency;
   const banished = state.banishedSet;
+  // Req 21.1: the calm ending, derived from the Guide_State; the reducer is unchanged.
+  const calm = isCalm(guideStateFor(state));
+
+  // Req 21.6: a banished ghost shrieks as it flees. Only a new banish cues it, never a bring back.
+  const banishedCount = banished.size;
+  const seenCount = useRef(banishedCount);
+  useEffect(() => {
+    if (banishedCount > seenCount.current) voice.cue('banish');
+    seenCount.current = banishedCount;
+  }, [banishedCount, voice]);
 
   const fog = fogLevel(view.latestMonthTotal, state.budgetMinor);
   const bloodMoon = isBloodMoon(view.latestMonthTotal, state.budgetMinor);
@@ -269,6 +287,7 @@ function GraveyardScene({
   const layout = layoutTombstones(
     drawn.map((stone) => tombstoneSize(stone.total, largest)),
     haunts.map((list) => list.length),
+    narrow ? NARROW_COLUMNS : COLUMNS,
   );
   const scene: SceneSize = { width: layout.width, height: layout.height };
 
@@ -313,7 +332,13 @@ function GraveyardScene({
         <RiteSteps haunting={haunting} />
       </div>
       <div
-        className={bloodMoon ? 'graveyard__stage graveyard__stage--blood' : 'graveyard__stage'}
+        className={[
+          'graveyard__stage',
+          bloodMoon ? 'graveyard__stage--blood' : null,
+          calm ? 'graveyard__stage--calm' : null,
+        ]
+          .filter((name) => name !== null)
+          .join(' ')}
         style={stageStyle}
       >
         <svg
@@ -415,6 +440,13 @@ function GraveyardScene({
             onEnd={transitions.endDissolve}
           />
         ))}
+        {calm ? (
+          <Fireflies
+            sceneWidth={layout.width}
+            sceneHeight={layout.height}
+            reducedMotion={reducedMotion}
+          />
+        ) : null}
       </div>
       {omitted > 0 ? (
         <p className="graveyard__omitted">{`and ${String(omitted)} smaller tombstones not drawn`}</p>

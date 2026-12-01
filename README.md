@@ -12,7 +12,7 @@ The app has two pages and three steps.
 
 1. **The gate.** A moonlit graveyard behind an iron fence, the name, and one button: "Enter the realm of expenditure".
 2. **Summon.** You walk through creaking gates into a séance room. A talking board spells "FEED ME YOUR RECEIPTS" and answers YES when it can read what you paste and NO when it cannot. Paste a bank CSV or mobile-money SMS messages into the open ledger and press the wax seal, or tap "Try with haunted sample data" to see the whole thing in two clicks. The sample data is fictional.
-3. **Seance and Exorcism.** The room shudders and the graveyard rises. Each place you spent money is a tombstone; each recurring charge is a ghost that claws out of its grave and roams. Below the graveyard, every ghost waits in a coffin with one Banish button that shows what it costs you in a year. Banish it, and your yearly savings and your Soul Score go up live. "Bring back" undoes it. Once a ghost is banished you can download a Death Certificate image.
+3. **Seance and Exorcism.** The room shudders and the graveyard rises. Each place you spent money is a tombstone; each recurring charge is a ghost that claws out of its grave and roams. Below the graveyard, every ghost waits in a coffin with one Banish button that shows what it costs you in a year. Banish it, and it shrieks as it flees while your yearly savings and your Soul Score go up live. "Bring back" undoes it. Banish every ghost and the graveyard breathes out: the watching eyes close, the dark lifts and fireflies rise. The fog and the red moon stay, because banishing a charge does not undo what you already spent this month. Once a ghost is banished you can download a Death Certificate image.
 
 ### How to read the graveyard
 
@@ -24,6 +24,7 @@ The app has two pages and three steps.
 | A red moon                 | This month spent more than your budget. It turns pale again within budget.      |
 | A glowing grave            | A grave that still has a ghost.                                                 |
 | The soul lantern           | Your Soul Score: 100 means no recurring charge haunts you.                      |
+| Fireflies                  | Every ghost is banished.                                                        |
 
 Every visual has a text equivalent: the scene has a full description, every tombstone and ghost has an accessible name, and a legend, a summary and the ghost list say the same thing in words.
 
@@ -45,6 +46,7 @@ User transaction data never leaves the browser. There is no backend, no account,
 - Full keyboard use with a visible focus ring; the page heading takes focus when the realm opens.
 - Text colour pairs are checked at WCAG AA (4.5:1) by tests that compute each pair from the design tokens.
 - Under `prefers-reduced-motion` every animation stops, the gate entrance is skipped and the scene is drawn still.
+- On a phone the graveyard uses 2 columns instead of 4, so every tombstone name stays readable.
 - The ghost voices can be silenced with the "Mute the ghosts" button on both pages. Nothing flashes more than 3 times a second.
 
 ## Requirements

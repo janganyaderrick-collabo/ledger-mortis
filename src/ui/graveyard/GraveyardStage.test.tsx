@@ -34,7 +34,7 @@ function mockReducedMotion(matches: boolean): void {
     configurable: true,
     writable: true,
     value: (query: string) => ({
-      matches,
+      matches: matches && query.includes('reduced-motion'),
       media: query,
       addEventListener: () => undefined,
       removeEventListener: () => undefined,

@@ -959,6 +959,7 @@ all integer indexes, `barLean(index)` is an integer from âˆ’3 to 3. (Landing
 **Validates: Requirements 14.17, 13.17**
 
 ### Property 19: [P1] Calm_Plan thins the fog and never raises it
+_Superseded by owner revision 7: the calm ending keeps the fog, and no `calmPlan` exists. Not tested._
 
 *For all* Fog_Levels and both calm flags, `calmPlan(false, f).effectiveFogLevel` equals the clamped `f`;
 `calmPlan(true, f).effectiveFogLevel` is at most 12 and at most the clamped `f`; the value is non-decreasing in `f`;
@@ -968,6 +969,7 @@ the flag is off and 12 when it is on; the halo radius is 120 or 200 and the brig
 **Validates: Requirements 15.2, 15.3**
 
 ### Property 20: [P1] Firefly plan stays in range and is deterministic
+_Superseded by Property 28 (owner revision 7), which adds the Scene height and the twelve bands._
 
 *For all* indexes and scene widths from 360 to 2000, `fireflyPlan` returns `xUnits` from 0 up to but not including
 the width, a rise from 80 to 200, a period from 9 to 15 seconds, a delay from 0 up to but not including the period, a
@@ -1020,6 +1022,14 @@ below 1 counts as 1), and more spending never heals the moon.
 
 **Validates: Requirements 20.2, 20.4, 20.5, 20.6**
 
+### Property 28: [P1] Fireflies start inside the Scene, in twelve bands, and stay in range
+Added by owner revision 7. _For any_ index and Scene size, `fireflyPlan(index, width, height)` starts the firefly
+inside the Scene (`0 <= x <= width`, `0 <= y <= height`), with a rise from 80 to 200, a sway from 10 to 20, a flight
+from 9 to 15 seconds, a delay from 0 up to but not including the flight and a radius from 1.5 to 3 in steps of 0.5,
+and returns the same plan on a second call. The twelve indexes 0 to 11 start in twelve different twelfths of the
+width. A width or height of zero, a negative value or a non-number never breaks the plan. `isCalm` is true only for
+the Guide_State "all-banished".
+**Validates: Requirements 21.1, 21.2**
 ### Redundancy check across properties
 
 The shape/crack/moss stability property above restates the Tombstone_Shape determinism property

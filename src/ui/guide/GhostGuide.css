@@ -1,0 +1,45 @@
+/*
+ * Owner revision 7: the guide ghost. A film-style ghost beside its one line of text, floating
+ * slowly. Tokens only, no outline removal. The line is bone on fog (Req 7.7).
+ */
+.ghost-guide {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1.1rem 0.5rem 0.5rem;
+  border-radius: 0.5rem;
+}
+
+.ghost-guide__figure {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  overflow: visible;
+  animation: ghost-guide-float 4s ease-in-out infinite alternate;
+}
+
+@keyframes ghost-guide-float {
+  from {
+    transform: translateY(2px);
+  }
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+.ghost-guide__line {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .ghost-guide__figure {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost-guide__figure {
+    animation: none;
+  }
+}

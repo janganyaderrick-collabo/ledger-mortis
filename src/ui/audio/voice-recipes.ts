@@ -2,7 +2,7 @@
 // with the app, see README "Disclosures"), played slower and lower than recorded, layered, and
 // sent through a crypt-sized echo and reverb over a low drone. No React, no DOM.
 
-export type VoiceCue = 'gate' | 'enter' | 'reveal';
+export type VoiceCue = 'gate' | 'enter' | 'reveal' | 'banish';
 export type VoiceSample = 'gate-laugh' | 'realm-laugh';
 
 // Durations of the bundled files, in seconds, as cut by ffmpeg (see README "Disclosures").
@@ -78,6 +78,22 @@ export const VOICE_RECIPES: Readonly<Record<VoiceCue, VoiceRecipe>> = {
     drone: false,
     creakAt: 0.45,
     maxSeconds: 7.5,
+  },
+  // Owner revision 7, Req 21.6: a ghost is banished. The short laugh, sped up into a shriek that
+  // flees from left to right, drowned in a long echo, gone in about two seconds.
+  banish: {
+    layers: [
+      { sample: 'realm-laugh', rate: 1.35, gain: 0.8, delay: 0, pan: -0.45 },
+      { sample: 'realm-laugh', rate: 1.7, gain: 0.32, delay: 0.12, pan: 0.55 },
+    ],
+    lowShelfDb: 0,
+    reverbSeconds: 3.6,
+    wet: 0.7,
+    echoSeconds: 0.28,
+    echoFeedback: 0.45,
+    drone: false,
+    creakAt: null,
+    maxSeconds: 2.4,
   },
   // The ghosts appear in the graveyard: the long laugh, deeper still and cut shorter, with the
   // short laugh close behind it.

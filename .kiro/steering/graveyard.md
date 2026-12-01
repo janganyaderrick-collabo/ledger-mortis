@@ -34,7 +34,9 @@
 
 \## Banish
 
-\- Each ghost has a "Banish" button showing yearly savings (monthly amount times 12). Banishing updates a savings total and a Soul Score (0 to 100) live. A "Bring back" undo exists.
+\- Each ghost has a "Banish" button showing yearly savings (monthly amount times 12). Banishing updates a savings total and a Soul Score (0 to 100) live. A "Bring back" undo exists. Each banish plays a short shriek (the realm laugh sped up); Bring back is silent.
+
+\- Calm ending: when every ghost is banished, the eyes in the trees close, the vignette lifts, the moon halo widens and 12 fireflies rise. Keep the fog and the blood moon as they are: they show this month's budget, and banishing does not undo spending.
 
 
 

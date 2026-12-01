@@ -662,7 +662,7 @@ describe('03-atmosphere real fog', () => {
       configurable: true,
       writable: true,
       value: (query: string) => ({
-        matches,
+        matches: matches && query.includes('reduced-motion'),
         media: query,
         addEventListener: () => undefined,
         removeEventListener: () => undefined,

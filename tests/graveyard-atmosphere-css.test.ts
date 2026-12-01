@@ -27,6 +27,7 @@ const MODULE_3_SHEETS = [
   'src/ui/graveyard/RoamingGhost.css',
   'src/ui/graveyard/FadeInGhost.css',
   'src/ui/exorcism/DeathCertificate.css',
+  'src/ui/guide/GhostGuide.css',
 ] as const;
 
 const BASE_TOKENS = [
@@ -52,6 +53,9 @@ const MARKUP_VARIABLES = [
   '--eyes-open',
   '--eyes-blink',
   '--soul',
+  '--fly-seconds',
+  '--fly-delay',
+  '--fly-light',
 ] as const;
 
 function read(path: string): string {
@@ -266,6 +270,34 @@ describe('03-atmosphere mist, ground fog and light shaft sheets', () => {
     const tableReduced = blockAfter(read('src/ui/realm/SeanceTable.css'), REDUCED_MOTION);
     expect(tableReduced).toContain('.seance-plaque--primary::after');
     expect(tableReduced).toMatch(/\.seance-plaque,\s*\.seance-seal\s*\{\s*transition:\s*none;/);
+  });
+
+  it('Req 21.5, 11.4: in the calm the eyes close, the vignette lifts to 0.55 and the halo widens to 1.7, each in 3 seconds, and at once under reduced motion', () => {
+    const css = read('src/ui/graveyard/GraveyardStage.css');
+    expect(css).toMatch(/\.graveyard-eyes__eye\s*\{\s*transition:\s*opacity\s+3s/);
+    expect(css).toMatch(/\.graveyard__stage--calm \.graveyard-eyes__eye\s*\{\s*opacity:\s*0;/);
+    expect(css).toMatch(/\.graveyard-vignette\s*\{\s*transition:\s*opacity\s+3s/);
+    expect(css).toMatch(/\.graveyard__stage--calm \.graveyard-vignette\s*\{\s*opacity:\s*0\.55;/);
+    expect(css).toMatch(/\.graveyard__moon-breath\s*\{\s*transition:\s*scale\s+3s/);
+    expect(css).toMatch(/\.graveyard__stage--calm \.graveyard__moon-breath\s*\{\s*scale:\s*1\.7;/);
+    // The calm never touches the fog or the colour of the moon: they show the budget.
+    expect(css).not.toMatch(/--calm[^{]*\{[^}]*(fog|blood)/);
+    expect(css).not.toMatch(/\.graveyard__stage--calm[^{]*(fog|moon-glow|blood)/);
+    const reduced = blockAfter(css, REDUCED_MOTION);
+    expect(reduced).toMatch(
+      /\.graveyard-eyes__eye,\s*\.graveyard-vignette,\s*\.graveyard__moon-breath\s*\{\s*transition:\s*none;/,
+    );
+  });
+
+  it('Req 7.1, 7.2, 21.4: the guide ghost is 96 pixels (72 on a phone) and floats 6 pixels in 4 seconds', () => {
+    const css = read('src/ui/guide/GhostGuide.css');
+    expect(css).toMatch(/\.ghost-guide__figure\s*\{[^}]*width:\s*96px;[^}]*height:\s*96px;/);
+    expect(css).toMatch(/\.ghost-guide__figure\s*\{[^}]*animation:\s*ghost-guide-float\s+4s/);
+    const phone = blockAfter(css, '@media (max-width: 640px)');
+    expect(phone).toMatch(/width:\s*72px;\s*height:\s*72px;/);
+    const frames = blockAfter(css, '@keyframes ghost-guide-float');
+    expect(frames).toMatch(/translateY\(2px\)/);
+    expect(frames).toMatch(/translateY\(-4px\)/);
   });
 
   it('Req 19.14, 20.3: the stage layers of the graveyard and the room animate only transform and opacity', () => {

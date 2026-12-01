@@ -346,8 +346,108 @@
   border-left: 2px solid color-mix(in srgb, var(--ghost) 50%, transparent);
 }
 
+/* ---------- Owner revision 7: the calm ending (Req 21.1 to 21.3) ---------- */
+
+/* When every ghost is banished, the watchers in the trees close their eyes, the dark lifts and
+   the moon halo opens wide, each over 3 seconds. The fog and the colour of the moon stay: they
+   are this month's budget, and banishing a charge does not undo what was spent. */
+.graveyard-eyes__eye {
+  transition: opacity 3s ease-in-out;
+}
+
+.graveyard__stage--calm .graveyard-eyes__eye {
+  opacity: 0;
+}
+
+.graveyard-vignette {
+  transition: opacity 3s ease-in-out;
+}
+
+.graveyard__stage--calm .graveyard-vignette {
+  opacity: 0.55;
+}
+
+.graveyard__moon-breath {
+  transition: scale 3s ease-in-out;
+}
+
+.graveyard__stage--calm .graveyard__moon-breath {
+  scale: 1.7;
+}
+
+.graveyard-fireflies {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: graveyard-fireflies-arrive 3s ease-out backwards;
+}
+
+@keyframes graveyard-fireflies-arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* One flight box per firefly: it spans the rise and the sway, and the light sits at its bottom. */
+.graveyard-firefly {
+  position: absolute;
+  animation: graveyard-firefly-flight var(--fly-seconds, 12s) ease-in-out var(--fly-delay, 0s)
+    infinite;
+}
+
+.graveyard-firefly__light {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max(var(--fly-light, 10%), 10px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% 50%;
+  background: radial-gradient(
+    circle closest-side,
+    var(--bone),
+    var(--scene-firefly) 55%,
+    transparent
+  );
+  box-shadow:
+    0 0 10px 4px color-mix(in srgb, var(--scene-firefly) 90%, transparent),
+    0 0 30px 12px color-mix(in srgb, var(--ember) 45%, transparent);
+}
+
+@keyframes graveyard-firefly-flight {
+  0% {
+    opacity: 0.3;
+    transform: translate(-25%, 0);
+  }
+  20% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+    transform: translate(25%, -50%);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.3;
+    transform: translate(-10%, -100%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .graveyard-eyes {
+  .graveyard-eyes,
+  .graveyard-fireflies,
+  .graveyard-firefly {
     animation: none;
+  }
+
+  .graveyard-eyes__eye,
+  .graveyard-vignette,
+  .graveyard__moon-breath {
+    transition: none;
   }
 }

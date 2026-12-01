@@ -1,56 +1,59 @@
+import { useId } from 'react';
 import type { CSSProperties, ReactElement } from 'react';
+import { GhostDefs, ghostIds } from '../atmosphere/GhostDefs';
+import { GhostFigure } from '../atmosphere/GhostFigure';
+import { useReducedMotion } from '../atmosphere/use-reduced-motion';
 import type { GuideState } from '../state/app-state';
 import { guideLine } from './guide-text';
+import './GhostGuide.css';
 
 export interface GhostGuideProps {
   readonly guideState: GuideState;
   readonly ghostCount: number;
 }
 
+// Req 7.7: bone on fog.
 const COLOUR_STYLE: CSSProperties = {
   backgroundColor: 'var(--fog)',
   color: 'var(--bone)',
 };
 
-const ROW_STYLE: CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: '0.75rem',
-  padding: '0.75rem 1rem',
-  borderRadius: '0.5rem',
-};
+// The Socket_Glow of the guide pulses slowly, once every 6 seconds.
+const GUIDE_PULSE_SECONDS = 6;
 
-// Req 11.12: the icon is decoration only, the text line carries the meaning.
-function GhostIcon(): ReactElement {
+// Req 7.1 to 7.5, 11.12, 21.4: the guide is the same film-style ghost as the graveyard (the
+// "spectre" with raised arms, a hollow face and glowing sockets), 96 by 96 pixels (72 on a phone),
+// floating slowly. It is one svg with its own gradients, hidden from assistive technology; the
+// line of text beside it carries the meaning.
+function GuideFigure(): ReactElement {
+  const ids = ghostIds(`guide${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`);
+  const reducedMotion = useReducedMotion();
   return (
     <svg
+      className="ghost-guide__figure"
       aria-hidden="true"
       focusable="false"
-      width="32"
-      height="32"
-      viewBox="0 0 32 32"
-      style={{ flex: 'none' }}
+      viewBox="-26 -6 52 84"
+      data-motion={reducedMotion ? undefined : 'float'}
     >
-      <path
-        d="M6 28V14a10 10 0 0 1 20 0v14l-3.4-3-3.3 3-3.3-3-3.3 3-3.3-3z"
-        fill="currentColor"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeLinejoin="round"
+      <GhostDefs ids={ids} displace={false} />
+      <GhostFigure
+        ids={ids}
+        variant="spectre"
+        depth="near"
+        scalePercent={100}
+        pulseSeconds={reducedMotion ? undefined : GUIDE_PULSE_SECONDS}
       />
-      <circle cx="12" cy="14" r="2" fill="var(--surface-bg)" />
-      <circle cx="20" cy="14" r="2" fill="var(--surface-bg)" />
     </svg>
   );
 }
 
 // Req 11.1: exactly one line, in a live region with role="status".
 export function GhostGuide({ guideState, ghostCount }: GhostGuideProps): ReactElement {
-  const style: CSSProperties = { ...ROW_STYLE, ...COLOUR_STYLE };
   return (
-    <div style={style}>
-      <GhostIcon />
-      <p role="status" style={{ margin: 0 }}>
+    <div className="ghost-guide" style={COLOUR_STYLE}>
+      <GuideFigure />
+      <p role="status" className="ghost-guide__line">
         {guideLine(guideState, ghostCount)}
       </p>
     </div>

@@ -7,6 +7,8 @@ export const MAX_DRAWN_TOMBSTONES = 12;
 
 export const VIEW_WIDTH = 720;
 export const COLUMNS = 4;
+// Req 21.7: on a phone the graveyard has 2 columns, so the stones and epitaphs stay readable.
+export const NARROW_COLUMNS = 2;
 export const CELL_WIDTH = 180;
 export const CELL_HEIGHT = 220;
 
@@ -65,18 +67,21 @@ function ghostSlots(cellX: number, cellY: number, count: number): readonly Ghost
   return slots;
 }
 
-// Req 10.1, 10.2: places up to 12 stones in a grid of 4 columns, in the given order.
-// sizes[i] is the Tombstone_Size of stone i and ghostCounts[i] its number of unbanished Ghosts.
+// Req 10.1, 10.2, 21.7: places up to 12 stones in a grid of 4 columns (or 2 on a phone), in the
+// given order. sizes[i] is the Tombstone_Size of stone i and ghostCounts[i] its number of
+// unbanished Ghosts. The Scene is as wide as its columns.
 export function layoutTombstones(
   sizes: readonly number[],
   ghostCounts: readonly number[],
+  columns: number = COLUMNS,
 ): GraveyardLayout {
+  const across = columns === NARROW_COLUMNS ? NARROW_COLUMNS : COLUMNS;
   const count = Math.min(sizes.length, MAX_DRAWN_TOMBSTONES);
-  const rows = Math.max(1, Math.ceil(count / COLUMNS));
+  const rows = Math.max(1, Math.ceil(count / across));
   const slots: TombstoneSlot[] = [];
   for (let index = 0; index < count; index += 1) {
-    const cellX = (index % COLUMNS) * CELL_WIDTH;
-    const cellY = Math.trunc(index / COLUMNS) * CELL_HEIGHT;
+    const cellX = (index % across) * CELL_WIDTH;
+    const cellY = Math.trunc(index / across) * CELL_HEIGHT;
     const height = clampSize(sizes[index] ?? MIN_TOMBSTONE_SIZE);
     slots.push({
       x: cellX + STONE_MARGIN_X,
@@ -86,7 +91,7 @@ export function layoutTombstones(
       ghosts: ghostSlots(cellX, cellY, ghostCounts[index] ?? 0),
     });
   }
-  return { width: VIEW_WIDTH, height: rows * CELL_HEIGHT, slots };
+  return { width: across * CELL_WIDTH, height: rows * CELL_HEIGHT, slots };
 }
 
 // Req 10.10: fog opacity from the Fog_Level, in thousandths so no rounding noise appears.

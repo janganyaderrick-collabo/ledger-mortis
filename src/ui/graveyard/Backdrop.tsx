@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { ReactElement } from 'react';
 import { starField } from './stars';
-import { CELL_HEIGHT } from './tombstone-layout';
+import { CELL_HEIGHT, VIEW_WIDTH } from './tombstone-layout';
 import './Backdrop.css';
 
 // Req 2.8: the ground of a row starts this far above the row bottom.
@@ -420,7 +420,16 @@ export function Backdrop({ ids, width, height, rows }: BackdropProps): ReactElem
           d={ridgePath(NEAR_RIDGE, width)}
         />
         {[LEFT_TREE, RIGHT_TREE].map((tree, treeIndex) => (
-          <g key={treeIndex} className="graveyard__tree">
+          <g
+            key={treeIndex}
+            className="graveyard__tree"
+            // The right tree is drawn for a Scene 720 wide; it moves with the right edge.
+            transform={
+              treeIndex === 1 && width !== VIEW_WIDTH
+                ? `translate(${String(width - VIEW_WIDTH)} 0)`
+                : undefined
+            }
+          >
             {tree.map((branch) => (
               <path
                 key={branch.d}
