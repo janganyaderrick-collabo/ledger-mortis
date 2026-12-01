@@ -32,6 +32,8 @@ export interface VoiceRecipe {
   readonly echoFeedback: number;
   // A low synthesised drone (two detuned tones near 55 Hz) under the voice.
   readonly drone: boolean;
+  // Seconds after the start at which a synthesised door creak plays, or null for none.
+  readonly creakAt: number | null;
   // The voice fades out and stops here, even if a slow layer is still talking.
   readonly maxSeconds: number;
 }
@@ -58,13 +60,15 @@ export const VOICE_RECIPES: Readonly<Record<VoiceCue, VoiceRecipe>> = {
     echoSeconds: 0.42,
     echoFeedback: 0.32,
     drone: true,
+    creakAt: null,
     maxSeconds: 12,
   },
-  // Entering the realm: the short evil laugh as the door shuts behind the visitor.
+  // Entering the realm: the iron gates creak open (in time with the entrance), then the short
+  // evil laugh comes out of the dark.
   enter: {
     layers: [
-      { sample: 'realm-laugh', rate: 0.8, gain: 1, delay: 0, pan: 0 },
-      { sample: 'realm-laugh', rate: 0.64, gain: 0.3, delay: 0.1, pan: 0.3 },
+      { sample: 'realm-laugh', rate: 0.8, gain: 1, delay: 1.9, pan: 0 },
+      { sample: 'realm-laugh', rate: 0.64, gain: 0.3, delay: 2.0, pan: 0.3 },
     ],
     lowShelfDb: 6,
     reverbSeconds: 2.8,
@@ -72,7 +76,8 @@ export const VOICE_RECIPES: Readonly<Record<VoiceCue, VoiceRecipe>> = {
     echoSeconds: 0.33,
     echoFeedback: 0.3,
     drone: false,
-    maxSeconds: 6,
+    creakAt: 0.45,
+    maxSeconds: 7.5,
   },
   // The ghosts appear in the graveyard: the long laugh, deeper still and cut shorter, with the
   // short laugh close behind it.
@@ -87,6 +92,7 @@ export const VOICE_RECIPES: Readonly<Record<VoiceCue, VoiceRecipe>> = {
     echoSeconds: 0.5,
     echoFeedback: 0.35,
     drone: true,
+    creakAt: null,
     maxSeconds: 7,
   },
 };

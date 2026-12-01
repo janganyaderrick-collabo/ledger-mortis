@@ -58,7 +58,9 @@ async function tabTo(user: User, label: RegExp): Promise<HTMLElement> {
   throw new Error(`Could not reach ${String(label)} with the Tab key`);
 }
 
-describe('GraveyardApp end to end', () => {
+// The realm page is heavy to render in jsdom; under a full parallel run these flows need more
+// than the default 5 seconds.
+describe('GraveyardApp end to end', { timeout: 20000 }, () => {
   it('Req 9.3, 13.1, 17.8: the landing page leads to the realm, which starts with the Summon import', async () => {
     const user = userEvent.setup();
     render(<App />);

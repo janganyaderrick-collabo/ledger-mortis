@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type { CSSProperties, Dispatch, ReactElement } from 'react';
-import { detectFormat } from '../../core/index';
+import { formatFeedback } from './format-feedback';
 import { GhostGuide } from '../guide/GhostGuide';
 import { guideStateFor } from '../state/app-state';
 import type { Action, AppState } from '../state/app-state';
@@ -23,19 +23,6 @@ const PLACEHOLDER = [
   '2026-01-05,Spectral Streaming,-15.99',
   '2026-02-05,Spectral Streaming,-15.99',
 ].join('\n');
-
-// Req 9.4, 9.5: format feedback only for text that is not only whitespace.
-function formatFeedback(text: string): string | null {
-  if (text.trim().length === 0) return null;
-  switch (detectFormat(text)) {
-    case 'csv':
-      return 'Detected format: CSV';
-    case 'mobile-money-sms':
-      return 'Detected format: Mobile-money SMS';
-    case 'unknown':
-      return 'Format not recognised';
-  }
-}
 
 export function ImportScreen({ state, dispatch }: ImportScreenProps): ReactElement {
   const textId = useId();

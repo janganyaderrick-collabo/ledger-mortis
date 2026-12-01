@@ -53,8 +53,10 @@ describe('03-atmosphere landing and realm rules', () => {
     expect(realmCss).not.toMatch(/data-theme|lights-on/);
   });
 
-  it('Req 14.28: the stage fade-in lasts 0.6 seconds, runs once and stops under reduced motion', () => {
-    expect(realmCss).toMatch(/\.stage-enter \{\s*animation: stage-enter 0\.6s ease-out;\s*\}/);
+  it('Req 14.28, 19.12: the graveyard rises once, 0.9 seconds after a 0.5 second shudder, and not under reduced motion', () => {
+    expect(realmCss).toMatch(
+      /\.stage-enter \{\s*animation: stage-enter 0\.9s ease-out 0\.5s backwards;\s*\}/,
+    );
     const reduced = realmCss.slice(realmCss.indexOf('@media (prefers-reduced-motion: reduce)'));
     expect(reduced).toContain('.stage-enter');
   });

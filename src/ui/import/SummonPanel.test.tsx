@@ -70,13 +70,14 @@ describe('03-atmosphere Summon_Panel', () => {
     expect(notes[0]?.querySelector('code')).not.toBeNull();
   });
 
-  it('Req 16.2: the realm page wraps the Import_Screen in the Summon_Panel only while summoning', async () => {
+  it('Req 16.2, 19.1: the realm shows the seance table while summoning, and the import summary after', async () => {
     const user = userEvent.setup();
     const { container } = render(<App />);
     await user.click(screen.getByRole('button', { name: 'Enter the realm of expenditure' }));
-    expect(container.querySelector('.realm__summon section.import')).not.toBeNull();
+    expect(container.querySelector('section.seance-table')).not.toBeNull();
     await user.click(screen.getByRole('button', { name: CSV }));
-    expect(container.querySelector('.realm__summon')).toBeNull();
+    expect(container.querySelector('section.seance-table')).toBeNull();
+    expect(container.querySelector('.realm__import section.import')).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Start over' })).toHaveClass(
       'import__btn--start-over',
     );

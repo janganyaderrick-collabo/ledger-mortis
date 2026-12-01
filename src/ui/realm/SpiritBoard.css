@@ -1,0 +1,238 @@
+/*
+ * The spirit board. Tokens only. The planchette is moved by the Web Animations API (transform
+ * only) and stands still under reduced motion. The burned letters appear once each, in time with
+ * the planchette; nothing here loops faster than once every 3 seconds.
+ */
+.spirit-board {
+  position: relative;
+  width: min(100%, 58rem);
+  aspect-ratio: 16 / 10;
+  margin: 0 auto;
+  container-type: inline-size;
+  contain: layout;
+  border-radius: 4.4cqi;
+  box-shadow:
+    0 2.4rem 3rem -1rem color-mix(in srgb, var(--ink) 95%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--ember) 30%, var(--ink)),
+    0 0 90px color-mix(in srgb, var(--ember) 16%, transparent);
+}
+
+/* Candlelight wanders over the board. */
+.spirit-board::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 60% 55% at 45% 40%,
+    color-mix(in srgb, var(--scene-window) 16%, transparent),
+    transparent 70%
+  );
+  animation: board-candlelight 6s ease-in-out infinite alternate;
+}
+
+@keyframes board-candlelight {
+  from {
+    opacity: 0.55;
+    transform: translate(-2%, 1%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(3%, -1%);
+  }
+}
+
+.spirit-board__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.board-stop--wood-light {
+  stop-color: color-mix(in srgb, var(--ember) 34%, var(--ink));
+}
+.board-stop--wood-dark {
+  stop-color: color-mix(in srgb, var(--ember) 16%, var(--ink));
+}
+.board-stop--ink {
+  stop-color: var(--ink);
+}
+.board-stop--lens-light {
+  stop-color: color-mix(in srgb, var(--ghost) 35%, var(--ink));
+}
+.board-stop--lens-dark {
+  stop-color: var(--ink);
+}
+.board-stop--bone-light {
+  stop-color: color-mix(in srgb, var(--bone) 88%, var(--ember));
+}
+.board-stop--bone-dark {
+  stop-color: color-mix(in srgb, var(--bone) 62%, var(--ember));
+}
+
+.spirit-board__grain {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.3;
+  stroke-width: 3;
+}
+
+.spirit-board__frame {
+  fill: none;
+  stroke: color-mix(in srgb, var(--bone) 55%, var(--ember));
+  stroke-opacity: 0.7;
+  stroke-width: 6;
+}
+.spirit-board__frame--thin {
+  stroke-width: 2;
+  stroke-dasharray: 18 8;
+}
+
+.spirit-board__ink {
+  fill: color-mix(in srgb, var(--bone) 80%, var(--ember));
+}
+.spirit-board__ink-line {
+  fill: none;
+  stroke: color-mix(in srgb, var(--bone) 80%, var(--ember));
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.spirit-board__letter,
+.spirit-board__digit,
+.spirit-board__word {
+  fill: color-mix(in srgb, var(--bone) 80%, var(--ember));
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  font-weight: 700;
+}
+.spirit-board__letter {
+  font-size: 78px;
+}
+.spirit-board__digit {
+  font-size: 58px;
+}
+.spirit-board__word {
+  font-size: 88px;
+  letter-spacing: 6px;
+}
+.spirit-board__word--goodbye {
+  font-size: 64px;
+  letter-spacing: 14px;
+}
+
+.spirit-board__hand {
+  fill: var(--blood);
+  opacity: 0.32;
+}
+
+/* The message burns into the top of the board, letter by letter. */
+.spirit-board__message {
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  top: 10%;
+  margin: 0;
+  text-align: center;
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  font-size: 2.3cqi;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+  color: var(--scene-window);
+  text-shadow:
+    0 0 0.4em color-mix(in srgb, var(--ember) 85%, transparent),
+    0 0.05em 0 var(--ink);
+}
+
+.spirit-board__burn {
+  display: inline-block;
+  animation: board-burn 0.9s ease-out backwards;
+}
+
+.spirit-board__space {
+  display: inline-block;
+  width: 0.6em;
+}
+
+/* Answered before the spelling ended: show the whole message at once. */
+.spirit-board--answered .spirit-board__burn {
+  animation-name: none;
+}
+
+@keyframes board-burn {
+  0% {
+    opacity: 0;
+    transform: scale(1.6);
+    filter: blur(4px);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+/* The planchette: a full-board layer moved in percent of the board, holding the piece itself. */
+.spirit-board__drift {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.spirit-board__turn {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 15%;
+  will-change: transform;
+  filter: drop-shadow(0 1.4cqi 1.2cqi color-mix(in srgb, var(--ink) 85%, transparent));
+}
+
+.spirit-board__planchette {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.planchette__edge {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ember) 30%, var(--ink));
+  stroke-opacity: 0.6;
+  stroke-width: 3;
+}
+.planchette__rim {
+  fill: color-mix(in srgb, var(--ember) 30%, var(--ink));
+}
+.planchette__glint {
+  fill: none;
+  stroke: var(--bone);
+  stroke-opacity: 0.7;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.planchette__foot {
+  fill: color-mix(in srgb, var(--ember) 40%, var(--ink));
+}
+
+/* The YES or NO under the lens glows while the board answers. */
+.spirit-board[data-answer='yes'] .spirit-board__word--yes,
+.spirit-board[data-answer='no'] .spirit-board__word--no {
+  fill: var(--scene-window);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spirit-board::after,
+  .spirit-board__burn {
+    animation: none;
+  }
+}

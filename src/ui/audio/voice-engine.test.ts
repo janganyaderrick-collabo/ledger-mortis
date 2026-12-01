@@ -24,8 +24,15 @@ async function flush(): Promise<void> {
   for (let index = 0; index < 20; index += 1) await Promise.resolve();
 }
 
+// The sources that play a decoded recording (the creak plays a generated buffer instead).
 function sampleSources(context: FakeAudioContext) {
-  return context.sources().filter((source) => source.kind === 'buffer-source');
+  return context
+    .sources()
+    .filter(
+      (source) =>
+        source.kind === 'buffer-source' &&
+        (source.buffer as { duration?: number } | null)?.duration === 8,
+    );
 }
 
 describe('03-atmosphere voice engine', () => {
@@ -110,7 +117,8 @@ describe('03-atmosphere voice engine', () => {
     const { context, player } = setup({ startRunning: true }, failingLoader);
     player.cue('gate');
     await flush();
-    expect(sampleSources(context).length).toBeGreaterThan(0);
+    expect(sampleSources(context)).toHaveLength(0);
+    expect(context.sources().length).toBeGreaterThan(0);
     expect(
       context.nodes.filter((node) => node.kind === 'biquad' && node instanceof FakeNode),
     ).not.toHaveLength(0);

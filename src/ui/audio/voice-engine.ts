@@ -1,4 +1,5 @@
 import { playGhostLaugh, seededNoise } from './ghost-laugh';
+import { CREAK_SECONDS, creakSamples } from './creak';
 import {
   DRONE_GAIN,
   FADE_OUT_SECONDS,
@@ -33,6 +34,7 @@ interface ActiveVoice {
 }
 
 const SUPERSEDE_FADE = 0.3;
+const CREAK_GAIN = 0.7;
 
 function reverbBuffer(context: BaseAudioContext, seconds: number): AudioBuffer {
   const length = Math.max(1, Math.floor(context.sampleRate * seconds));
@@ -195,6 +197,27 @@ export function createVoicePlayer(
       source.start(at + layer.delay);
       source.stop(end);
       sources.push(source);
+    }
+
+    if (recipe.creakAt !== null) {
+      // The gates: a synthesised creak through a resonant band, like old iron on a hinge.
+      const creak = live.createBufferSource();
+      const samples = creakSamples(live.sampleRate, 0x1b873593);
+      const creakBuffer = live.createBuffer(1, samples.length, live.sampleRate);
+      creakBuffer.getChannelData(0).set(samples);
+      creak.buffer = creakBuffer;
+      const band = live.createBiquadFilter();
+      band.type = 'bandpass';
+      band.frequency.setValueAtTime(1300, at);
+      band.Q.setValueAtTime(3, at);
+      const creakLevel = live.createGain();
+      creakLevel.gain.setValueAtTime(CREAK_GAIN, at);
+      creak.connect(band);
+      band.connect(creakLevel);
+      creakLevel.connect(bus);
+      creak.start(at + recipe.creakAt);
+      creak.stop(at + recipe.creakAt + CREAK_SECONDS);
+      sources.push(creak);
     }
 
     if (recipe.drone) {

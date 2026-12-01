@@ -1,0 +1,185 @@
+/*
+ * The gate entrance of the realm. One-shot animations only (no loop), tokens only, and nothing
+ * here runs under reduced motion (the component is not drawn then). Timeline in seconds:
+ * 0.0 to 0.6 the padlock drops, 0.5 to 1.7 the gates swing open into darkness, 1.6 to 2.4 a
+ * match flares in the dark, 2.1 to 3.1 the darkness lifts and the candles catch.
+ */
+.gate-entrance {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.gate-entrance__dark {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  animation: gate-dark-lift 1s ease-in 2.1s forwards;
+}
+
+.gate-entrance__flare {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--scene-window) 60%, var(--bone)) 0,
+    color-mix(in srgb, var(--ember) 60%, transparent) 30%,
+    transparent 70%
+  );
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.2);
+  animation: gate-flare 0.9s ease-out 1.6s forwards;
+}
+
+.gate-entrance__doors {
+  position: absolute;
+  inset: 0;
+  perspective: 1600px;
+}
+
+.gate-entrance__door {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  backface-visibility: hidden;
+}
+
+.gate-entrance__door--left {
+  left: 0;
+  transform-origin: left center;
+  animation: gate-swing-left 1.25s cubic-bezier(0.55, 0.05, 0.35, 1) 0.5s forwards;
+}
+
+.gate-entrance__door--right {
+  right: 0;
+  transform-origin: right center;
+  animation: gate-swing-right 1.25s cubic-bezier(0.55, 0.05, 0.35, 1) 0.5s forwards;
+}
+
+.gate-entrance__void {
+  fill: color-mix(in srgb, var(--scene-sky-bottom) 45%, var(--ink));
+  fill-opacity: 0.92;
+}
+
+.gate-entrance__bar,
+.gate-entrance__rail {
+  fill: var(--ink);
+  stroke: color-mix(in srgb, var(--bone) 30%, var(--ink));
+  stroke-width: 3;
+}
+
+.gate-entrance__scroll {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+
+.gate-entrance__lock {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(5rem, 9vw, 8rem);
+  overflow: visible;
+  transform: translate(-50%, -50%);
+  animation: gate-lock-drop 0.6s ease-in forwards;
+}
+
+.gate-entrance__chain {
+  fill: none;
+  stroke: color-mix(in srgb, var(--bone) 28%, var(--scene-silhouette));
+  stroke-width: 10;
+  stroke-dasharray: 22 8;
+  stroke-linecap: round;
+}
+
+.gate-entrance__shackle {
+  fill: none;
+  stroke: color-mix(in srgb, var(--bone) 30%, var(--scene-silhouette));
+  stroke-width: 16;
+}
+
+.gate-entrance__padlock {
+  fill: color-mix(in srgb, var(--ember) 30%, var(--ink));
+  stroke: color-mix(in srgb, var(--ember) 50%, var(--ink));
+  stroke-width: 4;
+}
+
+.gate-entrance__keyhole {
+  fill: var(--ink);
+}
+
+@keyframes gate-lock-drop {
+  0% {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+  }
+  25% {
+    transform: translate(-50%, -48%) rotate(-6deg);
+  }
+  100% {
+    transform: translate(-50%, 140%) rotate(24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes gate-swing-left {
+  from {
+    transform: rotateY(0);
+  }
+  to {
+    transform: rotateY(-104deg);
+  }
+}
+
+@keyframes gate-swing-right {
+  from {
+    transform: rotateY(0);
+  }
+  to {
+    transform: rotateY(104deg);
+  }
+}
+
+@keyframes gate-flare {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(9);
+  }
+}
+
+@keyframes gate-dark-lift {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate-entrance__dark,
+  .gate-entrance__flare,
+  .gate-entrance__door--left,
+  .gate-entrance__door--right,
+  .gate-entrance__lock {
+    animation: none;
+  }
+  .gate-entrance {
+    display: none;
+  }
+}

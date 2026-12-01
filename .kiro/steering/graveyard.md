@@ -4,7 +4,7 @@
 
 \## Flow
 
-\- Two pages. The landing page (the gate) is only the haunted scene, the name and one button, "Enter the realm of expenditure"; it gives a glimpse, never the workflow. The realm page (#/realm) holds the three states: Summon (import), Seance (graveyard), Exorcism (banish). Its first screen has a big "Try with haunted sample data" button, so a stranger sees the graveyard in two clicks. No login, no setup.
+\- Two pages. The landing page (the gate) is only the haunted scene, the name and one button, "Enter the realm of expenditure"; it gives a glimpse, never the workflow. The realm page (#/realm) is a séance room entered through creaking gates, and holds the three states: Summon (the séance table: a talking board that spells to the visitor and answers YES or NO, an open ledger to paste into, brass sample plaques and a wax "Summon" seal), Seance (graveyard), Exorcism (banish). Keep every control a real, labelled control under the art. Its first screen has a big "Try with haunted sample data" button, so a stranger sees the graveyard in two clicks. No login, no setup.
 
 \- Everything runs in the browser. Never send data anywhere.
 

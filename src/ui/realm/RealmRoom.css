@@ -1,0 +1,329 @@
+/*
+ * The séance room behind the realm page. Tokens only. It is fixed to the viewport and the page
+ * scrolls over it; moving parts animate only transform and opacity. Every loop lasts 3 seconds
+ * or more, and the reduced-motion block at the end stops every animation.
+ */
+.realm-room {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  background: var(--ink);
+}
+
+.realm-room__shake,
+.realm-room__layer {
+  position: absolute;
+  inset: 0;
+}
+
+.realm-room__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.realm-room__chalk,
+.realm-room__pools,
+.realm-room__mist {
+  will-change: transform, opacity;
+}
+
+/* Gradient stops. */
+.room-stop--board-light {
+  stop-color: color-mix(in srgb, var(--ember) 13%, var(--ink));
+}
+.room-stop--board-dark {
+  stop-color: color-mix(in srgb, var(--fog) 55%, var(--ink));
+}
+.room-stop--blood {
+  stop-color: var(--blood);
+}
+.room-stop--candle {
+  stop-color: var(--ember);
+}
+.room-stop--flame-core {
+  stop-color: color-mix(in srgb, var(--scene-window) 50%, var(--bone));
+}
+.room-stop--flame {
+  stop-color: var(--scene-window);
+}
+.room-stop--ink {
+  stop-color: var(--ink);
+}
+.room-stop--eye-ember {
+  stop-color: var(--ember);
+}
+.room-stop--eye-ghost {
+  stop-color: var(--ghost);
+}
+
+/* The floor. */
+.realm-room__grain {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.35;
+  stroke-width: 1.4;
+}
+.realm-room__seam {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.85;
+  stroke-width: 3;
+}
+.realm-room__scratch {
+  fill: none;
+  stroke: var(--bone);
+  stroke-opacity: 0.16;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+/* The chalk circle. */
+.realm-room__chalk-line {
+  fill: none;
+  stroke: var(--bone);
+  stroke-opacity: 0.3;
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-dasharray: 26 4 9 3;
+}
+.realm-room__chalk-line--thin {
+  stroke-width: 3;
+  stroke-dasharray: 14 5 4 4;
+}
+.realm-room__rune {
+  fill: none;
+  stroke: var(--bone);
+  stroke-opacity: 0.32;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.realm-room__chalk {
+  animation: room-chalk-pulse 9s ease-in-out infinite alternate;
+}
+@keyframes room-chalk-pulse {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The candles. */
+.realm-room__pools {
+  animation: room-pool-breathe 5s ease-in-out infinite alternate;
+}
+@keyframes room-pool-breathe {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.realm-room__wax-pool {
+  fill: color-mix(in srgb, var(--bone) 30%, var(--ink));
+  opacity: 0.55;
+}
+.realm-room__wax {
+  fill: color-mix(in srgb, var(--bone) 38%, var(--ink));
+  stroke: color-mix(in srgb, var(--bone) 22%, var(--ink));
+  stroke-width: 3;
+}
+.realm-room__wax-top {
+  fill: color-mix(in srgb, var(--bone) 52%, var(--ink));
+}
+.realm-room__wax-drip {
+  fill: color-mix(in srgb, var(--bone) 64%, var(--ember));
+}
+.realm-room__wick {
+  fill: var(--ink);
+}
+
+/* Each flame lights after the gate opens, then flickers by scale (never by brightness). */
+.realm-room__flame {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    room-flame-flicker 3.3s ease-in-out infinite,
+    room-flame-ignite 0.7s ease-out backwards;
+}
+@keyframes room-flame-flicker {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  21% {
+    transform: scale(0.92, 0.97);
+  }
+  37% {
+    transform: scale(1.06, 1.02);
+  }
+  58% {
+    transform: scale(0.96, 1.05);
+  }
+  79% {
+    transform: scale(1.04, 0.95);
+  }
+}
+@keyframes room-flame-ignite {
+  from {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.realm-room__gust {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Cobwebs. */
+.realm-room__web {
+  fill: none;
+  stroke: var(--bone);
+  stroke-opacity: 0.16;
+  stroke-width: 1.3;
+}
+
+/* Fog creeps over the floor and in from the top. */
+.realm-room__mist--a {
+  animation: room-mist-a 34s ease-in-out infinite alternate;
+}
+.realm-room__mist--b {
+  animation: room-mist-b 27s ease-in-out infinite alternate;
+}
+@keyframes room-mist-a {
+  from {
+    transform: translate(-5%, 0) scale(1);
+  }
+  to {
+    transform: translate(5%, -2%) scale(1.05);
+  }
+}
+@keyframes room-mist-b {
+  from {
+    transform: translate(4%, 0);
+  }
+  to {
+    transform: translate(-4%, 1.5%);
+  }
+}
+
+/* The watching eyes: they open one by one, then blink now and then. */
+.realm-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    room-eye-blink 8s ease-in-out infinite,
+    room-eye-open 0.7s ease-out backwards;
+}
+.realm-eye__white {
+  fill: var(--ember);
+}
+.realm-eye--ghost .realm-eye__white {
+  fill: var(--ghost);
+}
+.realm-eye__pupil {
+  fill: var(--ink);
+  transition: transform 220ms ease-out;
+}
+@keyframes room-eye-open {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes room-eye-blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.08);
+  }
+}
+
+/* The spirits answer: the room shudders once, the flames bow, the circle flares. */
+.realm-room--possessed .realm-room__shake {
+  animation: room-shudder 1.1s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+.realm-room--possessed .realm-room__gust {
+  animation: room-flame-gust 1.4s ease-out;
+}
+.realm-room--possessed .realm-room__chalk {
+  animation: room-chalk-surge 1.8s ease-out;
+}
+@keyframes room-shudder {
+  10%,
+  90% {
+    transform: translate(-3px, 1px);
+  }
+  20%,
+  80% {
+    transform: translate(5px, -2px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translate(-8px, 2px) rotate(-0.3deg);
+  }
+  40%,
+  60% {
+    transform: translate(8px, -1px) rotate(0.3deg);
+  }
+}
+@keyframes room-flame-gust {
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.8, 0.6) skewX(-18deg);
+  }
+  55% {
+    transform: scale(0.5, 1.3) skewX(10deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes room-chalk-surge {
+  0% {
+    opacity: 0.6;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.75;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .realm-room__chalk,
+  .realm-room__pools,
+  .realm-room__flame,
+  .realm-room__mist--a,
+  .realm-room__mist--b,
+  .realm-eye,
+  .realm-room--possessed .realm-room__shake,
+  .realm-room--possessed .realm-room__gust,
+  .realm-room--possessed .realm-room__chalk {
+    animation: none;
+  }
+  .realm-eye__pupil {
+    transition: none;
+  }
+}

@@ -18,6 +18,10 @@ const MODULE_3_SHEETS = [
   'src/ui/landing/LandingDetails.css',
   'src/ui/import/ImportScreen.css',
   'src/ui/RealmPage.css',
+  'src/ui/realm/RealmRoom.css',
+  'src/ui/realm/GateEntrance.css',
+  'src/ui/realm/SpiritBoard.css',
+  'src/ui/realm/SeanceTable.css',
 ] as const;
 
 const BASE_TOKENS = [

@@ -5,6 +5,9 @@ import { GraveyardView } from './graveyard/GraveyardView';
 import { DeathCertificate } from './exorcism/DeathCertificate';
 import { SoundToggle } from './audio/SoundToggle';
 import { useVoice } from './audio/voice';
+import { RealmRoom } from './realm/RealmRoom';
+import { GateEntrance } from './realm/GateEntrance';
+import { SeanceTable } from './realm/SeanceTable';
 import type { Action, AppState } from './state/app-state';
 import './RealmPage.css';
 
@@ -14,7 +17,9 @@ export interface RealmPageProps {
   readonly onLeave: () => void;
 }
 
-// The realm of expenditure: the whole Summon, Seance and Exorcism flow, on its own page.
+// The realm of expenditure. The visitor walks through the gates into a séance room: a talking
+// board on a rotting cloth, candles on a chalk circle, eyes in the dark. The board takes the
+// transactions (Summon); then the room shudders and the graveyard rises (Seance, Exorcism).
 export function RealmPage({ state, dispatch, onLeave }: RealmPageProps): ReactElement {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const voice = useVoice();
@@ -25,7 +30,7 @@ export function RealmPage({ state, dispatch, onLeave }: RealmPageProps): ReactEl
   useEffect(() => {
     document.documentElement.scrollTop = 0;
     titleRef.current?.focus();
-    // The door shuts behind the visitor with the short evil laugh.
+    // The gates creak open and the short evil laugh comes out of the dark.
     voice.cue('enter');
   }, [voice]);
 
@@ -38,6 +43,8 @@ export function RealmPage({ state, dispatch, onLeave }: RealmPageProps): ReactEl
 
   return (
     <div className="realm">
+      <RealmRoom possessed={inGraveyard} />
+      <GateEntrance />
       <header className="realm__bar">
         <button type="button" className="realm__back" onClick={onLeave}>
           Return to the gate
@@ -51,9 +58,18 @@ export function RealmPage({ state, dispatch, onLeave }: RealmPageProps): ReactEl
         <h1 ref={titleRef} tabIndex={-1} className="realm__title">
           The Realm of Expenditure
         </h1>
-        <div className={summoning ? 'realm__summon' : 'realm__import'}>
-          <ImportScreen state={state} dispatch={dispatch} />
-        </div>
+        <p className="realm__lede">
+          {summoning
+            ? 'Feed the board your transactions. Every charge that keeps coming back will show itself as a ghost.'
+            : 'The spirits have answered. Your spending lies buried here, and the ghosts are the charges that keep coming back.'}
+        </p>
+        {summoning ? (
+          <SeanceTable state={state} dispatch={dispatch} />
+        ) : (
+          <div className="realm__import">
+            <ImportScreen state={state} dispatch={dispatch} />
+          </div>
+        )}
         {inGraveyard ? (
           <div className="stage-enter">
             <GraveyardView state={state} dispatch={dispatch} />

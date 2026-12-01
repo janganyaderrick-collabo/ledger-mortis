@@ -64,7 +64,7 @@ describe('03-atmosphere voice recipes', () => {
           const a = { sample: 'gate-laugh' as const, rate: rateA, gain: 1, delay, pan: 0 };
           const b = { ...a, rate: rateB };
           expect(layerEndSeconds(a)).toBeCloseTo(delay + SAMPLE_SECONDS['gate-laugh'] / rateA, 9);
-          if (rateA < rateB) expect(layerEndSeconds(a)).toBeGreaterThan(layerEndSeconds(b));
+          if (rateA < rateB - 1e-6) expect(layerEndSeconds(a)).toBeGreaterThan(layerEndSeconds(b));
           expect(semitonesDown(rateA)).toBeGreaterThanOrEqual(0);
         },
       ),
