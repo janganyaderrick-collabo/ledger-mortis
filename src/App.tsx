@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
-import { LandingScreen } from './ui/LandingScreen';
+import { GraveyardApp } from './ui/GraveyardApp';
 
 export function App(): ReactElement {
-  return <LandingScreen />;
+  return <GraveyardApp />;
 }

@@ -124,6 +124,24 @@ Report in at most 20 lines: files created or modified; deviations from the task 
 
 After Kiro finishes: click Accept, run powershell -ExecutionPolicy Bypass -File C:\\Users\\ADMIN\\verify.ps1, check that git status lists only the files of the task, tick the box above, then commit with git add src .kiro docs and a message such as feat(core): task N, short title.
 
+\## Module 2 task prompt
+
+Same as the standard prompt, pointing at the new spec. Replace N each time. Send it to the Kiro Spec chat, Autopilot off.
+
+```
+
+Run task N only from .kiro/specs/02-graveyard/tasks.md, then stop. Do not start another task.
+
+Follow the task's bullets, requirements.md, design.md and the steering docs (graveyard.md, parsing.md, design-language.md, privacy.md). Create or edit only the files the task names, plus the progress tick. Never edit eslint.config.js, package.json, tsconfig files, vite.config.ts, or anything under .kiro/steering unless the task names it. Existing tests (including LandingScreen tests) must keep passing.
+
+Every test title or adjacent comment names criteria as "Req N.M". Property tests carry "// Feature: 02-graveyard, Property n: ..." and run at least 100 cases. src/core/analysis follows the same lint bans as src/core. UI code: use only tokens from tokens.css, no new dependencies.
+
+Commands you may run, once each: npx prettier --write (this task's files, explicit paths only); npx prettier --check .; npm test; npx tsc -b; npm run lint. No installs, no git commands that change state, no dev server. If a command fails, fix only this task's files and re-run once; if it still fails, STOP and report the exact output. Never weaken a test or a rule.
+
+Report in at most 15 lines: files created or modified; deviations from the task or design; final lines of npm test (with the count), tsc, lint and prettier; open issues.
+
+```
+
 \## Decisions log
 
 \- Amounts are signed: negative is money out. Currency defaults to USD for CSV and is KES for the SMS format.
@@ -167,6 +185,8 @@ After Kiro finishes: click Accept, run powershell -ExecutionPolicy Bypass -File 
 \- Hash test (task 5): the known hash f586f212 was computed once with node and pinned in a test. The independent TextEncoder reference implementation in ids.testkit.ts is what really guards the hash.
 
 \- Honest limits of tag-based coverage (task 13): a "Req N.M" tag shows a test names a criterion, not that it proves it. The chars.test.ts tests carry "Req 19.1", an inspection-only rule. The Req 4.15 and Req 17.9 tests only stand in for checks done by lint and by the conformance test. The final script found one real gap, Req 13.7, closed with one extra SMS test.
+
+\- Module 2 recurring detection: 3 of 3 mutants caught, including a test that pins the CSV sample to exactly three ghosts.
 
 \## Resume in a new chat
 

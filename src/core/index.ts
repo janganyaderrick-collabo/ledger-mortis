@@ -25,3 +25,18 @@ export { MASK_TOKEN, maskText, buildExcerpt } from './model/masking';
 export { fnv1a32Hex } from './model/ids';
 export { importText } from './parsers/import-text';
 export { detectFormat } from './parsers/detect';
+export type { Tombstone, Ghost, CurrencyView, GhostShareBucket, FogBucket } from './analysis/index';
+export {
+  buildCurrencyViews,
+  defaultBudgetMinor,
+  yearlySavings,
+  savingsTotal,
+  ghostShare,
+  soulScore,
+  fogLevel,
+  tombstoneSize,
+  MIN_TOMBSTONE_SIZE,
+  MAX_TOMBSTONE_SIZE,
+  ghostShareBucket,
+  fogLevelBucket,
+} from './analysis/index';

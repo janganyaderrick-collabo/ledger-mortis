@@ -1,0 +1,78 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Analysis part 1: normalise, group and recurring detection (src/core/analysis)": [
+      {
+        "executionId": "1f37e628-320d-40eb-b7b8-9bc7eea5641b",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1795906089367
+      }
+    ],
+    "2. Analysis part 2: totals, average month, fog, savings, Soul Score, tombstone size, buckets, orchestration and barrel exports": [
+      {
+        "executionId": "fb6f7a82-e0f6-458d-94d1-98e77c9162c8",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1795909424018
+      }
+    ],
+    "3. State: reducer, actions and context (src/ui/state)": [
+      {
+        "executionId": "a8665183-0df7-4559-a0a9-2b04103bd6f9",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1795912051971
+      }
+    ],
+    "4. GhostGuide with the text constants module (src/ui/guide)": [
+      {
+        "executionId": "9471afa4-808f-4df0-8595-174e977fadc1",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1795960688451
+      }
+    ],
+    "5. ImportScreen and BudgetInput with React Testing Library tests (src/ui/import, src/ui/graveyard)": [
+      {
+        "executionId": "f7d707c5-8936-42fd-a63b-00f00e51ddd0",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1795964423353
+      }
+    ],
+    "6. GraveyardView SVG: tombstones, ghosts, fog and text equivalents (src/ui/graveyard)": [
+      {
+        "executionId": "e3de19de-2679-4511-90a4-539b8dafb1cc",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1795985784181
+      }
+    ],
+    "7. LightsOnTable with the same Banish buttons (src/ui/graveyard)": [
+      {
+        "executionId": "9e875dda-2748-4436-9c0b-4f95dae63b58",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1795987565897
+      },
+      {
+        "executionId": "d40ba379-9c14-4637-8254-353bcea98443",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1795988700508
+      },
+      {
+        "executionId": "d40ba379-9c14-4637-8254-353bcea98443",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1795991246559
+      }
+    ],
+    "8. DeathCertificate: SVG text builder, browser-only PNG function and privacy properties": [
+      {
+        "executionId": "e12d3b70-e357-4cc7-aed9-a9fe8e3b7205",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1795992582600
+      }
+    ],
+    "9. App integration: full flow, CSV sample change, contrast test, network-scan test and end-to-end test": [
+      {
+        "executionId": "e4fcc85a-fe72-4916-a23b-21d7328db6cb",
+        "chatSessionId": "sess_5be6f6ca-90b7-410e-a018-3e3153c3badd",
+        "timestamp": 1796034781794
+      }
+    ]
+  }
+}
