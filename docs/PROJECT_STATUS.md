@@ -24,12 +24,7 @@ Living hand-off. Update it after each working session. Older history is in git.
 
 ## Next steps, in order
 
-1. Owner decisions and checks
-   - Landing page: stars, eyes, embers and ghost sockets animate inside full-scene svgs, which `graveyard.md` forbids. Re-measure scroll fps on the built gate first (about 54 fps earlier); rebuild only if it stutters.
-   - Mist fade: fades `fill-opacity` inside an svg, only when the budget changes. Proposed: accept.
-   - `graveyard.md` (and this kind of file) starts lines with `\#` and `\-`, so headings show as plain text. Proposed: remove the backslashes, then retake that screenshot.
-   - Listen to the banish shriek on the live site.
-   - Confirm in the Agent Hooks panel that the hooks run when the agent saves a file.
+1. Done on 2 Dec: the gate was re-measured (58 to 59 fps after the first raster) and is not rebuilt; the mist fade is kept (spec 03 Open issues 27 and 28). The owner kept the backslashes in the steering files, heard the banish shriek and saw the hooks run.
 2. Retake screenshots: spec 03 at Requirement 21 (EARS criteria); the output of the MCP snapshot summary; the first `haunt-auditor` report with `AUDIT_VERDICT: FAIL (8 findings)`.
 3. Write `docs/KIRO_USAGE.md`: answers to each Devpost question; it doubles as the Devpost write-up.
 4. Video script and shot list: under 3 minutes, no copyrighted music, uploaded to YouTube as public.
@@ -43,6 +38,7 @@ Optional if time allows: tag the 17 spec 01 criteria that have no `Req N.M` test
 - Not a student; did not take part in Kiroween 2025.
 - Built in the Kiro IDE, using both Autopilot and Supervised modes. The Windows command line was used in the project folder for tests, commits and pushes. No Kiro Web, no Kiro Crew.
 - MCP: Playwright, first used on 2 Dec. No Kiro power used.
+- Spec 01 mutation checks (tasks 3, 6 and 8): Claude gave the steps; the owner ran every command by hand in Windows PowerShell inside the repo. Say this in the write-up.
 - Blog and social posts go on LinkedIn.
 
 ## Rules that stay
