@@ -91,10 +91,6 @@ export function anchorPoint(anchor: Anchor): BoardPoint {
   return toPercent(x, y);
 }
 
-export function anchorUnits(anchor: Anchor): readonly [number, number] {
-  return ANCHOR_UNITS[anchor];
-}
-
 // The point of a letter or digit on the board, or null for anything else.
 export function letterPoint(char: string): BoardPoint | null {
   const glyph = BY_CHAR.get(char.toUpperCase());

@@ -1,6 +1,6 @@
 /*
  * Design tokens and the reduced-motion rule. The app has one theme, the moonlit dark one.
- * Token values mirror .kiro/steering/design-language.md and are checked by tests.
+ * Token values mirror the design-language steering rules and are checked by tests.
  */
 
 :root {
@@ -76,15 +76,15 @@ body {
 }
 
 /*
- * The focus ring uses the surface text colour so it keeps high contrast in both
- * themes (ember on bone is only about 2:1).
+ * The focus ring uses the surface text colour so it keeps high contrast on every
+ * panel (ember on bone is only about 2:1).
  */
 :focus-visible {
   outline: 3px solid var(--surface-text);
   outline-offset: 3px;
 }
 
-/* No motion exists yet; this block keeps later modules honest. */
+/* A safety net: each style sheet also sets animation: none under reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

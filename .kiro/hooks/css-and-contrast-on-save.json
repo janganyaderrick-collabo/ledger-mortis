@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "css-and-contrast-on-save",
+      "trigger": "PostFileSave",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run css contrast"
+      },
+      "description": "Reruns the style sheet rules (tokens only, reduced motion, no fast loops, transform and opacity only) and every WCAG contrast test when a CSS file or the design tokens are saved.",
+      "matcher": "src[\\\\/].*\\.css$",
+      "timeout": 120,
+      "enabled": true
+    }
+  ]
+}

@@ -64,6 +64,9 @@ describe('03-atmosphere haunted graveyard stage', { timeout: 20000 }, () => {
     const stones = must(stage.querySelector('svg.graveyard__stones'));
     expect(stones.getAttribute('viewBox')).toBe(scene.getAttribute('viewBox'));
     expect(stones.querySelectorAll('.graveyard__tombstone').length).toBeGreaterThan(0);
+    // Req 11.2, 20.2: the stones svg is a named group, never an unnamed image around the stones.
+    expect(stones).toHaveAttribute('role', 'group');
+    expect(stones).toHaveAttribute('aria-label', 'Tombstones');
     // The Scene svg holds the backdrop and the fog only: no stone, no Ghost, nothing that moves.
     expect(scene.querySelectorAll('.graveyard__tombstone, .graveyard__ghost')).toHaveLength(0);
     expect(scene.querySelectorAll('[data-motion]')).toHaveLength(0);

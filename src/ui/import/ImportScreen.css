@@ -94,7 +94,7 @@
   resize: vertical;
 }
 
-/* About 5:1 or more in both themes; the placeholder is an example, never the label. */
+/* About 5:1 or more; the placeholder is an example, never the label. */
 .import__textarea::placeholder {
   color: color-mix(in srgb, var(--surface-text) 62%, var(--surface-bg));
   opacity: 1;

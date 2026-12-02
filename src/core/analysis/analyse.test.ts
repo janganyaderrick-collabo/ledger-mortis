@@ -30,7 +30,7 @@ describe('buildCurrencyViews', () => {
     expect(view?.monthlyTotals.length).toBeGreaterThan(0);
   });
 
-  it('Req 4.4: default budget is the average, at least 1', () => {
+  it('Req 8.6, 10.11: default budget is the average, at least 1', () => {
     const [view] = buildCurrencyViews(importText(CSV_SAMPLE, { format: 'csv' }));
     if (view === undefined) throw new Error('no view');
     expect(defaultBudgetMinor(view)).toBe(Math.max(view.averageMonthlyOutflow, 1));

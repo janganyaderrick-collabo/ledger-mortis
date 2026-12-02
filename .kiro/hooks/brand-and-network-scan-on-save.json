@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "brand-and-network-scan-on-save",
+      "trigger": "PostFileSave",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run tests/no-brand-names tests/network-scan"
+      },
+      "description": "Runs the brand-name scan and the network scan whenever a file in src/ui or index.html is saved, so no brand name and no network call reaches the app.",
+      "matcher": "(src[\\\\/]ui[\\\\/].*\\.(ts|tsx|css)|index\\.html)$",
+      "timeout": 120,
+      "enabled": true
+    }
+  ]
+}

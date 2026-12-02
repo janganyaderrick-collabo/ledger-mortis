@@ -14,7 +14,6 @@ export const CELL_HEIGHT = 220;
 
 // Every stone has the same width so the epitaph fits; only the height carries the amount.
 export const STONE_WIDTH = 160;
-export const STONE_CORNER = 40;
 const STONE_MARGIN_X = 10;
 const STONE_MARGIN_BOTTOM = 10;
 

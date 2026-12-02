@@ -4,7 +4,7 @@
 
 \## Flow
 
-\- Two pages. The landing page (the gate) is only the haunted scene, the name and one button, "Enter the realm of expenditure"; it gives a glimpse, never the workflow. The realm page (#/realm) is a séance room entered through creaking gates, and holds the three states: Summon (the séance table: a talking board that spells to the visitor and answers YES or NO, an open ledger to paste into, brass sample plaques and a wax "Summon" seal), Seance (graveyard), Exorcism (banish). Keep every control a real, labelled control under the art. Its first screen has a big "Try with haunted sample data" button, so a stranger sees the graveyard in two clicks. No login, no setup.
+\- Two pages. The landing page (the gate) is only the haunted scene, the name and one button, "Enter the realm of expenditure"; it gives a glimpse, never the workflow. Below the first screen, the gate may explain the séance in Halloween vessels (jack-o'-lanterns for the steps, a legend, a pledge; owner revision 4), but it holds no import control. The realm page (#/realm) is a séance room entered through creaking gates, and holds the three states: Summon (the séance table: a talking board that spells to the visitor and answers YES or NO, an open ledger to paste into, brass sample plaques and a wax "Summon" seal), Seance (graveyard), Exorcism (banish). Keep every control a real, labelled control under the art. Its first screen has a big "Try with haunted sample data" button, so a stranger sees the graveyard in two clicks. No login, no setup.
 
 \- Everything runs in the browser. Never send data anywhere.
 
@@ -44,7 +44,7 @@
 
 \- Every visual has a text equivalent: the graveyard keeps its text summary, live texts and ghost list with Banish buttons beside the scene. Full keyboard use. Visible focus ring. Respect prefers-reduced-motion (no animation then). There is one theme, the dark one: the owner removed Lights-On mode, so do not add it back.
 
-\- Use only design tokens from tokens.css. Red text uses blood-text. Pairs used for text must pass 4.5:1 (tested).
+\- Use only design tokens from tokens.css. One exception: the Death Certificate is a standalone SVG that cannot read CSS variables, so src/core/analysis/certificate-text.ts copies five token values, and a test keeps them equal to tokens.css. Red text uses blood-text. Pairs used for text must pass 4.5:1 (tested).
 
 \- SVG for the graveyard. No external fonts, images or scripts. Self-contained.
 

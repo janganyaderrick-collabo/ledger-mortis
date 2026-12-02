@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { shapeHash } from '../graveyard/tombstone-shape';
 import { DEPTH_TABLE, ghostDepth, ghostScalePercent } from './ghost-depth';
-import { ghostVariant, socketPulseSeconds, swaySeconds } from './ghost-variant';
+import { ghostVariant, swaySeconds } from './ghost-variant';
 
 const RUNS = { numRuns: 200 };
 
@@ -20,12 +20,10 @@ describe('ghost variant and depth properties', () => {
     );
   });
 
-  it('Req 5.3, 5.19: the socket pulse lasts 5 to 8 seconds and the sway 7 to 10, both whole seconds', () => {
+  it('Req 5.19: the sway lasts 7 to 10 seconds, in whole seconds', () => {
     fc.assert(
       fc.property(fc.string(), (id) => {
-        const pulse = socketPulseSeconds(id);
         const sway = swaySeconds(id);
-        expect(Number.isInteger(pulse) && pulse >= 5 && pulse <= 8).toBe(true);
         expect(Number.isInteger(sway) && sway >= 7 && sway <= 10).toBe(true);
       }),
       RUNS,

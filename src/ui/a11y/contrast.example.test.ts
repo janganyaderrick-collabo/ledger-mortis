@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { contrastRatio, AA_NORMAL, AA_LARGE_UI } from './contrast';
 
-// Mirror of the design tokens in .kiro/steering/design-language.md; task 7.2 checks tokens.css against these values.
+// Mirror of the design tokens in the design-language steering rules; task 7.2 checks tokens.css against these values.
 const TOKENS = {
   ink: '#0B0B14',
   fog: '#1B1B2E',

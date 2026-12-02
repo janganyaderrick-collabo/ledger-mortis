@@ -388,8 +388,12 @@ function GraveyardScene({
         {placements.filter((placement) => placement.depth === 'far').map(ghostLayer)}
         <Mist sceneWidth={layout.width} sceneHeight={layout.height} level={mist} tier={tier} />
         <Vignette />
+        {/* A named group, so assistive technology does not meet an unnamed image around the
+            named tombstones (found with an accessibility-tree snapshot). */}
         <svg
           className="graveyard__stones"
+          role="group"
+          aria-label="Tombstones"
           viewBox={`0 0 ${String(layout.width)} ${String(layout.height)}`}
         >
           {layout.slots.map((slot, index) => {

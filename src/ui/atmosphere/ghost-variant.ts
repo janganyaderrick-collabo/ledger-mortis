@@ -13,11 +13,6 @@ export function ghostVariant(ghostId: string): GhostVariant {
   return VARIANTS[(shapeHash(ghostId) >>> 12) % 3] ?? 'wraith';
 }
 
-// Req 5.3: the Socket_Glow pulses once per 5 to 8 seconds, so the sockets never flash.
-export function socketPulseSeconds(ghostId: string): number {
-  return 5 + ((shapeHash(ghostId) >>> 20) % 4);
-}
-
 // Req 5.19: the body sways once per 7 to 10 seconds.
 export function swaySeconds(ghostId: string): number {
   return 7 + (shapeHash(ghostId) % 4);

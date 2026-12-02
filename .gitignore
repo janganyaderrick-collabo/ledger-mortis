@@ -147,3 +147,5 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+# Playwright MCP snapshots and logs
+.playwright-mcp/
