@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.86",
+        "--headless",
+        "--isolated",
+        "--executable-path",
+        "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+        "--allowed-origins",
+        "http://localhost:5174;https://ledger-mortis.vercel.app"
+      ],
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
