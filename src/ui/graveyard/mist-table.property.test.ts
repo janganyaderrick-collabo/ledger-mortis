@@ -16,7 +16,7 @@ function thousandths(value: number): number {
   return scaled;
 }
 
-describe('mistTable properties', () => {
+describe('03-atmosphere mistTable properties', () => {
   // Feature: 03-atmosphere, Property 1: Mist_Table layer count and opacity are bounded and integer-valued
   it('Req 4.3, 4.5: the layer count is 1 to 5 and the opacity is (40 + 4 x level) / 1000', () => {
     fc.assert(

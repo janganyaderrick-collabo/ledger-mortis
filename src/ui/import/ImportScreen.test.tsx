@@ -30,7 +30,7 @@ async function paste(user: ReturnType<typeof userEvent.setup>, text: string): Pr
   await user.paste(text);
 }
 
-describe('ImportScreen', () => {
+describe('02-graveyard ImportScreen', () => {
   it('Req 9.1, 15.9: shows a labelled paste box, Summon and both sample buttons, no file input', () => {
     const { container } = render(<Harness />);
     expect(screen.getByRole('textbox', { name: 'Paste your transactions here' })).toBeVisible();

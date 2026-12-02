@@ -4,7 +4,7 @@ import { GhostGuide } from './GhostGuide';
 
 afterEach(cleanup);
 
-describe('GhostGuide', () => {
+describe('02-graveyard GhostGuide', () => {
   it('Req 11.1: shows exactly one role="status" element with the exact line', () => {
     render(<GhostGuide guideState="summon" ghostCount={0} />);
     const statuses = screen.getAllByRole('status');

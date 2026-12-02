@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STAR_COUNT, TWINKLING_STAR_COUNT, starField } from './stars';
 
-describe('starField', () => {
+describe('03-atmosphere starField', () => {
   it('Req 2.3: gives exactly 40 stars with integer positions inside the view box above the horizon', () => {
     const stars = starField(720, 196);
     expect(stars).toHaveLength(STAR_COUNT);

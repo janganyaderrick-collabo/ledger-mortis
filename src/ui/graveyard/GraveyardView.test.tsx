@@ -71,7 +71,7 @@ function bringBackButton(name: string): HTMLElement {
   return screen.getByRole('button', { name: new RegExp(`^Bring back ${name},`) });
 }
 
-describe('GraveyardView SVG', () => {
+describe('02-graveyard GraveyardView SVG', () => {
   it('Req 10.1, 10.14, 15.1: draws one inline SVG with role img, aria-label, title and desc', () => {
     const { container } = render(<Harness />);
     const svg = svgOf(container);
@@ -87,7 +87,7 @@ describe('GraveyardView SVG', () => {
     expect(svg.querySelector('desc')?.textContent).toMatch(/Taller means more spent/);
   });
 
-  it('Req 10.2, 18.3: draws at most 12 tombstones and says how many smaller ones are not drawn', () => {
+  it('Req 10.2, 18.3 (03-atmosphere Req 18.3): draws at most 12 tombstones and says how many smaller ones are not drawn', () => {
     const { container } = render(<Harness start={MANY_STATE} />);
     expect(MANY_STATE.views[0]?.tombstones).toHaveLength(15);
     expect(container.querySelectorAll('.graveyard__tombstone')).toHaveLength(12);
@@ -145,7 +145,7 @@ describe('GraveyardView SVG', () => {
     expect(screen.getByLabelText(/^Moonlight Cloud Storage, seen/)).toBeInTheDocument();
   });
 
-  it('Req 10.8, 15.1, 15.12, 5.12: draws one named ghost per unbanished Ghost, and none once banished', async () => {
+  it('Req 10.8, 10.9, 15.1, 15.12 (03-atmosphere Req 5.12, 10.8): draws one named ghost per unbanished Ghost, and none once banished', async () => {
     const user = userEvent.setup();
     const { container } = render(<Harness />);
     expect(container.querySelectorAll('.graveyard__ghost')).toHaveLength(3);
@@ -213,7 +213,8 @@ describe('GraveyardView SVG', () => {
   });
 });
 
-describe('GraveyardView Banish and Bring back', () => {
+// The Import_Screen, the guide and the certificate have their own files.
+describe('02-graveyard GraveyardView Banish and Bring back, with userEvent (Req 18.6)', () => {
   it('Req 12.1, 12.7, 12.8: lists one Banish button per Ghost with the yearly savings in text and name', () => {
     render(<Harness />);
     const button = banishButton('Spectral Streaming');
@@ -223,7 +224,7 @@ describe('GraveyardView Banish and Bring back', () => {
     expect(banishButton('Moonlight Cloud Storage')).toHaveTextContent('saves 35.88 USD a year');
   });
 
-  it('Req 12.2, 12.4, 12.5, 12.6, 15.3: Banish and Bring back work by keyboard and keep focus on the same Ghost', async () => {
+  it('Req 12.2, 12.3, 12.4, 12.5, 12.6, 15.3: Banish and Bring back work by keyboard and keep focus on the same Ghost', async () => {
     const user = userEvent.setup();
     render(<Harness />);
     const scoreBefore = screen.getByText(/^Soul Score: \d+$/).textContent;
@@ -594,7 +595,8 @@ describe('03-atmosphere backdrop and tombstone art', () => {
 
 import { mistTable } from './mist-table';
 
-describe('03-atmosphere real fog', () => {
+// The Scene is heavy to render in jsdom, and these cases type budgets that re-render it.
+describe('03-atmosphere real fog', { timeout: 20000 }, () => {
   // Five recurring charges over three months plus four one-off places: 9 stones in 3 rows, 5 Ghosts.
   const BIG_TEXT = [
     'Date,Description,Amount',
@@ -674,7 +676,7 @@ describe('03-atmosphere real fog', () => {
     Reflect.deleteProperty(window, 'matchMedia');
   });
 
-  it('Req 4.7, 4.12: the number of mist groups and their fill-opacity follow the budget, and a layer that stays is not remounted', async () => {
+  it('Req 4.7, 4.12, 13.5: the number of mist groups and their fill-opacity follow the budget, and a layer that stays is not remounted', async () => {
     const user = userEvent.setup();
     const { container } = render(<Harness />);
     expect(Number(svgOf(container).getAttribute('viewBox')?.split(' ')[3])).toBeLessThanOrEqual(

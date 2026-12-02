@@ -4,8 +4,8 @@ Living hand-off. Update it after each working session. Older history is in git.
 
 ## Snapshot
 
-- Updated: 2 Dec 2026. Last commit: `20ab1cc` on `module/3-atmosphere`, fast-forwarded into `main`.
-- Tests: 1251 passing. Type check, lint, Prettier and build clean.
+- Updated: 2 Dec 2026. Development is finished: no source change is planned before the submission. Branch `module/3-atmosphere` fast-forwards into `main`.
+- Tests: 1332 passing in 100 files. Type check, lint, Prettier and build clean.
 - Live: ledger-mortis.vercel.app (Vercel redeploys from `main`).
 - Goal: Kiroween 2026, Costume Contest. Also aiming at Best Demo, the Blog prize and Social Blitz.
 - Deadline: 4 Dec 2026, 2:00 PM PT (5 Dec, 01:00 EAT).
@@ -20,18 +20,19 @@ Living hand-off. Update it after each working session. Older history is in git.
   - Hooks: `core-tests-on-save`, `requirement-coverage-after-task`, `css-and-contrast-on-save`, `brand-and-network-scan-on-save`.
   - Custom agent: `.kiro/agents/haunt-auditor.md`. First full audit found 8 issues; 6 fixed, 2 left for the owner (below). Second run on the fixes found 4 small mistakes; all fixed.
   - MCP: Playwright (`.kiro/settings/mcp.json`). Its accessibility snapshot found an unnamed image around the tombstones; it is now the group "Tombstones". A re-run found no unnamed image, button, link or text box.
+- Docs: `docs/ARCHITECTURE.md` (layers, data flow, state, the stage, decisions) and `docs/KIRO_USAGE.md` (the Kiro story, one section per Devpost question).
+- Coverage gate: `tests/spec-coverage.test.ts` fails if a live criterion of any spec has no test of that spec. Eight criteria that no test can decide are listed there with the reason. `tests/foundation.test.ts` covers spec 00.
+- Final audit fixes (2 Dec): 15 unused exports made private; criteria that later revisions replaced marked superseded; Vitest timeout raised to 20 s (recorded in the spec 03 amendment log); the coverage hook works for any spec.
 - Screenshots for Devpost and the video are in `Pictures\Kiroween` (outside the repo).
 
 ## Next steps, in order
 
-1. Done on 2 Dec: the gate was re-measured (58 to 59 fps after the first raster) and is not rebuilt; the mist fade is kept (spec 03 Open issues 27 and 28). The owner kept the backslashes in the steering files, heard the banish shriek and saw the hooks run.
-2. Retake screenshots: spec 03 at Requirement 21 (EARS criteria); the output of the MCP snapshot summary; the first `haunt-auditor` report with `AUDIT_VERDICT: FAIL (8 findings)`.
-3. Write `docs/KIRO_USAGE.md`: answers to each Devpost question; it doubles as the Devpost write-up.
-4. Video script and shot list: under 3 minutes, no copyrighted music, uploaded to YouTube as public.
-5. Devpost description; LinkedIn blog post (says it was written for Kiroween 2026); LinkedIn social post starting with `#KiroweenHackathon26` with a real insight about Kiro.
-6. Tag `v1.0-submission` and freeze.
+1. Retake screenshots: spec 03 at Requirement 21 (EARS criteria); the output of the MCP snapshot summary; the first `haunt-auditor` report with `AUDIT_VERDICT: FAIL (8 findings)`.
+2. Video script and shot list: under 3 minutes, no copyrighted music, uploaded to YouTube as public.
+3. Devpost description (from `docs/KIRO_USAGE.md`); LinkedIn blog post (says it was written for Kiroween 2026); LinkedIn social post starting with `#KiroweenHackathon26` with a real insight about Kiro.
+4. Tag `v1.0-submission` and freeze.
 
-Optional if time allows: tag the 17 spec 01 criteria that have no `Req N.M` test tag; try a Kiro power.
+Decided on 2 Dec: the gate was re-measured (58 to 59 fps after the first raster) and is not rebuilt; the mist fade is kept (spec 03 Open issues 27 and 28). The owner kept the backslashes in the steering files, heard the banish shriek and saw the hooks run. No Kiro power is used.
 
 ## Facts for the write-up
 

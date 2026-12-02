@@ -6,7 +6,7 @@ import { ghostVariant, swaySeconds } from './ghost-variant';
 
 const RUNS = { numRuns: 200 };
 
-describe('ghost variant and depth properties', () => {
+describe('03-atmosphere ghost variant and depth properties', () => {
   // Feature: 03-atmosphere, Property 15: Ghost_Variant is one of three values and deterministic
   it('Req 5.13: P15 the variant is wraith, spectre or lady, stable, and depends only on (hash >>> 12) % 3', () => {
     fc.assert(

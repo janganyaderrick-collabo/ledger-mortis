@@ -133,7 +133,7 @@ describe('03-atmosphere Module 3 style sheets', () => {
       for (const selector of selectors) expect(reduced, selector).toContain(selector);
     });
 
-    it(`Req 11.6, 13.8: ${sheet} has no looping animation shorter than 3 seconds`, () => {
+    it(`Req 11.6, 13.8: ${sheet} has no looping animation shorter than 3 seconds (Req 8.3)`, () => {
       for (const seconds of loopingDurations(css)) expect(seconds).toBeGreaterThanOrEqual(3);
     });
 
@@ -144,7 +144,7 @@ describe('03-atmosphere Module 3 style sheets', () => {
       expect(css).not.toMatch(/url\((?!#)/);
     });
 
-    it(`Req 13.8: ${sheet} uses only Base_Tokens, Scene_Tokens and surface tokens`, () => {
+    it(`Req 13.8: ${sheet} uses only Base_Tokens, Scene_Tokens and surface tokens (Req 16.7)`, () => {
       const names = Array.from(css.matchAll(/var\((--[a-z-]+)/g), (match) => match[1] ?? '');
       const allowed: readonly string[] = [
         ...BASE_TOKENS,
@@ -287,6 +287,25 @@ describe('03-atmosphere mist, ground fog and light shaft sheets', () => {
     expect(reduced).toMatch(
       /\.graveyard-eyes__eye,\s*\.graveyard-vignette,\s*\.graveyard__moon-breath\s*\{\s*transition:\s*none;/,
     );
+  });
+
+  it('Req 6.2: the dissolve copy swirls up at least 40 units and turns at least 90 degrees in 1 second while its opacity only falls', () => {
+    const css = read('src/ui/graveyard/FadeInGhost.css');
+    const seconds = /\.ghost-dissolve\s*\{[^}]*animation:\s*ghost-dissolve\s+(\d+(?:\.\d+)?)s/.exec(
+      css,
+    );
+    expect(Number(seconds?.[1])).toBeGreaterThanOrEqual(0.8);
+    expect(Number(seconds?.[1])).toBeLessThanOrEqual(1.2);
+    const frames = blockAfter(css, '@keyframes ghost-dissolve');
+    const end = blockAfter(frames, '100%');
+    expect(-Number(/translate\(0, (-?\d+)px\)/.exec(end)?.[1])).toBeGreaterThanOrEqual(40);
+    expect(Number(/rotate\((\d+)deg\)/.exec(end)?.[1])).toBeGreaterThanOrEqual(90);
+    const opacities = Array.from(frames.matchAll(/opacity:\s*([\d.]+)/g), (m) => Number(m[1]));
+    expect(opacities[0]).toBe(1);
+    expect(opacities[opacities.length - 1]).toBe(0);
+    for (let index = 1; index < opacities.length; index += 1) {
+      expect(opacities[index]).toBeLessThanOrEqual(opacities[index - 1] ?? 1);
+    }
   });
 
   it('Req 7.1, 7.2, 21.4: the guide ghost is 96 pixels (72 on a phone) and floats 6 pixels in 4 seconds', () => {

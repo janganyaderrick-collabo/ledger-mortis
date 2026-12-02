@@ -13,7 +13,7 @@ const colour = fc.tuple(channel, channel, channel).map(([r, g, b]) => format(r, 
 const invalidString = fc.string().filter((s) => !VALID_HEX.test(s));
 
 // Feature: 00-foundation, Property 3: the contrast function is symmetric, bounded and matches reference values
-describe('contrast properties (generated inputs)', () => {
+describe('00-foundation contrast properties (generated inputs)', () => {
   it('is symmetric', () => {
     fc.assert(
       fc.property(colour, colour, (a, b) => {
@@ -113,7 +113,7 @@ describe('contrast properties (generated inputs)', () => {
   });
 });
 
-describe('contrast reference values (fixed examples)', () => {
+describe('00-foundation contrast reference values (fixed examples)', () => {
   it('matches externally known contrast ratios', () => {
     expect(contrastRatio('#000000', '#FFFFFF')).toBeCloseTo(21, 9);
     expect(contrastRatio('#FFFFFF', '#FFFFFF')).toBe(1);

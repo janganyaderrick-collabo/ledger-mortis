@@ -20,7 +20,7 @@ const INFLOW_ONLY = 'Date,Description,Amount\n2026-01-03,Haunted Hollow Payroll,
 const NO_GHOST =
   'Date,Description,Amount\n2026-01-03,Crypt Cafe,-5.00\n2026-02-03,Crypt Cafe,-6.00';
 
-describe('appStateReducer', () => {
+describe('02-graveyard appStateReducer', () => {
   it('Req 8.1: the reducer file imports neither React nor the DOM', () => {
     expect(source).not.toMatch(/from 'react/);
     expect(source).not.toMatch(/\b(window|document)\b/);

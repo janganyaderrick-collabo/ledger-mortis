@@ -29,7 +29,7 @@ function allLines(): string[] {
   return [...Object.values(GUIDE_LINES), ghostsFoundLine(2), ghostsFoundLine(12)];
 }
 
-describe('guide lines', () => {
+describe('02-graveyard guide lines, exact strings (Req 18.7)', () => {
   it('Req 11.2: summon line is exact', () => {
     expect(guideLine('summon', 0)).toBe(
       "Paste your money. I won't tell anyone. Then tap Summon, or tap Try with haunted sample data.",

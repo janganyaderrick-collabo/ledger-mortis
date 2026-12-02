@@ -17,7 +17,7 @@ const ROWS: ReadonlyArray<readonly [number, number, number, number, number, numb
   [100, 5, 0.44, 0.4, 3, 0.1],
 ];
 
-describe('mistTable', () => {
+describe('03-atmosphere mistTable', () => {
   for (const [level, layers, layerOpacity, groundOpacity, shafts, shaftOpacity] of ROWS) {
     it(`Req 4.2, 4.3, 4.13, 4.15: Fog_Level ${String(level)} gives ${String(layers)} layers, opacity ${String(layerOpacity)}, ground ${String(groundOpacity)}, ${String(shafts)} shafts`, () => {
       expect(mistTable(level)).toEqual({

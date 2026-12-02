@@ -9,16 +9,16 @@ export const VIEW_WIDTH = 720;
 export const COLUMNS = 4;
 // Req 21.7: on a phone the graveyard has 2 columns, so the stones and epitaphs stay readable.
 export const NARROW_COLUMNS = 2;
-export const CELL_WIDTH = 180;
+const CELL_WIDTH = 180;
 export const CELL_HEIGHT = 220;
 
 // Every stone has the same width so the epitaph fits; only the height carries the amount.
-export const STONE_WIDTH = 160;
+const STONE_WIDTH = 160;
 const STONE_MARGIN_X = 10;
 const STONE_MARGIN_BOTTOM = 10;
 
-export const GHOST_WIDTH = 24;
-export const GHOST_HEIGHT = 36;
+const GHOST_WIDTH = 24;
+const GHOST_HEIGHT = 36;
 const GHOST_TOP = 8;
 const GHOST_MAX_SPACING = 28;
 

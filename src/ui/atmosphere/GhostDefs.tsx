@@ -3,7 +3,7 @@ import './GhostFigure.css';
 
 // Height of the box that every ghost is drawn in. The gradients below are laid over this box in
 // user space, so the body, the hem tears and the wisps of one ghost share one fade.
-export const FIGURE_HEIGHT = 96;
+const FIGURE_HEIGHT = 96;
 
 export interface GhostIds {
   readonly shroud: string;

@@ -55,7 +55,7 @@ function percentOf(value: string): number {
 
 // The Scene is heavy to render in jsdom, and typing a budget renders it once per key.
 describe('03-atmosphere haunted graveyard stage', { timeout: 20000 }, () => {
-  it('Req 20.2: the stage keeps the aspect of the view box and stacks the Scene, the stones and the Ghosts as layers', () => {
+  it('Req 20.2, 11.2: the stage keeps the aspect of the view box and stacks the Scene, the stones and the Ghosts as layers', () => {
     const { container } = render(<Harness />);
     const stage = must(container.querySelector<HTMLElement>('.graveyard__stage'));
     const scene = must(stage.querySelector('svg.graveyard__svg'));
@@ -64,12 +64,20 @@ describe('03-atmosphere haunted graveyard stage', { timeout: 20000 }, () => {
     const stones = must(stage.querySelector('svg.graveyard__stones'));
     expect(stones.getAttribute('viewBox')).toBe(scene.getAttribute('viewBox'));
     expect(stones.querySelectorAll('.graveyard__tombstone').length).toBeGreaterThan(0);
-    // Req 11.2, 20.2: the stones svg is a named group, never an unnamed image around the stones.
+    // The stones svg is a named group, never an unnamed image around the stones.
     expect(stones).toHaveAttribute('role', 'group');
     expect(stones).toHaveAttribute('aria-label', 'Tombstones');
     // The Scene svg holds the backdrop and the fog only: no stone, no Ghost, nothing that moves.
     expect(scene.querySelectorAll('.graveyard__tombstone, .graveyard__ghost')).toHaveLength(0);
     expect(scene.querySelectorAll('[data-motion]')).toHaveLength(0);
+  });
+
+  it('Req 12.2: the graveyard stage holds at most 100 animated elements', () => {
+    const { container } = render(<Harness />);
+    const stage = must(container.querySelector('.graveyard__stage'));
+    const moving = stage.querySelectorAll('[data-motion]').length;
+    expect(moving).toBeGreaterThan(0);
+    expect(moving).toBeLessThanOrEqual(100);
   });
 
   it('Req 20.4, 5.1: every Ghost is an HTML layer with its Module 2 role and name, placed in percent over its own box', () => {

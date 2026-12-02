@@ -31,7 +31,7 @@ const RUNS = { numRuns: 300 };
 
 describe('calendar properties', () => {
   // Feature: 01-parsers, Property 12: Calendar validity matches the reference table
-  it('Req 4.1, 4.2: P12 validity and leap years match the reference table', () => {
+  it('Req 4.1, 4.2, 20.4: P12 validity and leap years match the reference table', () => {
     fc.assert(
       fc.property(anyPartsArb, ({ year, month, day }) => {
         expect(isValidCalendarDate(year, month, day)).toBe(referenceIsValid(year, month, day));

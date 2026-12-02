@@ -141,11 +141,11 @@ The Foundation module must preserve the existing repository assets (LICENSE, `.k
 1. WHEN the application loads in a browser, THE Landing_Screen SHALL display the text "Ledger Mortis".
 2. THE Landing_Screen SHALL define the Design_Tokens as CSS variables with the values ink #0B0B14, fog #1B1B2E, bone #E8E2D0, ember #FF7A1A, ghost #7FE3D0, blood #C0392B, and blood-text #FF6B5B.
 3. THE Landing_Screen SHALL apply ink as the background color and bone as the primary text color.
-4. THE Landing_Screen SHALL render the Lights_On_Toggle as a `button` element that carries an `aria-pressed` attribute reflecting its current state, displays a visible text label, and presents a visible focus indicator.
-5. WHEN the user activates the Lights_On_Toggle, THE Landing_Screen SHALL toggle a `data-theme` attribute on the Root_Element.
+4. (Superseded by 03-atmosphere Requirement 18: Lights-On mode is removed.) THE Landing_Screen SHALL render the Lights_On_Toggle as a `button` element that carries an `aria-pressed` attribute reflecting its current state, displays a visible text label, and presents a visible focus indicator.
+5. (Superseded by 03-atmosphere Requirement 18: Lights-On mode is removed.) WHEN the user activates the Lights_On_Toggle, THE Landing_Screen SHALL toggle a `data-theme` attribute on the Root_Element.
 6. THE `index.html` SHALL set `lang="en"` on the html element, include a viewport meta tag, and set the document title to "Ledger Mortis".
 7. WHEN a Component_Test renders the Landing_Screen, THE Landing_Screen SHALL present the text "Ledger Mortis".
-8. WHEN a Component_Test activates the Lights_On_Toggle, THE Lights_On_Toggle SHALL flip the value of its `aria-pressed` attribute.
+8. (Superseded by 03-atmosphere Requirement 18: Lights-On mode is removed.) WHEN a Component_Test activates the Lights_On_Toggle, THE Lights_On_Toggle SHALL flip the value of its `aria-pressed` attribute.
 
 ### Requirement 10: Respect Reduced Motion and Contrast Accessibility
 
@@ -155,7 +155,7 @@ The Foundation module must preserve the existing repository assets (LICENSE, `.k
 
 1. WHILE the user's system requests reduced motion through the prefers-reduced-motion setting, THE Landing_Screen SHALL present content without non-essential motion.
 2. THE Landing_Screen SHALL render bone text on ink and fog surfaces at a contrast ratio that meets WCAG_AA_Contrast.
-3. THE Landing_Screen SHALL render the Lights_On_Toggle so that the control is operable with the keyboard.
+3. (Superseded by 03-atmosphere Requirement 18: Lights-On mode is removed.) THE Landing_Screen SHALL render the Lights_On_Toggle so that the control is operable with the keyboard.
 4. THE Landing_Screen SHALL use blood #C0392B only for fills, borders, graphics, and large text, and SHALL use the blood-text token #FF6B5B for any normal-size red text.
 5. THE Landing_Screen SHALL render every text-and-background Design_Tokens pair at a contrast ratio of at least 4.5:1 for normal text, verified on both the ink background and the fog background, and the implementation SHALL verify the contrast ratio it reports rather than assuming the contrast ratio.
 

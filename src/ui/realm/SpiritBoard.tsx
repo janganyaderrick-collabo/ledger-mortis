@@ -19,7 +19,7 @@ import './SpiritBoard.css';
 // planchette are aria-hidden, and one visually hidden sentence says what the board spells.
 
 // The spelling starts when the gate entrance has opened and the candles have caught.
-export const SPELL_DELAY_SECONDS = 3.2;
+const SPELL_DELAY_SECONDS = 3.2;
 const ANSWER_MS = 1100;
 
 function driftTransform(point: BoardPoint): string {

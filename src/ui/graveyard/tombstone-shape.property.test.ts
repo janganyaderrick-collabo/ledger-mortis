@@ -18,7 +18,7 @@ function swapAsciiCase(text: string): string {
   }).join('');
 }
 
-describe('tombstone shape properties', () => {
+describe('03-atmosphere tombstone shape properties', () => {
   // Feature: 03-atmosphere, Property 4: Tombstone_Shape is one of three values and deterministic
   it('Req 3.3: the shape is one of three values, is the same on a second call and depends only on the hash modulo 3', () => {
     fc.assert(

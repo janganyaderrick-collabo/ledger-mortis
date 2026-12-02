@@ -38,7 +38,7 @@ afterEach(() => {
   fakes = null;
 });
 
-describe('DeathCertificate button', () => {
+describe('02-graveyard DeathCertificate button, with canvas, Image and link fakes (Req 18.11)', () => {
   it('Req 14.1: is not shown before a ghost is banished', () => {
     render(<DeathCertificate state={stateWith(0)} />);
     expect(screen.queryByRole('button', { name: BUTTON })).toBeNull();
@@ -104,7 +104,7 @@ describe('DeathCertificate button', () => {
   });
 });
 
-describe('downloadCertificatePng with fakes', () => {
+describe('02-graveyard downloadCertificatePng with fakes', () => {
   it('Req 14.2, 14.12: uses blob: URLs, downloads death-certificate.png, revokes every URL', async () => {
     const original =
       await vi.importActual<typeof import('./certificate-export')>('./certificate-export');

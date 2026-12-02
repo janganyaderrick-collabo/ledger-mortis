@@ -18,7 +18,7 @@ export interface Syllable {
 export const LAUGH_TOTAL_SECONDS = 2.8;
 // The Module 3 cap for the master gain is 0.25.
 export const MASTER_GAIN = 0.22;
-export const REVERB_SECONDS = 1.2;
+const REVERB_SECONDS = 1.2;
 const BREATH_SECONDS = 0.06;
 const SHORT_COUNT = 6;
 const SHORT_STEP = 0.18;

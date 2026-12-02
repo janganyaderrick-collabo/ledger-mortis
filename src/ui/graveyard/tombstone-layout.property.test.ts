@@ -42,7 +42,7 @@ function boxValues(box: Box): number[] {
   return [box.x, box.y, box.width, box.height];
 }
 
-describe('tombstone layout properties', () => {
+describe('02-graveyard tombstone layout properties', () => {
   it('[P2] Req 10.1, 10.2: tombstones never overlap and stay inside the viewBox', () => {
     fc.assert(
       fc.property(layoutInput, ({ sizes, ghostCounts }) => {

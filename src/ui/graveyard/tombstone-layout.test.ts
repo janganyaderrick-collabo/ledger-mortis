@@ -7,7 +7,7 @@ import {
   layoutTombstones,
 } from './tombstone-layout';
 
-describe('layoutTombstones', () => {
+describe('02-graveyard layoutTombstones', () => {
   it('Req 10.1: an empty graveyard has one empty row and no slots', () => {
     const layout = layoutTombstones([], []);
     expect(layout.slots).toHaveLength(0);
@@ -42,7 +42,7 @@ describe('layoutTombstones', () => {
   });
 });
 
-describe('fogOpacity', () => {
+describe('02-graveyard fogOpacity', () => {
   it('Req 10.10: is 0 at level 0 and at least 0.6 at level 100', () => {
     expect(fogOpacity(0)).toBe(0);
     expect(fogOpacity(100)).toBeGreaterThanOrEqual(0.6);
@@ -51,7 +51,7 @@ describe('fogOpacity', () => {
   });
 });
 
-describe('epitaphName', () => {
+describe('02-graveyard epitaphName', () => {
   it('Req 10.7: keeps 18 characters and cuts longer names to 17 plus an ellipsis', () => {
     expect(epitaphName('Spectral Streaming')).toBe('Spectral Streaming');
     expect(epitaphName('Moonlight Cloud Storage')).toBe('Moonlight Cloud S…');

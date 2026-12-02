@@ -17,7 +17,7 @@ function sources(dir: string): string[] {
 }
 
 describe('no Node modules in the browser code', () => {
-  it('Req 12.1, 12.8: no file under src imports fs, path or child_process', () => {
+  it('Req 12.1, 12.8, 13.10: no file under src imports fs, path or child_process', () => {
     const files = sources(srcRoot);
     expect(files.length).toBeGreaterThan(100);
     for (const file of files) {

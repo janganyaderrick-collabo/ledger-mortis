@@ -4,7 +4,7 @@ import { starField } from './stars';
 
 const RUNS = { numRuns: 200 };
 
-describe('starField properties', () => {
+describe('03-atmosphere starField properties', () => {
   // Feature: 03-atmosphere, Property 10: Star field has a fixed count, bounded positions and a fixed twinkle subset
   it('Req 2.3, 2.4: always 40 stars inside the box, 12 twinkling, the same field on a second call', () => {
     fc.assert(

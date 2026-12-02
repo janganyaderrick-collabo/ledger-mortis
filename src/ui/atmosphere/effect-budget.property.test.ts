@@ -6,7 +6,7 @@ import type { EffectTier } from './effect-budget';
 const RUNS = { numRuns: 200 };
 const ORDER: readonly EffectTier[] = ['full', 'reduced', 'minimal'];
 
-describe('effect budget properties', () => {
+describe('03-atmosphere effect budget properties', () => {
   // Feature: 03-atmosphere, Property 13: Effect_Tier never improves when the scene gets larger
   it('Req 4.17: a larger scene never gets a better tier, and every cap shrinks tier by tier', () => {
     fc.assert(

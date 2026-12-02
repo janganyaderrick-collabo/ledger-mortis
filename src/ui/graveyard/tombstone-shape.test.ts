@@ -36,7 +36,7 @@ function coordinates(path: string): readonly (readonly [number, number])[] {
   ]);
 }
 
-describe('shapeHash', () => {
+describe('03-atmosphere shapeHash', () => {
   it('Req 3.3: is 32-bit FNV-1a, with the published test vectors', () => {
     expect(shapeHash('')).toBe(0x811c9dc5);
     expect(shapeHash('a')).toBe(0xe40c292c);
@@ -50,7 +50,7 @@ describe('shapeHash', () => {
   });
 });
 
-describe('tombstone shape of the three CSV sample Ghost names', () => {
+describe('03-atmosphere tombstone shape of the three CSV sample Ghost names', () => {
   for (const name of GHOST_NAMES) {
     it(`Req 3.3, 3.5, 13.4: ${name} gets the shape, cracks and moss side of its hash`, () => {
       const normalised = normaliseDescription(name);
@@ -72,7 +72,7 @@ describe('tombstone shape of the three CSV sample Ghost names', () => {
   });
 });
 
-describe('stone geometry', () => {
+describe('03-atmosphere stone geometry', () => {
   const heights = Array.from({ length: 160 - 48 + 1 }, (_, index) => 48 + index);
 
   it('Req 3.2, 3.4: every outline stays inside its slot for every height from 48 to 160', () => {

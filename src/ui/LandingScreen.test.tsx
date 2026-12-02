@@ -9,8 +9,8 @@ const ENTER = 'Enter the realm of expenditure';
 
 // Feature: 00-foundation, Task 6.3, amended by the 03-atmosphere landing redesign: the landing
 // screen shows the name and one entrance button; the Lights-On toggle and the tagline are gone.
-describe('LandingScreen', () => {
-  it('Req 9.1, 9.7, 14.1: renders the heading and the eyebrow', () => {
+describe('03-atmosphere LandingScreen', () => {
+  it('Req 14.1, 10.2 (00-foundation Req 9.1, 9.7): renders the heading and the eyebrow', () => {
     render(<LandingScreen />);
     expect(screen.getByRole('heading', { level: 1, name: 'Ledger Mortis' })).toBeInTheDocument();
     expect(screen.getByText('Your bank statement, haunted')).toBeInTheDocument();

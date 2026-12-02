@@ -158,7 +158,7 @@ describe('Summon panel contrast', () => {
     expect(contrastRatio(bone, hex(wood))).toBeGreaterThanOrEqual(AA_NORMAL);
   });
 
-  it('Req 14.3: the entrance button text reaches 4.5:1 on its warmest stone colour', () => {
+  it('Req 14.4: the entrance button text reaches 4.5:1 on its warmest stone colour', () => {
     // The ember glow inside the button is at most 30 percent at the text line (it is strongest
     // at the bottom edge), over the fog at the top of the stone gradient.
     const warmest = blend(token('ember'), 0.3, token('fog'));

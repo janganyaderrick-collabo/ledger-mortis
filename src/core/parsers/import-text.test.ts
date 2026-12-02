@@ -56,8 +56,7 @@ describe('importText examples', () => {
     expect(plain.transactions[0]?.occurredOn).toBe('2026-11-05');
   });
 
-  it('Req 8.5: forced formats skip detection', () => {
-    // Req 12.9: the SMS parser reports the format mobile-money-sms.
+  it('Req 8.5, 12.9: forced formats skip detection, and the SMS parser reports its format', () => {
     const forcedSms = importText(CSV_TEXT, { format: 'mobile-money-sms' });
     expect(forcedSms.format).toBe('mobile-money-sms');
     expect(forcedSms.issues.map((i) => i.message)).toEqual([

@@ -5,7 +5,7 @@ import { CELL_HEIGHT, VIEW_WIDTH } from './tombstone-layout';
 import './Backdrop.css';
 
 // Req 2.8: the ground of a row starts this far above the row bottom.
-export const GROUND_RISE = 24;
+const GROUND_RISE = 24;
 // The horizon is the top edge of the ground of the first row; the sky gradient ends here.
 export const HORIZON_Y = CELL_HEIGHT - GROUND_RISE;
 // Req 2.2, 2.8: sky and ground reach at least 2000 units past the view box.

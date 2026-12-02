@@ -7,7 +7,7 @@ const id = fc.string();
 const width = fc.integer({ min: 1, max: 4000 });
 const home = fc.integer({ min: -100, max: 4100 });
 
-describe('roam plan properties', () => {
+describe('03-atmosphere roam plan properties', () => {
   // Feature: 03-atmosphere, Property 7: Roam_Plan period and delay stay in range
   it('Req 5.7: P7 the period is 12 to 15 whole seconds and the delay is from 0 up to the period', () => {
     fc.assert(

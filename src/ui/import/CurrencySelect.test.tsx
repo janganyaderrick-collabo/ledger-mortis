@@ -17,7 +17,7 @@ function Harness({ currencies }: { readonly currencies: readonly string[] }): Re
   );
 }
 
-describe('CurrencySelect', () => {
+describe('02-graveyard CurrencySelect', () => {
   it('Req 9.11: is not shown for one currency', () => {
     render(<Harness currencies={['USD']} />);
     expect(screen.queryByRole('combobox')).toBeNull();

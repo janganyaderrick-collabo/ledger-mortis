@@ -4,7 +4,7 @@ import { createVoicePlayer } from './voice-engine';
 import type { VoicePlayer } from './voice-engine';
 import { loadBundledSample } from './sample-loader';
 
-export function browserAudioContext(): AudioContext | null {
+function browserAudioContext(): AudioContext | null {
   return typeof window.AudioContext === 'function' ? new window.AudioContext() : null;
 }
 

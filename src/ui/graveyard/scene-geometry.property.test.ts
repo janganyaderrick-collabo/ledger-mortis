@@ -16,7 +16,7 @@ const sceneHeight = fc.integer({ min: 1, max: 4000 });
 const coordinate = fc.integer({ min: -2000, max: 6000 });
 const amount = fc.integer({ min: -100_000_000_000, max: 100_000_000_000 });
 
-describe('scene-geometry properties', () => {
+describe('03-atmosphere scene-geometry properties', () => {
   it('Req 20.2: a box that fills the Scene is 0, 0, 100, 100 percent, and percents scale linearly', () => {
     fc.assert(
       fc.property(sceneWidth, sceneHeight, (width, height) => {

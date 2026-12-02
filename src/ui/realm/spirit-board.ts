@@ -120,7 +120,7 @@ export interface SpellPlan {
 export const MOVE_SECONDS = 0.46;
 export const HOLD_SECONDS = 0.26;
 export const GAP_SECONDS = 0.55;
-export const FINALE_SECONDS = 1.1;
+const FINALE_SECONDS = 1.1;
 
 interface Stop {
   readonly time: number;

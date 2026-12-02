@@ -25,7 +25,7 @@ const BLOOD_CASES: ReadonlyArray<readonly [TokenName, TokenName]> = BACKGROUNDS.
   (background) => ['blood', background] as const,
 );
 
-describe('design token contrast', () => {
+describe('00-foundation design token contrast', () => {
   // Feature: 00-foundation, Property 4: all normal-text tokens meet AA on both backgrounds
   it.each(NORMAL_CASES)('%s on %s meets AA normal text', (token, background) => {
     const ratio = contrastRatio(TOKENS[token], TOKENS[background]);

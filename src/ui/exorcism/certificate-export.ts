@@ -1,6 +1,6 @@
 import { CERTIFICATE_HEIGHT, CERTIFICATE_WIDTH } from '../../core/analysis/certificate-text';
 
-export const CERTIFICATE_FILE_NAME = 'death-certificate.png';
+const CERTIFICATE_FILE_NAME = 'death-certificate.png';
 
 // Req 14.2, 14.11, 14.12, 14.13: the thin browser layer. SVG text -> Blob -> blob: URL -> Image ->
 // canvas -> PNG Blob -> download link. No network, no storage. Rejects when the image or the

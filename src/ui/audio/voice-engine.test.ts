@@ -36,6 +36,29 @@ function sampleSources(context: FakeAudioContext) {
 }
 
 describe('03-atmosphere voice engine', () => {
+  it('Req 17.3: the visit uses one audio context, made on the first cue, and decodes each recording once', async () => {
+    const context = new FakeAudioContext({ startRunning: true });
+    let created = 0;
+    const loads: string[] = [];
+    const player = createVoicePlayer(
+      () => {
+        created += 1;
+        return context.asAudioContext();
+      },
+      (sample) => {
+        loads.push(sample);
+        return Promise.resolve(fakeBuffer());
+      },
+    );
+    expect(created).toBe(0);
+    for (const cue of ['gate', 'enter', 'reveal', 'banish', 'gate', 'banish'] as const) {
+      player.cue(cue);
+      await flush();
+    }
+    expect(created).toBe(1);
+    expect([...loads].sort()).toEqual(['gate-laugh', 'realm-laugh']);
+  });
+
   it('Req 17.1, 17.7: with sound allowed, a cue schedules every layer at its slowed rate', async () => {
     const { context, player } = setup({ startRunning: true });
     player.cue('gate');

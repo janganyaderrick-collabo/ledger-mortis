@@ -15,7 +15,7 @@ function ghostIdsOfSelected(state: AppState): Set<string> {
   return new Set(view?.ghosts.map((ghost) => ghost.id) ?? []);
 }
 
-describe('app-state reducer properties', () => {
+describe('02-graveyard app-state reducer properties (Req 18.4)', () => {
   // Feature: 02-graveyard, Property 12: Reducer never throws and keeps the Banished_Set invariant
   it('Req 8.17: P2 Property 12: any action sequence runs without throwing, and only Ghosts of the selected currency are banished', () => {
     fc.assert(

@@ -30,7 +30,7 @@ function Harness(): ReactElement {
   );
 }
 
-describe('BudgetInput', () => {
+describe('02-graveyard BudgetInput', () => {
   it('Req 10.11, 15.9: has the label "Monthly budget (USD)" and the default budget filled in', () => {
     render(<Harness />);
     const input = screen.getByRole('textbox', { name: 'Monthly budget (USD)' });

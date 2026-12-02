@@ -233,7 +233,7 @@ describe('money properties (P2)', () => {
   });
 
   // Feature: 01-parsers, Property 5: Addition is commutative, associative, with zero as identity, and rejects overflow
-  it('Req 1.9, 1.10: P5 addition laws hold and an unsafe sum throws', () => {
+  it('Req 1.9, 1.10, 20.3: P5 addition laws hold and an unsafe sum throws', () => {
     const amount = fc.integer({ min: -HALF_SAFE, max: HALF_SAFE });
     fc.assert(
       fc.property(upperCurrencyArb, amount, amount, amount, (currency, x, y, z) => {

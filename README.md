@@ -11,8 +11,10 @@ Ledger Mortis is a browser app that turns a bank statement into a haunted gravey
 The app has two pages and three steps.
 
 1. **The gate.** A moonlit graveyard behind an iron fence, the name, and one button: "Enter the realm of expenditure".
-2. **Summon.** You walk through creaking gates into a séance room. A talking board spells "FEED ME YOUR RECEIPTS" and answers YES when it can read what you paste and NO when it cannot. Paste a bank CSV or mobile-money SMS messages into the open ledger and press the wax seal, or tap "Try with haunted sample data" to see the whole thing in two clicks. The sample data is fictional.
+2. **Summon.** You walk through creaking gates into a séance room. A talking board spells "FEED ME YOUR RECEIPTS" and answers YES when it can read what you paste and NO when it cannot. Paste a bank CSV or mobile-money SMS messages into the open ledger and press the wax seal, or tap one of the two sample buttons, "Try with haunted sample data (CSV)" or "(Mobile-money SMS)", to see the whole thing in two clicks. The sample data is fictional.
 3. **Seance and Exorcism.** The room shudders and the graveyard rises. Each place you spent money is a tombstone; each recurring charge is a ghost that claws out of its grave and roams. Below the graveyard, every ghost waits in a coffin with one Banish button that shows what it costs you in a year. Banish it, and it shrieks as it flees while your yearly savings and your Soul Score go up live. "Bring back" undoes it. Banish every ghost and the graveyard breathes out: the watching eyes close, the dark lifts and fireflies rise. The fog and the red moon stay, because banishing a charge does not undo what you already spent this month. Once a ghost is banished you can download a Death Certificate image.
+
+Out of scope: accounts and persistence, other import formats (PDF, spreadsheets, bank APIs), currency conversion, a haunted-house view, sharing to social sites and real payments.
 
 ### How to read the graveyard
 
@@ -48,6 +50,17 @@ User transaction data never leaves the browser. There is no backend, no account,
 - Under `prefers-reduced-motion` every animation stops, the gate entrance is skipped and the scene is drawn still.
 - On a phone the graveyard uses 2 columns instead of 4, so every tombstone name stays readable.
 - The ghost voices can be silenced with the "Mute the ghosts" button on both pages. Nothing flashes more than 3 times a second.
+
+## Atmosphere and sound
+
+- **The gate.** A moonlit graveyard behind an iron fence, drawn as layered inline SVG. Stars, eyes, embers and ghosts move in small layers of their own, and the scene pauses while it is off screen.
+- **The entrance.** Creaking gates open into a séance room, where a talking board spells "FEED ME YOUR RECEIPTS" and answers YES or NO to what you paste.
+- **The graveyard.** Ghosts claw out of their graves one after another and roam the whole scene. Grave mist rises with the share of the budget used: one thin layer below 10%, up to five thick layers at 70% or more. The moon bleeds when this month is over budget, and haunted graves leak cold light.
+- **Banish.** The ghost dissolves with a shriek. Banish them all and the calm ending plays: the eyes in the trees close, the dark lifts and fireflies rise. The fog and the moon keep showing the budget.
+- **Sound.** The voices are two bundled recordings played through the Web Audio API, slowed, deepened, layered and echoed, with no network request: a long laugh at the gate (or at the first tap if the browser blocks autoplay), a short laugh when the realm opens, a deep laugh when the ghosts appear, and a shriek for each Banish. "Mute the ghosts" sits on both pages.
+- **Reduced motion.** Under `prefers-reduced-motion` the scenes are drawn still, the entrance is skipped and the fireflies stand still.
+
+Limits: at most 12 tombstones are drawn (the rest are counted in text) and at most 8 ghosts roam. The graveyard holds at most 100 animated elements and the gate at most 72; a large graveyard falls back to a lighter effect tier with fewer mist layers. The voices need a browser with the Web Audio API, and the mute choice is not saved.
 
 ## Requirements
 
@@ -116,16 +129,33 @@ tests/
   audio-assets.test.ts         checks the bundled recordings
   graveyard-atmosphere-css.test.ts   motion, colour and reduced-motion rules of every style sheet
   graveyard-contrast.test.ts   text contrast of the graveyard and the Exorcism
+  graveyard-css.test.ts        the Module 2 style sheet rules of the graveyard
+  contrast-tokens.test.ts      contrast of the seven design tokens
+  landing-contrast.test.ts     text contrast of the gate
+  landing-css.test.ts          style sheet rules of the gate
+  realm-contrast.test.ts       text contrast of the séance room
+  scene-token-contrast.test.ts contrast of the scene colours on the stones
+  no-fs-import.test.ts         fails if browser code imports the Node file system
+  spec-coverage.test.ts        fails if an acceptance criterion has no test or a README fact is missing
+  foundation.test.ts           checks the scaffold, scripts, tokens and README against the foundation spec
 .github/
   workflows/ci.yml             runs the checks on every push to main and every pull request
 .kiro/
   steering/                    project rules: product, tech, privacy, design language, parsing, graveyard
   specs/                       one spec per module: requirements, design and tasks
+  agents/
+    haunt-auditor.md           read-only custom agent that audits a change against the steering
+  settings/
+    mcp.json                   the Playwright MCP server, used for accessibility snapshots
   hooks/
     core-tests-on-save.json    runs the core and samples tests when such a file is saved
+    css-and-contrast-on-save.json   reruns the style sheet and contrast tests when a CSS file is saved
+    brand-and-network-scan-on-save.json   runs the brand-name and network scans on UI saves
     requirement-coverage-after-task.json   reports criterion coverage after each spec task
 docs/
-  PROJECT_STATUS.md            project status log
+  ARCHITECTURE.md              layers, data flow, state, the graveyard stage and the key decisions
+  KIRO_USAGE.md                how Kiro was used: specs, steering, hooks, the agent, MCP
+  PROJECT_STATUS.md            project status and hand-off
 ```
 
 ## Design tokens
@@ -190,14 +220,22 @@ The whole project was built with Kiro, from a spec-driven foundation to the haun
 | `02-graveyard`  | the analysis (ghosts, fog, Soul Score, savings), the graveyard, Banish, certificate |
 | `03-atmosphere` | the gate, the séance room, the haunted graveyard stage, the voices                  |
 
-Together they hold about 800 acceptance criteria, and test titles name the criteria they cover ("Req 20.6: …"), so coverage can be checked mechanically.
+Together they hold about 800 acceptance criteria, and test titles name the criteria they cover ("Req 20.6: …"). `tests/spec-coverage.test.ts` fails the build if any criterion that is not superseded has no test of its own spec; eight criteria that no test can decide are listed there with the reason.
 
 **Prototype, then spec.** For the look and feel we worked in a loop: Kiro built a prototype, the owner judged it in the browser, and the accepted design was written back into the spec as an owner revision with an amendment log. The gate, the séance room and the haunted graveyard (spec 03, Requirements 14, 19 and 20) were made this way, so the spec always describes what is really built, and an outdated criterion is marked "Superseded" instead of silently ignored.
 
-**Hooks.** Two hooks in `.kiro/hooks` keep the work honest:
+**Hooks.** Four hooks in `.kiro/hooks` keep the work honest:
 
 - `core-tests-on-save.json` runs the `src/core` and `src/samples` tests whenever such a file is saved.
+- `css-and-contrast-on-save.json` reruns the style sheet rules and every contrast test when a CSS file is saved.
+- `brand-and-network-scan-on-save.json` runs the brand-name and network scans when a file in `src/ui` or `index.html` is saved.
 - `requirement-coverage-after-task.json` runs after each spec task and reports which of the task's criteria have a test and which do not.
+
+**Custom agent.** `.kiro/agents/haunt-auditor.md` is a read-only reviewer. It reads the steering files, audits a change (or the whole repository) against nine rules and reports each finding with file and line. Its first full audit found 8 issues, among them dead exports, pure helpers without property tests and stale comments; the fixes are in the history.
+
+**MCP.** The Playwright MCP server (`.kiro/settings/mcp.json`) opened the app, loaded the sample and took an accessibility snapshot of the graveyard. It found an unnamed image around the tombstones, which is now the group "Tombstones".
+
+The full story, with the numbers, is in `docs/KIRO_USAGE.md`; the architecture is in `docs/ARCHITECTURE.md`.
 
 **Tests.** More than 1,200 tests run on every push, including property-based tests with fast-check for the parsers, the analysis rules and the pure layout helpers (round trips, never throwing on arbitrary text, determinism, preserved totals, bounds). Further tests enforce the rules from steering: no network or storage, no brand names, no hard-coded colours, contrast of every text pair, reduced motion in every style sheet, and smooth-scroll rules such as "animate only transform and opacity".
 
@@ -206,6 +244,7 @@ Together they hold about 800 acceptance criteria, and test titles name the crite
 - This project was newly created during the Kiroween 2026 submission period (starting 30 October 2026).
 - It uses these starter tools and libraries: Vite, React, TypeScript, Vitest, fast-check, React Testing Library, ESLint, Prettier.
 - No pre-existing code from other projects is included.
+- The app was built in the Kiro IDE. For three mutation checks in the parser spec (`01-parsers`, tasks 3, 6 and 8), another AI assistant, Claude, gave the steps, and the owner ran every command by hand in PowerShell in this repository.
 - All art is drawn in code as inline SVG and CSS; no image files are used.
 - Two sound effects are third-party media from Pixabay, used under the Pixabay Content License (free use and modification, no attribution required): "Evil Laugh" (Pixabay id 89423, uploaded by freesound_community) and "Scary Laugh" (Pixabay id 377526, by oliper18). They were trimmed, converted to mono and loudness-normalised with ffmpeg into `src/assets/audio/realm-laugh.mp3` and `src/assets/audio/gate-laugh.mp3`, and the app slows, deepens, layers and echoes them at runtime. They are not covered by the MIT license of this repository; see `src/assets/audio/LICENSE-AUDIO.md`.
 

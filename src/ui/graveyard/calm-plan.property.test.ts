@@ -4,7 +4,7 @@ import { FIREFLY_COUNT, fireflyPlan, isCalm } from './calm-plan';
 
 const RUNS = { numRuns: 200 };
 
-describe('calm plan properties', () => {
+describe('03-atmosphere calm plan properties', () => {
   // Feature: 03-atmosphere, Property 28: every firefly flight stays in range and inside the Scene
   it('Req 21.2: P28 each firefly starts inside the Scene, rises 80 to 200, sways 10 to 20, flies 9 to 15 s with a delay below its flight', () => {
     fc.assert(

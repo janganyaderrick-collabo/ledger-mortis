@@ -29,7 +29,7 @@ const PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['ink', 'bone'],
 ];
 
-describe('tokens.css contrast and certificate colours', () => {
+describe('02-graveyard tokens.css contrast and certificate colours (Req 18.8)', () => {
   it.each(PAIRS)('Req 15.6: %s on %s is at least 4.5:1', (text, background) => {
     const ratio = contrastRatio(token(text), token(background));
     expect(ratio, `${text} on ${background}`).toBeGreaterThanOrEqual(AA_NORMAL);

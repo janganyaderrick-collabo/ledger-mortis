@@ -14,13 +14,13 @@ import type { AppState } from '../state/app-state';
 import { downloadCertificatePng } from './certificate-export';
 import './DeathCertificate.css';
 
-export const CERTIFICATE_BUTTON_LABEL = 'Download Death Certificate';
+const CERTIFICATE_BUTTON_LABEL = 'Download Death Certificate';
 
 // Req 14.11: the exact message, with the next action in it.
 export const CERTIFICATE_ERROR_TEXT =
   'The certificate would not rise. Tap Download Death Certificate to try again.';
 
-export function certificateCountsFor(
+function certificateCountsFor(
   view: CurrencyView,
   banished: ReadonlySet<string>,
   budgetMinor: number,

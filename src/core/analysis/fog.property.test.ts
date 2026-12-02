@@ -8,7 +8,7 @@ const budgetArb = fc.integer({ min: 1, max: 100_000_000_000 });
 
 describe('fogLevel properties', () => {
   // Feature: 02-graveyard, Property 7: Fog Level is bounded, clamped and monotonic in both directions
-  it('Req 5.3, 5.6, 5.7: P1 integer in 0..100, 100 at or over budget, 0 for zero total', () => {
+  it('Req 5.3, 5.6, 5.7, 5.8: P1 integer in 0..100, 100 at or over budget, 0 for zero total', () => {
     fc.assert(
       fc.property(totalArb, budgetArb, (total, budget) => {
         const fog = fogLevel(total, budget);

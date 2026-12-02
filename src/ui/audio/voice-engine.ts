@@ -16,7 +16,7 @@ import type { VoiceCue, VoiceRecipe, VoiceSample } from './voice-recipes';
 // click or key press. A new cue fades the current voice out, so voices never pile up. The mute
 // state lives in memory only; nothing is stored and nothing is sent anywhere.
 
-export const UNLOCK_EVENTS = ['pointerdown', 'keydown', 'touchend', 'click'] as const;
+const UNLOCK_EVENTS = ['pointerdown', 'keydown', 'touchend', 'click'] as const;
 
 export type SampleLoader = (sample: VoiceSample, context: BaseAudioContext) => Promise<AudioBuffer>;
 export type AudioContextFactory = () => AudioContext | null;

@@ -58,7 +58,7 @@ const bloodText = token('blood-text');
 const panel = mix(fog, 85, ink);
 
 describe('03-atmosphere haunted graveyard contrast', () => {
-  it('Req 20.13: the panels of the legend, the ward and the Exorcism are fog 85% into ink, with bone and ember text on them', () => {
+  it('Req 20.13, 11.10: the panels of the legend, the ward and the Exorcism are fog 85% into ink, with bone and ember text on them', () => {
     for (const css of [stageCss, altarCss]) {
       expect(css).toMatch(/background: color-mix\(in srgb, var\(--fog\) 85%, var\(--ink\)\);/);
     }

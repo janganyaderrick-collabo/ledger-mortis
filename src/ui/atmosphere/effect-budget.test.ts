@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EFFECT_BUDGET, effectTier, mistLayersFor } from './effect-budget';
 
-describe('effectTier', () => {
+describe('03-atmosphere effectTier', () => {
   // rows 1 to 3 against 1, 4, 5 and 7 roaming Ghosts
   const CASES = [
     [1, 1, 'full'],
@@ -51,7 +51,7 @@ describe('effectTier', () => {
   });
 });
 
-describe('mistLayersFor', () => {
+describe('03-atmosphere mistLayersFor', () => {
   it('Req 4.7, 4.17: the smaller of the table count and the layer cap', () => {
     expect(mistLayersFor('full', 5)).toBe(5);
     expect(mistLayersFor('reduced', 5)).toBe(4);
