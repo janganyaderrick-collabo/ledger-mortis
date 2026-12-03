@@ -4,6 +4,8 @@ Paste your transactions. Summon the ghosts of your money. Banish the ones that h
 
 **Try it live:** ledger-mortis.vercel.app (no sign-up; tap "Try with haunted sample data" to see the graveyard in two clicks).
 
+**Watch the demo (under 3 minutes):** youtu.be/qa_MS1yR1ns
+
 ## What it is
 
 Ledger Mortis is a browser app that turns a bank statement into a haunted graveyard, so you can see at a glance where your money goes and which charges keep coming back. It was built for the Kiroween 2026 hackathon, Costume Contest category: a working finance tool wearing a Halloween costume, where every spooky element carries a piece of your data.
